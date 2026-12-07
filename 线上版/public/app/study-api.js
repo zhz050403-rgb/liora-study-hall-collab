@@ -91,6 +91,33 @@
     return res;
   }
 
+  async function savePrep(weekKey, patch) {
+    try {
+      var localAll = JSON.parse(localStorage.getItem('liora-prep-drafts-v1') || '{}');
+      var prev = localAll[weekKey] || {};
+      localAll[weekKey] = Object.assign({}, prev, patch || {}, {
+        readChecks: Object.assign({}, prev.readChecks || {}, (patch && patch.readChecks) || {}),
+        readNotes: Object.assign({}, prev.readNotes || {}, (patch && patch.readNotes) || {}),
+        items: Object.assign({}, prev.items || {}, (patch && patch.items) || {}),
+        updatedAt: Date.now()
+      });
+      localStorage.setItem('liora-prep-drafts-v1', JSON.stringify(localAll));
+    } catch (e) {}
+    var res = await apiPost('/__api/study/prep', { weekKey: weekKey, patch: patch });
+    if (cache.study) {
+      cache.study.prepDrafts = cache.study.prepDrafts || {};
+      if (res && res.record) cache.study.prepDrafts[weekKey] = res.record;
+    }
+    return res;
+  }
+
+  function getLocalPrep(weekKey) {
+    try {
+      var localAll = JSON.parse(localStorage.getItem('liora-prep-drafts-v1') || '{}');
+      return weekKey ? (localAll[weekKey] || null) : localAll;
+    } catch (e) { return weekKey ? null : {}; }
+  }
+
   async function importBackup(jsonObj) {
     var res = await apiPost('/__api/backup/import', jsonObj);
     cache.study = null;
@@ -190,6 +217,8 @@
     saveFocus: saveFocus,
     saveGrade: saveGrade,
     saveFlashcard: saveFlashcard,
+    savePrep: savePrep,
+    getLocalPrep: getLocalPrep,
     importBackup: importBackup,
     askAI: askAI,
     parseGradeBlock: parseGradeBlock

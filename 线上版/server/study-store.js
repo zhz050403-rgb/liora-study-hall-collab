@@ -21,7 +21,8 @@ function emptyStudyData() {
     focusSessions: [],
     grades: [],
     flashcards: {},
-    dailyFocus: { day: '', items: [] }
+    dailyFocus: { day: '', items: [] },
+    prepDrafts: {}
   };
 }
 
@@ -53,6 +54,7 @@ function createStudyStore(opts) {
       if (Array.isArray(raw.grades)) d.grades = raw.grades;
       if (raw.flashcards && typeof raw.flashcards === 'object' && !Array.isArray(raw.flashcards)) d.flashcards = raw.flashcards;
       if (raw.dailyFocus && typeof raw.dailyFocus === 'object') d.dailyFocus = raw.dailyFocus;
+      if (raw.prepDrafts && typeof raw.prepDrafts === 'object' && !Array.isArray(raw.prepDrafts)) d.prepDrafts = raw.prepDrafts;
     }
     return d;
   }
@@ -256,6 +258,116 @@ function createStudyStore(opts) {
     });
   }
 
+  function sanitizePrepRecord(rec, prev) {
+    const out = Object.assign({
+      step: 1,
+      readChecks: {},
+      readNotes: {},
+      items: {},
+      summary: { totalRead: 0, doneRead: 0, watchRead: 0, totalItems: 0, solved: 0, unsure: 0, stuck: 0, cleared: 0 },
+      updatedAt: Date.now()
+    }, prev && typeof prev === 'object' ? prev : {});
+    if (Number.isFinite(Number(rec.step))) out.step = Math.max(1, Math.min(4, Math.round(Number(rec.step))));
+    if (rec.readChecks && typeof rec.readChecks === 'object' && !Array.isArray(rec.readChecks)) {
+      const nextRc = Object.assign({}, out.readChecks);
+      for (const [k, v] of Object.entries(rec.readChecks).slice(0, 220)) {
+        const kk = String(k).slice(0, 48);
+        if (!v) delete nextRc[kk];
+        else if (['ok', 'watch', 'cleared'].includes(v)) nextRc[kk] = v;
+      }
+      out.readChecks = nextRc;
+    }
+    if (rec.readNotes && typeof rec.readNotes === 'object' && !Array.isArray(rec.readNotes)) {
+      const nextRn = Object.assign({}, out.readNotes);
+      for (const [k, v] of Object.entries(rec.readNotes).slice(0, 120)) {
+        const kk = String(k).slice(0, 48);
+        const txt = String(v || '').trim().slice(0, 600);
+        if (!txt) delete nextRn[kk];
+        else nextRn[kk] = txt;
+      }
+      out.readNotes = nextRn;
+    }
+    if (rec.items && typeof rec.items === 'object' && !Array.isArray(rec.items)) {
+      const nextIt = Object.assign({}, out.items);
+      for (const [k, v] of Object.entries(rec.items).slice(0, 160)) {
+        const kk = String(k).slice(0, 48);
+        if (!v || typeof v !== 'object') continue;
+        const prevItem = nextIt[kk] || {};
+        const item = Object.assign({}, prevItem);
+        if (v.answer !== undefined) item.answer = String(v.answer || '').slice(0, 3500);
+        if (Array.isArray(v.blanks)) item.blanks = v.blanks.slice(0, 40).map(x => String(x || '').slice(0, 140));
+        if (Array.isArray(v.journal)) {
+          item.journal = v.journal.slice(0, 16).map(r => ({
+            drAcct: String((r && r.drAcct) || '').slice(0, 80),
+            drAmt: String((r && r.drAmt) || '').slice(0, 24),
+            crAcct: String((r && r.crAcct) || '').slice(0, 80),
+            crAmt: String((r && r.crAmt) || '').slice(0, 24)
+          }));
+        }
+        if (v.econ && typeof v.econ === 'object') {
+          item.econ = {
+            shift: String(v.econ.shift || '').slice(0, 300),
+            eq: String(v.econ.eq || '').slice(0, 300),
+            reason: String(v.econ.reason || '').slice(0, 1800)
+          };
+        }
+        if (v.math && typeof v.math === 'object') {
+          item.math = {
+            formula: String(v.math.formula || '').slice(0, 400),
+            steps: String(v.math.steps || '').slice(0, 2200),
+            final: String(v.math.final || '').slice(0, 300)
+          };
+        }
+        if (v.comp && typeof v.comp === 'object') {
+          item.comp = {
+            formula: String(v.comp.formula || '').slice(0, 500),
+            steps: String(v.comp.steps || '').slice(0, 1800)
+          };
+        }
+        if (v.status !== undefined) {
+          item.status = ['', 'solved', 'unsure', 'stuck', 'cleared'].includes(v.status) ? v.status : (prevItem.status || '');
+        }
+        if (v.revealed !== undefined) item.revealed = v.revealed === true;
+        if (v.stuckNote !== undefined) item.stuckNote = String(v.stuckNote || '').slice(0, 500);
+        item.updatedAt = Date.now();
+        nextIt[kk] = item;
+      }
+      out.items = nextIt;
+    }
+    if (rec.summary && typeof rec.summary === 'object') {
+      out.summary = {
+        totalRead: Number(rec.summary.totalRead) || 0,
+        doneRead: Number(rec.summary.doneRead) || 0,
+        watchRead: Number(rec.summary.watchRead) || 0,
+        totalItems: Number(rec.summary.totalItems) || 0,
+        solved: Number(rec.summary.solved) || 0,
+        unsure: Number(rec.summary.unsure) || 0,
+        stuck: Number(rec.summary.stuck) || 0,
+        cleared: Number(rec.summary.cleared) || 0
+      };
+    }
+    out.updatedAt = Date.now();
+    return out;
+  }
+
+  function upsertPrep(u, payload) {
+    return mutateStudy(u, d => {
+      const weekKey = String(payload.weekKey || '').trim().replace(/[^a-zA-Z0-9:_-]/g, '').slice(0, 64);
+      if (!weekKey) return { ok: false, error: 'weekKey 不能为空' };
+      if (!d.prepDrafts || typeof d.prepDrafts !== 'object') d.prepDrafts = {};
+      if (payload.action === 'clear') {
+        delete d.prepDrafts[weekKey];
+        return { weekKey, cleared: true };
+      }
+      if (!d.prepDrafts[weekKey] && Object.keys(d.prepDrafts).length >= 160) {
+        return { ok: false, error: '预习草稿数量已达上限（160 周）' };
+      }
+      const patch = payload.patch && typeof payload.patch === 'object' ? payload.patch : payload;
+      d.prepDrafts[weekKey] = sanitizePrepRecord(patch, d.prepDrafts[weekKey]);
+      return { weekKey, record: d.prepDrafts[weekKey] };
+    });
+  }
+
   function importStudy(u, incoming) {
     if (!incoming || typeof incoming !== 'object' || Array.isArray(incoming)) {
       return Promise.resolve({ ok: false, error: '备份数据结构无效' });
@@ -271,6 +383,9 @@ function createStudyStore(opts) {
       if (incoming.dailyFocus && typeof incoming.dailyFocus === 'object') {
         d.dailyFocus = incoming.dailyFocus;
       }
+      if (incoming.prepDrafts && typeof incoming.prepDrafts === 'object' && !Array.isArray(incoming.prepDrafts)) {
+        d.prepDrafts = incoming.prepDrafts;
+      }
       return { restored: true };
     });
   }
@@ -282,6 +397,7 @@ function createStudyStore(opts) {
     logFocus,
     upsertGrade,
     updateFlashcard,
+    upsertPrep,
     importStudy,
     beijingDay
   };

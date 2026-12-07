@@ -171,6 +171,7 @@ function createApp(opts) {
     else if (name === '/__api/study/focus') result = await studyStore.logFocus(cu, b);
     else if (name === '/__api/study/grades') result = await studyStore.upsertGrade(cu, b);
     else if (name === '/__api/study/flashcards') result = await studyStore.updateFlashcard(cu, b);
+    else if (name === '/__api/study/prep') result = await studyStore.upsertPrep(cu, b);
     else return json(res, 404, { ok: false, error: 'unknown_study_endpoint' });
     return json(res, result.ok === false ? 400 : 200, result);
   }

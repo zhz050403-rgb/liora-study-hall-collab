@@ -403,7 +403,8 @@ function emptyStudy() {
     focusSessions: [],
     grades: [],
     flashcards: {},
-    dailyFocus: { day: '', items: [] }
+    dailyFocus: { day: '', items: [] },
+    prepDrafts: {}
   };
 }
 
@@ -437,6 +438,7 @@ async function readStudyKV(env, uid, legacyAdminName) {
   if (Array.isArray(raw.grades)) base.grades = raw.grades;
   if (raw.flashcards && typeof raw.flashcards === 'object' && !Array.isArray(raw.flashcards)) base.flashcards = raw.flashcards;
   if (raw.dailyFocus && typeof raw.dailyFocus === 'object') base.dailyFocus = raw.dailyFocus;
+  if (raw.prepDrafts && typeof raw.prepDrafts === 'object' && !Array.isArray(raw.prepDrafts)) base.prepDrafts = raw.prepDrafts;
   return base;
 }
 
@@ -641,6 +643,104 @@ async function handleStudyApi(req, url, env, sess) {
     d.flashcards[termId] = { status: String(body.status || 'known').slice(0, 20), updatedAt: Date.now() };
     await writeStudyKV(env, sess.uid, d);
     return jsonRes({ ok: true, termId, updatedAt: d.updatedAt });
+  }
+
+  if (p === '/__api/study/prep') {
+    const weekKey = String(body.weekKey || '').trim().replace(/[^a-zA-Z0-9:_-]/g, '').slice(0, 64);
+    if (!weekKey) return jsonRes({ ok: false, error: 'weekKey 不能为空' }, 400);
+    if (!d.prepDrafts || typeof d.prepDrafts !== 'object') d.prepDrafts = {};
+    if (body.action === 'clear') {
+      delete d.prepDrafts[weekKey];
+      await writeStudyKV(env, sess.uid, d);
+      return jsonRes({ ok: true, weekKey, cleared: true, updatedAt: d.updatedAt });
+    }
+    if (!d.prepDrafts[weekKey] && Object.keys(d.prepDrafts).length >= 160) {
+      return jsonRes({ ok: false, error: '预习草稿数量已达上限' }, 400);
+    }
+    const patch = body.patch && typeof body.patch === 'object' ? body.patch : body;
+    const prev = d.prepDrafts[weekKey] && typeof d.prepDrafts[weekKey] === 'object' ? d.prepDrafts[weekKey] : {};
+    const out = {
+      step: Number.isFinite(Number(patch.step)) ? Math.max(1, Math.min(4, Math.round(Number(patch.step)))) : (Number(prev.step) || 1),
+      readChecks: Object.assign({}, prev.readChecks || {}),
+      readNotes: Object.assign({}, prev.readNotes || {}),
+      items: Object.assign({}, prev.items || {}),
+      summary: prev.summary || { totalRead: 0, doneRead: 0, watchRead: 0, totalItems: 0, solved: 0, unsure: 0, stuck: 0, cleared: 0 },
+      updatedAt: Date.now()
+    };
+    if (patch.readChecks && typeof patch.readChecks === 'object' && !Array.isArray(patch.readChecks)) {
+      for (const [k, v] of Object.entries(patch.readChecks).slice(0, 220)) {
+        const kk = String(k).slice(0, 48);
+        if (!v) delete out.readChecks[kk];
+        else if (['ok', 'watch', 'cleared'].includes(v)) out.readChecks[kk] = v;
+      }
+    }
+    if (patch.readNotes && typeof patch.readNotes === 'object' && !Array.isArray(patch.readNotes)) {
+      for (const [k, v] of Object.entries(patch.readNotes).slice(0, 120)) {
+        const kk = String(k).slice(0, 48);
+        const txt = String(v || '').trim().slice(0, 600);
+        if (!txt) delete out.readNotes[kk];
+        else out.readNotes[kk] = txt;
+      }
+    }
+    if (patch.items && typeof patch.items === 'object' && !Array.isArray(patch.items)) {
+      for (const [k, v] of Object.entries(patch.items).slice(0, 160)) {
+        const kk = String(k).slice(0, 48);
+        if (!v || typeof v !== 'object') continue;
+        const item = Object.assign({}, out.items[kk] || {});
+        if (v.answer !== undefined) item.answer = String(v.answer || '').slice(0, 3500);
+        if (Array.isArray(v.blanks)) item.blanks = v.blanks.slice(0, 40).map(x => String(x || '').slice(0, 140));
+        if (Array.isArray(v.journal)) {
+          item.journal = v.journal.slice(0, 16).map(r => ({
+            drAcct: String((r && r.drAcct) || '').slice(0, 80),
+            drAmt: String((r && r.drAmt) || '').slice(0, 24),
+            crAcct: String((r && r.crAcct) || '').slice(0, 80),
+            crAmt: String((r && r.crAmt) || '').slice(0, 24)
+          }));
+        }
+        if (v.econ && typeof v.econ === 'object') {
+          item.econ = {
+            shift: String(v.econ.shift || '').slice(0, 300),
+            eq: String(v.econ.eq || '').slice(0, 300),
+            reason: String(v.econ.reason || '').slice(0, 1800)
+          };
+        }
+        if (v.math && typeof v.math === 'object') {
+          item.math = {
+            formula: String(v.math.formula || '').slice(0, 400),
+            steps: String(v.math.steps || '').slice(0, 2200),
+            final: String(v.math.final || '').slice(0, 300)
+          };
+        }
+        if (v.comp && typeof v.comp === 'object') {
+          item.comp = {
+            formula: String(v.comp.formula || '').slice(0, 500),
+            steps: String(v.comp.steps || '').slice(0, 1800)
+          };
+        }
+        if (v.status !== undefined) {
+          item.status = ['', 'solved', 'unsure', 'stuck', 'cleared'].includes(v.status) ? v.status : (item.status || '');
+        }
+        if (v.revealed !== undefined) item.revealed = v.revealed === true;
+        if (v.stuckNote !== undefined) item.stuckNote = String(v.stuckNote || '').slice(0, 500);
+        item.updatedAt = Date.now();
+        out.items[kk] = item;
+      }
+    }
+    if (patch.summary && typeof patch.summary === 'object') {
+      out.summary = {
+        totalRead: Number(patch.summary.totalRead) || 0,
+        doneRead: Number(patch.summary.doneRead) || 0,
+        watchRead: Number(patch.summary.watchRead) || 0,
+        totalItems: Number(patch.summary.totalItems) || 0,
+        solved: Number(patch.summary.solved) || 0,
+        unsure: Number(patch.summary.unsure) || 0,
+        stuck: Number(patch.summary.stuck) || 0,
+        cleared: Number(patch.summary.cleared) || 0
+      };
+    }
+    d.prepDrafts[weekKey] = out;
+    await writeStudyKV(env, sess.uid, d);
+    return jsonRes({ ok: true, weekKey, record: out, updatedAt: d.updatedAt });
   }
 
   return jsonRes({ ok: false, error: 'Not Found' }, 404);

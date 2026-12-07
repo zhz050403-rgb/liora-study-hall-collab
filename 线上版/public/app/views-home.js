@@ -69,6 +69,29 @@
       .slice(0, 4);
 
     var mainCourses = (idx.courses || []).filter(function (c) { return !c.extra; });
+    var localPreps = (api.getLocalPrep ? api.getLocalPrep() : {}) || {};
+    var allPreps = Object.assign({}, (st.prepDrafts || {}), localPreps);
+    var selectedPrepWeek = {};
+    mainCourses.forEach(function (c) {
+      var t0 = (c.terms && c.terms[0]) ? c.terms[0] : null;
+      var ws = (t0 && t0.weeks) ? t0.weeks : [];
+      var defW = ws.length ? ws[0].num : 1;
+      if (curWeek > 0 && ws.some(function (w) { return Number(w.num) === curWeek; })) defW = curWeek;
+      /* 如果这门课有最近预习过的周次，默认停在最近预习的那一周 */
+      var latestTs = 0;
+      Object.keys(allPreps).forEach(function (k) {
+        if (k.indexOf(c.id + ':') === 0) {
+          var rec = allPreps[k];
+          if (rec && (rec.updatedAt || 0) > latestTs) {
+            latestTs = rec.updatedAt || 0;
+            selectedPrepWeek[c.id] = k;
+          }
+        }
+      });
+      if (!selectedPrepWeek[c.id] && t0) {
+        selectedPrepWeek[c.id] = c.id + ':' + t0.id + ':' + defW;
+      }
+    });
 
     function draw() {
       var taskRows = daily.length ? daily.map(function (it, i) {
@@ -129,6 +152,46 @@
           '</div>' +
         '</section>' +
 
+        '<section class="ed-home-prep-card">' +
+          '<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">' +
+            '<div>' +
+              '<b style="font-family:var(--serif);font-size:17px;color:var(--navy-900)">🎒 课前预习直达台（提前把明天的文章读完、原题做一遍）</b>' +
+              '<div style="font-size:12.5px;color:var(--muted);margin-top:2px">专治上课节奏太快：锁答案提前演练（含英语行内填空、会计分录借贷格、经济得分链、数学草稿板、Excel 公式板），自动生成《课堂听讲雷达卡》。</div>' +
+            '</div>' +
+            '<span class="ed-badge ed-badge-gold">桌面宽屏优化 · 自动云端保存</span>' +
+          '</div>' +
+          '<div class="ed-home-prep-grid">' + mainCourses.map(function (c) {
+            var curKey = selectedPrepWeek[c.id] || '';
+            var rec = allPreps[curKey] || null;
+            var sm = rec && rec.summary ? rec.summary : null;
+            var watchCnt = sm ? ((sm.watchRead || 0) + (sm.unsure || 0) + (sm.stuck || 0)) : 0;
+            var statusBadge = !sm
+              ? '<span class="ed-badge" style="font-size:11px">待预习</span>'
+              : (watchCnt > 0
+                ? '<span class="ed-badge ed-badge-red" style="font-size:11px">🔴 ' + watchCnt + ' 处必盯</span>'
+                : '<span class="ed-badge ed-badge-green" style="font-size:11px">✓ 已预习</span>');
+            var optsHtml = [];
+            (c.terms || []).forEach(function (t) {
+              (t.weeks || []).forEach(function (w) {
+                var k = c.id + ':' + t.id + ':' + w.num;
+                var lbl = (c.terms.length > 1 ? (t.id.toUpperCase() + ' ') : '') + 'W' + w.num + ' · ' + String(w.title || '').replace(/^Week\s*\d+\s*[·\-—]?\s*/i, '').slice(0, 14);
+                optsHtml.push('<option value="' + esc(k) + '"' + (k === curKey ? ' selected' : '') + '>' + esc(lbl) + '</option>');
+              });
+            });
+            var parts = curKey.split(':');
+            var targetHref = parts.length === 3 ? ('#/c/' + parts[0] + '/' + parts[1] + '/' + parts[2] + '?mode=prep') : ('#/c/' + c.id);
+            var metaTxt = sm
+              ? ('已读 ' + (sm.doneRead || 0) + '/' + (sm.totalRead || 0) + ' · 已做 ' + ((sm.solved || 0) + (sm.unsure || 0) + (sm.stuck || 0) + (sm.cleared || 0)) + '/' + (sm.totalItems || 0) + ' 题')
+              : '未开始预习 · 约 20–30 分钟';
+            return '<div class="ed-home-prep-item">' +
+              '<div class="ed-home-prep-top"><b>' + esc(c.nameCn) + '</b>' + statusBadge + '</div>' +
+              '<select class="ed-home-prep-sel" data-prepsel="' + esc(c.id) + '">' + optsHtml.join('') + '</select>' +
+              '<div class="ed-home-prep-meta">' + esc(metaTxt) + '</div>' +
+              '<a class="ed-btn ed-btn-sm ed-btn-primary" style="text-align:center;justify-content:center" href="' + esc(targetHref) + '">🎒 进入预习 →</a>' +
+            '</div>';
+          }).join('') + '</div>' +
+        '</section>' +
+
         '<div class="ed-section-head"><h2>我的 5 门核心课</h2><span class="sub">点任意课程直接进入「图解速览 → 核心笔记 → 练习解析 → 课件术语」一条龙学习台</span></div>' +
         '<div class="ed-course-grid">' + mainCourses.map(renderCourseCard).join('') + '</div>' +
 
@@ -156,6 +219,13 @@
       async function persistDaily() {
         await api.saveFocus({ action: 'set_daily', items: daily }).catch(function () {});
       }
+
+      app.querySelectorAll('[data-prepsel]').forEach(function (sel) {
+        sel.addEventListener('change', function () {
+          selectedPrepWeek[sel.getAttribute('data-prepsel')] = sel.value;
+          draw();
+        });
+      });
 
       app.querySelectorAll('[data-hchk]').forEach(function (chk) {
         chk.addEventListener('change', async function () {

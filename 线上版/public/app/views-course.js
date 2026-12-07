@@ -588,6 +588,8 @@
 
     var noteMode = 'full';   // full | mindmap | cloze | outline
     var biMode = 'both';     // both | en | recall
+    var prepMode = (location.hash.indexOf('mode=prep') >= 0);
+    var activePrepInst = null;
     var adhdMode = true;
     var singleFocus = true;
     try {
@@ -599,6 +601,10 @@
     var adj = findAdjacentWeeks(course, term.id, week.num);
 
     function draw() {
+      if (activePrepInst && typeof activePrepInst.destroy === 'function') {
+        activePrepInst.destroy();
+        activePrepInst = null;
+      }
       var weekDone = window.LioraStore.isWeekDone(course.id, term.id, week.num);
       var weekAnns = (st.annotations || []).filter(function (a) { return a.route === route; });
       var biConcepts = week.bilingualConcepts || [];
@@ -607,7 +613,8 @@
       var termPills = terms.length > 1 ? (
         '<div class="ed-term-pills">' + terms.map(function (t) {
           var firstW = (t.weeks && t.weeks[0]) ? t.weeks[0].num : 1;
-          return '<button class="ed-term-pill' + (t.id === term.id ? ' active' : '') + '" data-goto="#/c/' + esc(course.id) + '/' + esc(t.id) + '/' + firstW + '">' + esc(t.name || t.id) + '</button>';
+          var qSuffix = prepMode ? '?mode=prep' : '';
+          return '<button class="ed-term-pill' + (t.id === term.id ? ' active' : '') + '" data-goto="#/c/' + esc(course.id) + '/' + esc(t.id) + '/' + firstW + qSuffix + '">' + esc(t.name || t.id) + '</button>';
         }).join('') + '</div>'
       ) : '';
 
@@ -615,12 +622,70 @@
         var isCur = Number(w.num) === Number(week.num);
         var isDone = window.LioraStore.isWeekDone(course.id, term.id, w.num);
         var dCnt = Number(w.diagramCount) || 0;
-        return '<button class="ed-week-btn' + (isCur ? ' active' : '') + (isDone ? ' done' : '') + '" data-goto="#/c/' + esc(course.id) + '/' + esc(term.id) + '/' + w.num + '">' +
+        var qSuffix = prepMode ? '?mode=prep' : '';
+        return '<button class="ed-week-btn' + (isCur ? ' active' : '') + (isDone ? ' done' : '') + '" data-goto="#/c/' + esc(course.id) + '/' + esc(term.id) + '/' + w.num + qSuffix + '">' +
           '<span class="ed-week-num">' + (isDone ? '✓' : 'W' + w.num) + '</span>' +
           '<span style="flex:1">' + esc((w.title || ('Week ' + w.num)).replace(/^Week\s*\d+\s*[·\-—]?\s*/i, '')) + '</span>' +
           (dCnt > 0 ? '<span class="ed-week-fig-tag">图' + dCnt + '</span>' : '') +
         '</button>';
       }).join('');
+
+      /* 🎒 课前预习工作室模式（独立聚焦流：5分钟扫盲 → 原文预读 → 锁答案提前做一遍 → 课堂听讲雷达卡） */
+      if (prepMode && window.LioraPreClassStudio) {
+        app.innerHTML = '<div class="ed-container">' +
+          '<div class="ed-study-layout">' +
+            '<aside class="ed-sidebar">' +
+              '<div class="ed-sidebar-title">' + esc(course.nameCn || course.name) + '</div>' +
+              termPills +
+              '<div class="ed-week-list">' + weekListHtml + '</div>' +
+            '</aside>' +
+            '<section class="ed-main-col ed-prep-active">' +
+              '<div class="ed-crumb"><a href="#/courses">课程中心</a> <span>›</span> <span>' + esc(course.nameCn) + '</span> <span>›</span> <span>' + esc(term.name || term.id) + '</span> <span>›</span> <span>🎒 课前预习</span></div>' +
+              '<div class="ed-page-head">' +
+                '<h1>' + esc(week.title || ('Week ' + week.num)) + '</h1>' +
+                '<div style="display:flex;gap:8px;flex-wrap:wrap">' +
+                  '<button id="edTogglePrepBtn" class="ed-btn ed-btn-sm ed-btn-primary">📖 返回精读笔记</button>' +
+                  '<button id="edToggleDoneTop" class="ed-btn ed-btn-sm ' + (weekDone ? 'ed-btn-primary' : '') + '">' + (weekDone ? '✓ 已学完本周' : '○ 标记本周学完') + '</button>' +
+                '</div>' +
+              '</div>' +
+              '<div id="edPrepStudioMount"></div>' +
+            '</section>' +
+          '</div>' +
+        '</div>';
+
+        app.querySelectorAll('[data-goto]').forEach(function (b) {
+          b.addEventListener('click', function () {
+            if (activePrepInst && activePrepInst.destroy) activePrepInst.destroy();
+            location.hash = b.getAttribute('data-goto');
+          });
+        });
+        var exitTop = document.getElementById('edTogglePrepBtn');
+        if (exitTop) exitTop.addEventListener('click', function () {
+          prepMode = false;
+          if (location.hash.indexOf('mode=prep') >= 0) history.replaceState(null, '', route);
+          draw();
+        });
+        var doneTop = document.getElementById('edToggleDoneTop');
+        if (doneTop) doneTop.addEventListener('click', function () {
+          var next = !window.LioraStore.isWeekDone(course.id, term.id, week.num);
+          window.LioraStore.setWeekDone(course.id, term.id, week.num, next);
+          api.toast(next ? '✓ 已标记本周学完' : '已取消完成标记');
+          draw();
+        });
+        activePrepInst = window.LioraPreClassStudio.render(document.getElementById('edPrepStudioMount'), {
+          course: course,
+          term: term,
+          week: week,
+          api: api,
+          studyState: st,
+          onExit: function () {
+            prepMode = false;
+            if (location.hash.indexOf('mode=prep') >= 0) history.replaceState(null, '', route);
+            draw();
+          }
+        });
+        return;
+      }
 
       var rawHtml = cleanNoteHtml(week.graphicHtml || week.notesHtml);
 
@@ -657,13 +722,15 @@
             '<div class="ed-page-head">' +
               '<h1>' + esc(week.title || ('Week ' + week.num)) + '</h1>' +
               '<div style="display:flex;gap:8px;flex-wrap:wrap">' +
+                '<button id="edTogglePrepBtn" class="ed-btn ed-btn-sm ed-btn-gold" title="遮住答案，提前把明天的文章读完、原题做一遍并生成听课雷达卡">🎒 课前预习模式</button>' +
                 '<button id="edToggleDoneTop" class="ed-btn ed-btn-sm ' + (weekDone ? 'ed-btn-primary' : '') + '">' + (weekDone ? '✓ 已学完本周' : '○ 标记本周学完') + '</button>' +
-                '<button id="edAddNoteBtn" class="ed-btn ed-btn-sm ed-btn-gold">🖍️ 记批注</button>' +
+                '<button id="edAddNoteBtn" class="ed-btn ed-btn-sm">🖍️ 记批注</button>' +
               '</div>' +
             '</div>' +
 
             /* 吸顶「一条龙」顺滑导航条（打卡置顶，课后解析保留在原位置，中英视频一点直接进入视频页） */
             '<div class="ed-step-bar">' +
+              '<button type="button" class="ed-step-pill" id="edStepPrepBtn" style="background:#fdf5e2;border-color:#d8b35e;color:#7a5308;font-weight:700">🎒 课前预习</button>' +
               '<button type="button" class="ed-step-pill active" data-sec="sec-checklist">✅ 本周打卡</button>' +
               '<button type="button" class="ed-step-pill" data-sec="sec-figs">📊 本周图解 <span id="edFigCountBadge">' + (Number(week.diagramCount) || 0) + '</span></button>' +
               '<button type="button" class="ed-step-pill" data-sec="sec-notes">📖 概念与笔记</button>' +
@@ -816,6 +883,14 @@
       '</div>';
 
       /* 事件绑定 */
+      ['edTogglePrepBtn', 'edStepPrepBtn'].forEach(function (bid) {
+        var el = document.getElementById(bid);
+        if (el) el.addEventListener('click', function () {
+          prepMode = true;
+          history.replaceState(null, '', route + '?mode=prep');
+          draw();
+        });
+      });
       app.querySelectorAll('[data-goto]').forEach(function (b) {
         b.addEventListener('click', function () { location.hash = b.getAttribute('data-goto'); });
       });
