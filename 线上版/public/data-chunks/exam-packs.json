@@ -327,11 +327,11 @@
     {
       "id": "eng-core",
       "course": "english",
-      "title": "学术英语高频核心（推断防脑补 / Hedging / 转述动词 / 名词化）",
+      "title": "学术英语全书高频核心（A1 口语 · A2 ISAT 写作 · ALSW 语法 · 文献引用 · 推断防脑补）",
       "questions": [
         {
           "id": "ep-eng-1",
-          "topic": "Reading Inference",
+          "topic": "Reading Inference · 证据型推断",
           "prompt": "Passage: \"Extended screen time may contribute to reduced sleep quality among adolescents, though family routines also play a role.\" Which statement is validly supported?",
           "options": [
             "Screen time is the sole cause of poor adolescent sleep.",
@@ -340,12 +340,12 @@
             "Family routines have no impact on adolescent sleep."
           ],
           "answer": 2,
-          "explanation": "原文用 may（可能）和 also（因素之一），只有选项 C 保留了限定语气；A/B 犯了绝对化（sole/definitely）错误。",
+          "explanation": "原文用 may（可能）和 also（因素之一），只有选项 C 保留了限定语气；A/B 犯了绝对化（sole/definitely）错误，D 与原文矛盾。",
           "errorTag": "推断过度绝对"
         },
         {
           "id": "ep-eng-2",
-          "topic": "Hedging Language",
+          "topic": "Hedging Language · 模糊限制语",
           "prompt": "Which sentence demonstrates appropriate academic hedging?",
           "options": [
             "AI tools will always ruin students’ critical thinking.",
@@ -354,12 +354,12 @@
             "AI tools obviously destroy education completely."
           ],
           "answer": 1,
-          "explanation": "学术写作使用 may / tend to 等模糊限制语，并限定条件（frequent unguided reliance），避免 always / every / obviously。",
+          "explanation": "学术写作使用 may / tend to / is likely to 等模糊限制语，并限定条件（frequent unguided reliance），避免 always / every / obviously。",
           "errorTag": "模糊限制语"
         },
         {
           "id": "ep-eng-3",
-          "topic": "Nominalisation",
+          "topic": "Nominalisation · 名词化 (ALSW W11)",
           "prompt": "Which option best nominalises the clause \"Because cities expanded rapidly, housing became less affordable\"?",
           "options": [
             "Cities expanded very fast so houses cost more.",
@@ -368,12 +368,12 @@
             "Rapidly expanding cities are always expensive."
           ],
           "answer": 1,
-          "explanation": "把动词短语 expanded rapidly 名词化为 the rapid expansion of cities，became less affordable 转为 reduced housing affordability。",
+          "explanation": "把动词短语 expanded rapidly 名词化为 the rapid expansion of cities，became less affordable 转为 reduced housing affordability，句式更紧凑客观。",
           "errorTag": "名词化"
         },
         {
           "id": "ep-eng-4",
-          "topic": "Reporting Verbs",
+          "topic": "Reporting Verbs · 转述动词立场 (ALSW W9)",
           "prompt": "An author presents an argument that lacks strong empirical proof, and you want to report it cautiously. Which verb fits best?",
           "options": [
             "proves",
@@ -382,8 +382,176 @@
             "demonstrates conclusively"
           ],
           "answer": 2,
-          "explanation": "contend / claim 表达「声称/主张」且保留审慎距离，适用于尚有争议或证据不足的观点。",
+          "explanation": "contend / claim 表达「声称/主张」且保留审慎距离，适用于尚有争议或证据不足的观点；prove / confirm 则表示高度确信。",
           "errorTag": "转述动词"
+        },
+        {
+          "id": "ep-eng-5",
+          "topic": "Academic Integrity & AI · 学术诚信与 AI 声明 (Main W3)",
+          "prompt": "A student writes a rough draft in Chinese, pastes it into an AI translator/paraphraser to polish the English, and submits it without mentioning AI use. According to UNSW Academic Integrity rules, what is this?",
+          "options": [
+            "Acceptable because the original ideas came from the student.",
+            "Acceptable as long as the Turnitin similarity score is under 15%.",
+            "Academic misconduct (undisclosed AI assistance / unauthorised paraphrasing).",
+            "Only a minor formatting error with no penalty."
+          ],
+          "answer": 2,
+          "explanation": "UNSW 明确规定：未经授权使用 AI 生成/润色/翻译作业，或未按要求披露（undisclosed AI use），均构成学术不端（academic misconduct），与 Turnitin 查重率无关。",
+          "errorTag": "学术诚信红线"
+        },
+        {
+          "id": "ep-eng-6",
+          "topic": "Cause & Effect Grammar · 因果句法陷阱 (ALSW W2)",
+          "prompt": "Which sentence uses cause-and-effect grammar ACCURATELY?",
+          "options": [
+            "Because of the urban population grew rapidly, traffic congestion worsened.",
+            "Due to rapid urban population growth, traffic congestion worsened.",
+            "Rapid urban population growth resulted from severe traffic congestion.",
+            "Traffic congestion worsened because rapid urban population growth."
+          ],
+          "answer": 1,
+          "explanation": "Because of / Due to 后必须接名词短语（rapid urban population growth），不能接完整从句；result from 表示「由……导致（果在前、因在后）」，C 把因果写反了；because 后须接从句。",
+          "errorTag": "因果句法"
+        },
+        {
+          "id": "ep-eng-7",
+          "topic": "CRRAAP Source Evaluation · 学术信源评估 (Main W4)",
+          "prompt": "You need reliable evidence for an A2 ISAT paragraph on urban heat islands. Which source scores HIGHEST on the CRRAAP framework?",
+          "options": [
+            "An anonymous 2026 blog post summarising climate tips with no references.",
+            "A 2024 peer-reviewed journal article in The Lancet Planetary Health authored by climate epidemiologists.",
+            "A 1996 encyclopedia entry explaining general weather concepts.",
+            "A promotional webpage published by an air-conditioning manufacturer."
+          ],
+          "answer": 1,
+          "explanation": "同行评审（peer-reviewed）的权威医学/气候期刊近期论文在 Currency（时效）、Relevance（相关）、Authority（权威）、Accuracy（准确）与 Purpose（客观学术目的）五项均最高。",
+          "errorTag": "信源评估 CRRAAP"
+        },
+        {
+          "id": "ep-eng-8",
+          "topic": "AI Risks: Black Box vs Garbage In/Out · 核心案例辨析 (Main W4)",
+          "prompt": "In Liao’s (2023) discussion of AI risks, what does the \"Black Box problem\" specifically refer to?",
+          "options": [
+            "Training an AI model on biased or low-quality datasets.",
+            "AI models reaching outputs through internal neural processes that humans cannot easily inspect or explain.",
+            "Physical overheating of data centres due to electricity consumption.",
+            "Students copying answers from ChatGPT during online quizzes."
+          ],
+          "answer": 1,
+          "explanation": "Black Box（黑箱问题）指深度神经网络内部决策过程不透明、人类难以解释其为何给出某结论；而用低质/偏见数据训练导致输出失真称为 Garbage In, Garbage Out（GIGO）。",
+          "errorTag": "案例概念混淆"
+        },
+        {
+          "id": "ep-eng-9",
+          "topic": "Harvard In-Text Citation · 哈佛引用标点 (Main W5)",
+          "prompt": "Which non-integral Harvard in-text citation has CORRECT formatting and punctuation?",
+          "options": [
+            "Extreme heat disproportionately affects older urban residents. (World Health Organization, 2024)",
+            "Extreme heat disproportionately affects older urban residents (World Health Organization 2024).",
+            "Extreme heat disproportionately affects older urban residents (World Health Organization, 2024).",
+            "Extreme heat disproportionately affects older urban residents (WHO, 2024, p. )."
+          ],
+          "answer": 2,
+          "explanation": "UNSW Harvard 规范：非融入式句末引用放在句号之前，作者与年份之间用逗号隔开，完整句号落在括号外，即 (Author, Year).。",
+          "errorTag": "Harvard 引用格式"
+        },
+        {
+          "id": "ep-eng-10",
+          "topic": "Spoken vs Written Register · 口语与书面语域 (ALSW W5/W8)",
+          "prompt": "Which revision best converts the informal spoken sentence \"Lots of people don’t get why climate change messes up city health\" into formal academic writing?",
+          "options": [
+            "Many folks can’t understand why climate change ruins city health.",
+            "It is widely misunderstood how climate change adversely affects urban public health.",
+            "You really don’t know how climate change messes up health in cities.",
+            "Climate change totally destroys city health and people don’t get it."
+          ],
+          "answer": 1,
+          "explanation": "学术书面语禁用缩写（don’t/can’t）、口语短语（lots of / messes up / folks）及第二人称（you），应采用客观主语、精确动词（adversely affects）与名词短语（urban public health）。",
+          "errorTag": "学术语域 Register"
+        },
+        {
+          "id": "ep-eng-11",
+          "topic": "Secondary Citation · 二手转引规范 (Main W9)",
+          "prompt": "You read a 2024 textbook by Smith, which quotes a 2019 study by Chen that you did not read directly. How should you cite this in-text?",
+          "options": [
+            "(Chen, 2019)",
+            "(Smith, 2024, originally Chen)",
+            "(Chen, 2019, cited in Smith, 2024)",
+            "(Chen & Smith, 2019/2024)"
+          ],
+          "answer": 2,
+          "explanation": "二手转引必须明确标出原作者与你实际阅读的二手文献：(Original Author, Year, cited in Secondary Author, Year)，且文末 Reference List 只列你亲眼读过的 Smith (2024)。",
+          "errorTag": "二手转引"
+        },
+        {
+          "id": "ep-eng-12",
+          "topic": "Fact vs Opinion Signals · 事实与观点辨别 (ALSW W8)",
+          "prompt": "Which pair of reporting verbs most clearly signals that a statement is an author’s OPINION or contested stance rather than an established fact?",
+          "options": [
+            "measure / record",
+            "state / report",
+            "claim / question",
+            "calculate / list"
+          ],
+          "answer": 2,
+          "explanation": "claim（声称）与 question（质疑）都带有明显的观点/立场色彩，提醒读者该命题并非无争议事实；measure/record/calculate 则是客观数据记录动词。",
+          "errorTag": "事实与观点"
+        },
+        {
+          "id": "ep-eng-13",
+          "topic": "Qualifying & Likelihood · 程度限定句法 (ALSW W11)",
+          "prompt": "Which sentence uses hedging / likelihood grammar CORRECTLY?",
+          "options": [
+            "Low-income suburbs are likely face higher heat stress in summer.",
+            "Low-income suburbs are unlikely to experience severe heat stress without green cover.",
+            "Low-income suburbs are likely to experience higher heat stress due to limited tree canopy.",
+            "It is likely that low-income suburbs to face higher heat stress."
+          ],
+          "answer": 2,
+          "explanation": "be likely / unlikely 后必须接不定式 to + 动词原形（A 漏了 to，D 把 It is likely that 从句和 to 不定式混用）；B 句意与事实逻辑相反（缺树荫更可能受热浪冲击）。",
+          "errorTag": "Hedging 句法"
+        },
+        {
+          "id": "ep-eng-14",
+          "topic": "Equity vs Equality & PSE · 公平、平等与社会决定因素 (Main W11–W12)",
+          "prompt": "In public health and Social Determinants of Health (SDOH), what distinguishes HEALTH EQUITY from HEALTH EQUALITY?",
+          "options": [
+            "Equality gives everyone identical resources; equity allocates tailored support according to differing needs so everyone can achieve fair health outcomes.",
+            "Equity means giving everyone the exact same subsidy regardless of income or disability.",
+            "Equality only applies to hospitals, whereas equity only applies to schools.",
+            "There is no meaningful distinction between the two terms in academic writing."
+          ],
+          "answer": 0,
+          "explanation": "Equality（平等）强调「每人分到一样的资源」，而 Equity（公平）强调「按不同群体处境与需求差异化配置资源，消除结构性障碍，实现公平结果」，是 W12 PSE（Problem-Solution-Evaluation）核心论点。",
+          "errorTag": "核心术语辨析"
+        },
+        {
+          "id": "ep-eng-15",
+          "topic": "Known-to-New Cohesion · 已知到未知衔接法 (Main W12)",
+          "prompt": "Sentence 1: \"Rapid urbanisation has replaced natural soil with heat-absorbing concrete.\" Which Sentence 2 best follows the Known → New information principle?",
+          "options": [
+            "Respiratory hospitals also need more doctors in winter.",
+            "This increase in impervious surfaces traps solar radiation and intensifies the urban heat island effect.",
+            "Electric buses are becoming popular in several European capitals.",
+            "People should drink more water during hot afternoons."
+          ],
+          "answer": 1,
+          "explanation": "Known → New 衔接法要求下一句开头用回指名词短语（This increase in impervious surfaces）承接前一句句尾的新信息（heat-absorbing concrete），再引出下一层新信息（urban heat island effect）。",
+          "errorTag": "语篇衔接 Known-New"
+        },
+        {
+          "id": "ep-eng-16",
+          "topic": "Parts of Speech & Proofreading · 词性查错 (ALSW W12)",
+          "prompt": "Identify the sentence with NO word-form (part of speech) error:",
+          "options": [
+            "The government’s invest in public transport significantly reduced commuting emissions.",
+            "Educational unequal continues to limit access to preventative healthcare.",
+            "Targeted urban greening policies can substantially improve community resilience.",
+            "Researchers found a strong correlate between air quality and childhood asthma."
+          ],
+          "answer": 2,
+          "explanation": "A 应为名词 investment；B 应为名词 inequality；D 应为名词 correlation；只有 C 的动词 improve、副词 substantially 和名词 resilience 词性全部准确。",
+          "errorTag": "词性词形错误"
         }
       ]
     }

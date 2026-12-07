@@ -613,80 +613,146 @@
   },
   {
     "id": "english",
-    "title": "学术英语 · 每日 45 分钟提分剧本与 Rubric 手册",
-    "en": "Academic English (2026 STD O2) · Daily Drill & Rubric Guide",
+    "title": "学术英语 · 4 本 Student Books 全程提分与 Rubric 手册",
+    "en": "Academic English (2026 STD O2) · Main Course + ALSW Master Guide",
     "color": "#b03030",
     "assessments": [
       {
-        "name": "A1 Speaking（口语与文本转述）",
-        "weight": "10%",
-        "rule": "Processing Text 20% + Transformation 20%",
-        "tip": "不是背模板，关键是听/读懂原文后用自己的话准确转述并互动"
+        "name": "Infographic Speaking / Mid-term Milestone (W5–W6)",
+        "weight": "阶段核心任务",
+        "rule": "信息图总览 + 数据分组对比 + Harvard 口头/书面引用",
+        "tip": "拒绝流水账报数字：固定用 Overview → 核心趋势分组 → 倍数/差值对比 → Hedged 结论四步法"
       },
       {
-        "name": "A2 Short Answer（简答写作）",
+        "name": "A1 Integrated Speaking（综合口语与文本转述）",
         "weight": "10%",
-        "rule": "学术写作规范",
-        "tip": "用准模糊限制语、转述动词、衔接词与名词化"
+        "rule": "Processing Text 20% + Transformation 20% + Interaction / Delivery",
+        "tip": "核心在「读/听懂 → 脱稿改写骨架 → 互动追问（Fishbowl / Seminar 讨论礼仪）」，不是背模板"
       },
       {
-        "name": "A3 Reading & A4 Listening Exam",
-        "weight": "10% (R5%+L5%)",
-        "rule": "C1 闭卷",
-        "tip": "核心提分点：同义替换定位 + 证据型推断，目标正确率稳步突破 60%+"
+        "name": "A2 ISAT · Integrated Short Answer Task（综合学术简答写作）",
+        "weight": "20%（Term 1 压轴大考）",
+        "rule": "6 项评分维度：Content 20% · Organisation 20% · Grammar 20% · Vocabulary 20% · Referencing 10% · Academic Style 10%",
+        "tip": "写前 5 分钟先画 Synthesis Matrix / PSE 大纲，每段严守 Topic Sentence + 双源综合证据 + Known→New 衔接 + (Author, Year) 规范引用"
+      },
+      {
+        "name": "A3 Reading & A4 Listening Exam（C1 闭卷读写听）",
+        "weight": "10% (R 5% + L 5%)",
+        "rule": "C1 闭卷 · 考察主旨、细节定位、同义替换与证据型推断",
+        "tip": "阅读先读题干划定位词，再扫段落首尾句抓 Purpose；推断题严守「绝不脑补、警惕 may→must 偷换」"
       }
     ],
     "weeklyMethod": [
-      "每日 45 分钟固定剧本：Reading 20 分钟（只做主旨 + 定位 + 找原文证据）→ Listening 10 分钟（抓整句逻辑与同义替换）→ Speaking 10 分钟（90 秒即兴录音 → AI/自检纠错 → 重录一遍）→ Writing 5 分钟（1–2 句改写/名词化）。",
-      "阅读三步法：先读题干划定位词 → 扫读段落首尾句抓「段落目的（Main Idea）」→ 逐词核对同义替换证据句，绝不凭局部词猜答案。",
-      "推断题铁律：只选「原文逻辑必然推出」的选项，凡是把原文 may/could 偷换成 must/always、或把相关说成因果的选项一律排除。",
-      "每次练习必记录错因分类（词汇 / 句法 / 定位 / 推断 / 时间压力），避免笼统归因于词汇量不足。"
+      "双轨同步法：每周把「Main Student Book（W1–W6 口语综合 / W8–W13 A2 ISAT 写作综合）」与「ALSW 语法工具箱（因果、Hedging、语域、转述动词、名词化、词性）」配套打通，学完语法当天就在 Main 任务的 1 个段落里用出来。",
+      "每日 45 分钟固定剧本：Reading 20 分钟（SDG 11 / 教材文本主旨 + 定位 + 找原文证据）→ Listening 10 分钟（记因果与转折信号词）→ Speaking 10 分钟（90 秒即兴口述 + 回听抓三单/时态重录）→ Writing 5 分钟（挑 2 句做名词化或 5 步安全改写）。",
+      "A2 ISAT 写作五步闭环：审题拆指令词 → 填 Synthesis Matrix（比较两篇文献异同）→ 列 Topic Sentence 与 PSE（Problem-Solution-Evaluation）骨架 → 套用 Known→New 衔接写出初稿 → 用 W10/W12 检查表逐项核对 Harvard 引用、词性、Hedging 与正式语域。",
+      "每次练习必记错因标签（学术诚信/因果句法/CRRAAP/Harvard 格式/语域/转述动词/名词化/词性），考前直接按错因回看对应周次的例题卡片。"
     ],
     "cheatSheets": [
       {
-        "title": "学术表达四大提分工具（W4 / W6 / W9 / W11）",
+        "title": "14 周双轨学习地图（Main Student Books + ALSW 全覆盖）",
         "rows": [
           [
-            "Hedging（模糊限制语）",
-            "may / might / could / tend to / appear to / arguably / to some extent（禁用无证据的 all / always / prove）"
+            "W1–W2 · 考核路线与因果表达",
+            "Main: UN SDGs 精读 + Term 1/2 考核时间线 + A1 Part A 官方评分标准与 Fishbowl 演示；ALSW: 留学口语视频 + 因果句法（because vs due to, lead to vs result from）"
           ],
           [
-            "Reporting Verbs（转述动词）",
-            "中立：state, observe, note；支持：demonstrate, confirm；谨慎/争议：claim, contend, suggest"
+            "W3–W4 · AI 伦理与文献评估",
+            "Main: AI 学术诚信与伦理精读 + Part B 讨论互动 + CRRAAP 信源评估 + Liao AI 偏见精读；ALSW: 小组冲突应对 + 7 大类模糊限制语（Hedging）"
           ],
           [
-            "Cohesion（衔接手段）",
-            "递进：Furthermore / Moreover；转折：However / Conversely / Whereas；因果：Consequently / As a result"
+            "W5–W6 · 信息图、Harvard 引用与衔接",
+            "Main: 信息图设计原则 + Harvard 句内/文末引用 + ScienceDirect 检索 + 书面 vs 口语对比 + 气候成因 20 空听力；ALSW: 山火信息图 22 空衔接词（Cohesion）精讲"
           ],
           [
-            "Nominalisation（名词化）",
-            "cities expand rapidly → the rapid expansion of cities；people consume energy → energy consumption"
+            "W7 · 期中复盘与 10 题综合诊断",
+            "盘点 W1–W6 六大核心能力（因果、Hedging、CRRAAP、Harvard 引用、语域、衔接）并做 10 题综合诊断，切入下半程 A2 ISAT 综合写作赛道"
+          ],
+          [
+            "W8–W9 · A2 综合写作与转述动词",
+            "Main: 气候成因三文本精读 + 321 词官方范文拆解 + A2 6 维评分标准 + Synthesis Funnel 综合改写与二手转引；ALSW: AI 转述动词与 13 个事实/观点转述动词矩阵"
+          ],
+          [
+            "W10–W11 · IPCC、SDOH 与名词化",
+            "Main: IPCC 气候影响听力 + Feedback Sandwich 互评 + 健康社会决定因素（AIHW SDOH 五大领域）+ 极端高温三文本 + Qualifying 22 题；ALSW: 名词化 7 句精改 + 气候因果名词化"
+          ],
+          [
+            "W12–W13 · 健康公平、PSE 与冲刺",
+            "Main: Equity vs Equality + 教育 378 词满分范文 + Known→New 衔接与 8 大写作技能 + Part A/B 强弱视频剖析；ALSW: 澳洲危险动物词性校对 + 甘蔗蟾蜍 11 空名词化与考拉综合写作"
+          ],
+          [
+            "W14 · SDG 11 Core Text 精读总攻",
+            "联合国可持续发展目标 11 全文逐句双语精译（完整保留 17 节）+ 长难句拆解 + 北京空气治理案例与 A1 高频问答"
           ]
         ]
       },
       {
-        "title": "A1 Speaking 转述三步框架",
+        "title": "ALSW 学术语言四大提分工具箱（W2 / W4 / W6 / W9 / W11 / W12）",
         "rows": [
           [
-            "1. 抓主旨 (Main Point)",
-            "According to the text, the primary argument is that..."
+            "Cause & Effect（因果句法）",
+            "接从句：because / since / as；接名词短语：due to / because of / owing to；因→果动词：cause / lead to / contribute to / result in；果→因动词：stem from / result from / be attributed to"
           ],
           [
-            "2. 转述机制 (Transform)",
-            "Rather than repeating words, paraphrase the cause-effect link using your own sentence structure."
+            "Hedging & Qualifying（模糊限制）",
+            "情态动词：may / might / could；频率/倾向：tend to / appear to / be likely to；程度副词：arguably / potentially / to some extent（严禁无证据的 always / prove / obviously / every）"
           ],
           [
-            "3. 评价与互动 (Interact)",
-            "While this approach may address..., a potential limitation is that... What is your view on...?"
+            "Reporting Verbs（转述动词立场）",
+            "客观中立：state, report, observe, note；强证据支持：demonstrate, show, confirm, establish；审慎/争议观点：claim, contend, argue, suggest, question"
+          ],
+          [
+            "Nominalisation & Cohesion（名词化与衔接）",
+            "名词化：cities grow fast → rapid urban expansion；衔接：Known→New 回指（This trend / Such measures）+ 逻辑连接词（Furthermore / Conversely / Consequently）"
+          ]
+        ]
+      },
+      {
+        "title": "Harvard 引用与二手转引考场速查卡（Main W5 & W9）",
+        "rows": [
+          [
+            "句末非融入式引用 (Non-integral)",
+            "Urban heat islands disproportionately affect elderly residents (World Health Organization, 2024).（注意：句号在括号外，作者与年份间加逗号）"
+          ],
+          [
+            "句首融入式引用 (Integral)",
+            "According to Liao (2023), algorithmic opacity creates significant accountability risks. 或 Liao (2023) argues that..."
+          ],
+          [
+            "多作者规则 (2 vs 3+ authors)",
+            "两位作者：句末用 &（Smith & Lee, 2024），句首用 and（Smith and Lee, 2024）；三位及以上统一用 et al.（Wang et al., 2023）"
+          ],
+          [
+            "二手转引 (Secondary Citation)",
+            "正文写 (Chen, 2019, cited in Smith, 2024)；文末 Reference List 只放你实际读过的 Smith (2024)，绝不伪造未读过的原始文献！"
+          ]
+        ]
+      },
+      {
+        "title": "A2 ISAT 六维评分 Rubric 检查表（考前最后 5 分钟必核）",
+        "rows": [
+          [
+            "1. Content (20%) & 2. Organisation (20%)",
+            "是否精准回应全部题干指令？是否有清晰 Topic Sentence + 多篇文献综合（Synthesis）而非单篇摘抄？是否用了 Known→New 衔接？"
+          ],
+          [
+            "3. Grammar (20%) & 4. Vocabulary (20%)",
+            "主谓一致、时态、因果介词后是否误接从句？词性（invest vs investment, unequal vs inequality）是否校对完毕？是否用准名词化与学术搭配？"
+          ],
+          [
+            "5. Referencing (10%) & 6. Academic Style (10%)",
+            "每个外部观点/数据是否都带 (Author, Year) 且无 Patchwriting？是否彻底清除了缩写（don’t）、口语词（lots of / get）与第一二人称（I / you）？"
           ]
         ]
       }
     ],
     "pitfalls": [
-      "阅读抓局部关键词忽略整段目的：选 Main Idea 前先用中文一句话总结「这一段作者到底想干嘛」。",
-      "推断题过度脑补：没有原文直接证据支撑的「常识正确」选项往往是干扰项。",
-      "转述只换近义词不换句式：既容易踩 Turnitin 相似率，也会在 A1 Transformation 项失分。",
-      "口语即兴遗漏主谓一致与单复数：每次录完 60–90 秒回听一遍，专门抓时态和三单错误后重说一遍效果最好。"
+      "Patchwriting（拼凑抄袭）红线：只换 2–3 个近义词却保留原句语序骨架，在 UNSW 仍判学术不端；必须用 5 步改写法同步调整句式结构 + 词性（名词化）+ 因果方向。",
+      "未经披露使用 AI 润色/翻译：即使观点是你自己写的，把中文稿丢给 AI 翻译改写后直接提交也属于 Academic Misconduct。",
+      "因果介词与动词方向写反：Due to / Because of 后错接完整句子，或把 result in（导致）与 result from（源于）写反，是 W2/A2 最常见语法失分点。",
+      "口语信息图流水账：逐条念数字而不先给 Overview 总览句、不分组对比倍数/极值、结尾不加 Hedged 结论，很难突破高分段。",
+      "阅读推断题过度脑补：没有原文直接证据的「常识正确」选项一律排除，重点盯死原文 may/suggests 是否被偷换成 must/proves。",
+      "二手转引与句号位置错误：忘写 cited in、在 Reference List 列入未亲眼读过的原始文献，或把句号错放在 (Author, Year) 括号前面。"
     ],
     "mustKnowToolkit": [
       {
