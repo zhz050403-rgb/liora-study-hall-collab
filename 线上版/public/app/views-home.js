@@ -21,17 +21,23 @@
     var firstWeek = (firstTerm && firstTerm.weeks && firstTerm.weeks[0]) ? firstTerm.weeks[0].num : 1;
     var href = firstTerm ? ('#/c/' + c.id + '/' + firstTerm.id + '/' + firstWeek) : ('#/c/' + c.id);
     var figCount = Number(c.diagramCount) || 0;
+    var badgeHtml = c.placeholder
+      ? '<span class="ed-badge" style="font-size:11px;padding:1px 7px;background:#eef5fc;color:var(--navy-800)">🗓️ ' + esc(c.termBadge || 'Term 2 待开课') + '</span>'
+      : (figCount ? '<span class="ed-badge ed-badge-gold" style="font-size:11px;padding:1px 7px">📊 ' + figCount + ' 张图解</span>' : '');
+    var progMeta = c.placeholder
+      ? '<span>Term 2 新开课程占位</span><span>待导入大纲</span>'
+      : '<span>已完成 ' + p.done + '/' + p.total + ' 周</span><span>' + p.pct + '%</span>';
     return '<a class="ed-course-card" href="' + esc(href) + '">' +
       '<div class="ed-course-art">' + window.LioraCovers.svgFor(c.id) + '</div>' +
       '<div class="ed-course-body">' +
         '<div style="display:flex;align-items:center;justify-content:space-between;gap:6px">' +
           '<div class="ed-course-code">' + esc(c.shortCode || c.id) + '</div>' +
-          (figCount ? '<span class="ed-badge ed-badge-gold" style="font-size:11px;padding:1px 7px">📊 ' + figCount + ' 张图解</span>' : '') +
+          badgeHtml +
         '</div>' +
         '<div class="ed-course-title">' + esc(c.nameCn) + '</div>' +
         '<div class="ed-course-en">' + esc(c.name) + '</div>' +
-        '<div class="ed-prog-bar"><i style="width:' + p.pct + '%"></i></div>' +
-        '<div class="ed-prog-meta"><span>已完成 ' + p.done + '/' + p.total + ' 周</span><span>' + p.pct + '%</span></div>' +
+        '<div class="ed-prog-bar"><i style="width:' + (c.placeholder ? 0 : p.pct) + '%"></i></div>' +
+        '<div class="ed-prog-meta">' + progMeta + '</div>' +
       '</div>' +
     '</a>';
   }
@@ -69,10 +75,11 @@
       .slice(0, 4);
 
     var mainCourses = (idx.courses || []).filter(function (c) { return !c.extra; });
+    var prepCourses = mainCourses.filter(function (c) { return !c.placeholder; });
     var localPreps = (api.getLocalPrep ? api.getLocalPrep() : {}) || {};
     var allPreps = Object.assign({}, (st.prepDrafts || {}), localPreps);
     var selectedPrepWeek = {};
-    mainCourses.forEach(function (c) {
+    prepCourses.forEach(function (c) {
       var t0 = (c.terms && c.terms[0]) ? c.terms[0] : null;
       var ws = (t0 && t0.weeks) ? t0.weeks : [];
       var defW = ws.length ? ws[0].num : 1;
@@ -137,7 +144,7 @@
             '<div class="ed-hero-actions">' +
               (last ? '<a class="ed-btn ed-btn-gold" href="' + esc(last.hash) + '">▶ 继续上次：' + esc(last.title.slice(0, 20)) + '</a>'
                     : '<a class="ed-btn ed-btn-gold" href="#/c/accounting/term1/1">▶ 开始学习第 1 课</a>') +
-              '<a class="ed-btn" style="background:rgba(255,255,255,.14);color:#fff;border-color:rgba(255,255,255,.32)" href="#/handbooks">📚 五科通关手册</a>' +
+              '<a class="ed-btn" style="background:rgba(255,255,255,.14);color:#fff;border-color:rgba(255,255,255,.32)" href="#/handbooks">📚 全科通关手册</a>' +
               '<a class="ed-btn" style="background:rgba(255,255,255,.14);color:#fff;border-color:rgba(255,255,255,.32)" href="guide.html">📖 怎么学最提分</a>' +
             '</div>' +
           '</div>' +
@@ -160,7 +167,7 @@
             '</div>' +
             '<span class="ed-badge ed-badge-gold">桌面宽屏优化 · 自动云端保存</span>' +
           '</div>' +
-          '<div class="ed-home-prep-grid">' + mainCourses.map(function (c) {
+          '<div class="ed-home-prep-grid">' + prepCourses.map(function (c) {
             var curKey = selectedPrepWeek[c.id] || '';
             var rec = allPreps[curKey] || null;
             var sm = rec && rec.summary ? rec.summary : null;
@@ -192,13 +199,13 @@
           }).join('') + '</div>' +
         '</section>' +
 
-        '<div class="ed-section-head"><h2>我的 5 门核心课</h2><span class="sub">点任意课程直接进入「图解速览 → 核心笔记 → 练习解析 → 课件术语」一条龙学习台</span></div>' +
+        '<div class="ed-section-head"><h2>我的核心课程（Term 1 五科 + Term 2 新开占位）</h2><span class="sub">点任意课程直接进入「图解速览 → 核心笔记 → 练习解析 → 课件术语」一条龙学习台</span></div>' +
         '<div class="ed-course-grid">' + mainCourses.map(renderCourseCard).join('') + '</div>' +
 
         '<div class="ed-section-head"><h2>提分工具与近期考期</h2><span class="sub">错题遗忘曲线 · 术语闪卡 · 多科刷题 · 4 色高光集</span></div>' +
         '<div style="display:grid;grid-template-columns:1.3fr 1fr;gap:18px" class="ed-home-lower">' +
           '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px">' +
-            '<a class="ed-card" style="border-left:3.5px solid var(--gold);text-decoration:none" href="#/handbooks"><b style="color:var(--navy-900)">📚 五科通关手册</b><div style="font-size:12.5px;color:var(--muted);margin-top:4px">考核规则、公式卡、Excel 函数与避坑表</div></a>' +
+            '<a class="ed-card" style="border-left:3.5px solid var(--gold);text-decoration:none" href="#/handbooks"><b style="color:var(--navy-900)">📚 全科通关手册</b><div style="font-size:12.5px;color:var(--muted);margin-top:4px">双学期考核规则、公式卡、Excel 函数与避坑表</div></a>' +
             '<a class="ed-card" style="border-left:3.5px solid var(--gold);text-decoration:none" href="#/mistakes"><b style="color:var(--navy-900)">🔁 全科错题本 ' + (dueMistakes ? '<span class="ed-badge ed-badge-red">' + dueMistakes + '待复习</span>' : '') + '</b><div style="font-size:12.5px;color:var(--muted);margin-top:4px">1/3/7/14 天遗忘曲线自动推回重刷</div></a>' +
             '<a class="ed-card" style="border-left:3.5px solid var(--gold);text-decoration:none" href="#/flashcards"><b style="color:var(--navy-900)">🃏 中英术语闪卡</b><div style="font-size:12.5px;color:var(--muted);margin-top:4px">' + (idx.glossaryCount || 112) + ' 条全英文核心术语速背</div></a>' +
             '<a class="ed-card" style="border-left:3.5px solid var(--gold);text-decoration:none" href="#/exam-packs"><b style="color:var(--navy-900)">🎯 多科闭卷刷题</b><div style="font-size:12.5px;color:var(--muted);margin-top:4px">五科高频题 + 会计 U1–6 官方原题库</div></a>' +
@@ -312,8 +319,8 @@
       '<section class="ed-hero ed-hero-art ed-hero-art-courses" style="grid-template-columns:1fr;padding:24px 28px;margin-bottom:20px">' +
         '<div>' +
           '<div class="ed-hero-kicker">UNSW FOUNDATION 2026 · CORE CURRICULUM</div>' +
-          '<h1>课程中心 · 五门核心课</h1>' +
-          '<p style="margin-bottom:0">全科 107 周 100% 配齐高清图解、中英逐行核心概念与本单元必考大题 · 点进任意课程一条龙自然学完。</p>' +
+          '<h1>课程中心 · 全科核心课程</h1>' +
+          '<p style="margin-bottom:0">已完整收录 Term 1 五科共 107 周高清图解、双语笔记、课前预习台与必考大题；已预留 Term 2 新开「管理学」与「商法」课程占位。</p>' +
         '</div>' +
       '</section>' +
       '<div class="ed-course-grid">' + mainCourses.map(renderCourseCard).join('') + '</div>' +

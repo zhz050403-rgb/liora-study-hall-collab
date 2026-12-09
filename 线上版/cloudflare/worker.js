@@ -1,9 +1,9 @@
 /* Liora 学习小屋 · Cloudflare Workers 多账号生产服务端
    - 唯一超级管理员（env.AUTH_USER / env.AUTH_PASS_HASH，永不入库、不可删除）
-   - 极简自主注册（/__register：仅用户名 + 密码，默认待管理员审核 status='pending'）
-   - 严格权限边界（普通账号默认关闭课外拓展；管理员专属 /__api/admin/* 接口严格 403 硬隔离）
-   - 100% 账号数据物理隔离（state:<uid> / study:<uid> 强制按签名 Cookie 解析的 uid 读写）
-   - 全站彩色高光标注增删改查（含上下文 prefix/suffix 锚点与颜色/批注编辑） */
+   - 极简自助注册（/__register：无需邀请码/审核，注册后立即生效并自动登录，默认开通主课+书库+英语+高光，关闭 AI 与课外拓展）
+   - 管理员直建账号（POST /__api/admin/users：后台一键创建即用账号与自定义权限，无需退出当前会话）
+   - 严格权限边界（管理员专属 /__api/admin/* 接口严格 403 硬隔离；未开通权限的静态/JSON/AI 接口服务端直接拦截）
+   - 100% 账号数据物理隔离（state:<uid> / study:<uid> 强制按签名 Cookie 解析的 uid 读写） */
 
 const REVIEW_INTERVALS_DAYS = [1, 3, 7, 14, 30];
 const VALID_GRADE_SOURCES = new Set(['official', 'self_reported', 'practice', 'ai_estimate']);
@@ -337,7 +337,7 @@ function renderRegisterPage() {
   <div class="card">
     <div class="crest">✦</div>
     <h1>注册新学习账号</h1>
-    <div class="sub">只需设置用户名和密码，提交后待管理员同意即可登录</div>
+    <div class="sub">无需邀请码或审核 · 注册后立即自动登录进入全部课程与书库</div>
     <form id="rf">
       <label for="ru">用户名（2–24 位，支持中英文、数字、下划线）</label>
       <input id="ru" type="text" autocomplete="username" placeholder="例如：Alice 或 小明" required autofocus>
@@ -345,7 +345,7 @@ function renderRegisterPage() {
       <input id="rp" type="password" autocomplete="new-password" placeholder="请输入密码" required>
       <label for="rp2">确认密码</label>
       <input id="rp2" type="password" autocomplete="new-password" placeholder="请再次输入密码" required>
-      <button type="submit" id="rbtn">提交注册申请</button>
+      <button type="submit" id="rbtn">立即注册并进入学习小屋 →</button>
       <div class="msg err" id="rerr"></div>
       <div class="msg ok" id="rok"></div>
     </form>
@@ -362,7 +362,7 @@ function renderRegisterPage() {
       var p1 = document.getElementById('rp').value;
       var p2 = document.getElementById('rp2').value;
       if (p1 !== p2) { err.textContent = '两次输入的密码不一致'; err.style.display = 'block'; return; }
-      btn.disabled = true; btn.textContent = '提交中…';
+      btn.disabled = true; btn.textContent = '注册并登录中…';
       try {
         var r = await fetch('/__register', {
           method: 'POST',
@@ -372,9 +372,10 @@ function renderRegisterPage() {
         });
         var j = await r.json().catch(function(){ return {}; });
         if (r.ok && j.ok) {
-          ok.textContent = j.message || '注册申请已提交！请等待管理员审核通过后登录。';
+          ok.textContent = j.message || '注册成功！正在为您进入学习小屋…';
           ok.style.display = 'block';
-          document.getElementById('rf').reset();
+          setTimeout(function(){ location.href = j.next || '/'; }, 350);
+          return;
         } else {
           err.textContent = j.error || '注册失败，请检查输入';
           err.style.display = 'block';
@@ -383,7 +384,7 @@ function renderRegisterPage() {
         err.textContent = '网络异常，请重试';
         err.style.display = 'block';
       }
-      btn.disabled = false; btn.textContent = '提交注册申请';
+      btn.disabled = false; btn.textContent = '立即注册并进入学习小屋 →';
     });
   </script>
 </body></html>`;
@@ -763,7 +764,7 @@ function summarizeProgress(stateObj, studyObj) {
     }
   } catch {}
 
-  const byCourse = { accounting: 0, economics: 0, mathematics: 0, computing: 0, english: 0, extracurricular: 0 };
+  const byCourse = { accounting: 0, economics: 0, mathematics: 0, computing: 0, english: 0, management: 0, 'commercial-law': 0, extracurricular: 0 };
   const completedKeys = [];
   for (const [k, v] of Object.entries(weeksObj)) {
     if (!v) continue;
@@ -778,6 +779,7 @@ function summarizeProgress(stateObj, studyObj) {
   const mistakesCount = (studyObj.mistakes || []).length;
   const gradesCount = (studyObj.grades || []).length;
   const flashcardsKnown = Object.values(studyObj.flashcards || {}).filter(x => x && x.status === 'known').length;
+  const prepWeeksCount = Object.keys(studyObj.prepDrafts || {}).length;
 
   return {
     completedWeeks: completedKeys.length,
@@ -789,6 +791,7 @@ function summarizeProgress(stateObj, studyObj) {
     focusMinutes,
     gradesCount,
     flashcardsKnown,
+    prepWeeksCount,
     lastVisit,
     stateUpdatedAt: stateObj.updatedAt || 0,
     studyUpdatedAt: studyObj.updatedAt || 0
@@ -810,7 +813,9 @@ async function handleAdminApi(req, url, env, sess) {
         uid: u.uid,
         username: u.username,
         role: u.role || 'student',
-        status: u.status || 'pending',
+        status: u.status || 'active',
+        note: u.note || '',
+        createdBy: u.createdBy || '',
         perms: normalizePerms(u.perms),
         createdAt: u.createdAt || 0,
         lastLoginAt: u.lastLoginAt || 0,
@@ -831,6 +836,62 @@ async function handleAdminApi(req, url, env, sess) {
       },
       users: enriched
     });
+  }
+
+  // POST /__api/admin/users — admin directly creates an active account without logging out
+  if (req.method === 'POST' && p === '/__api/admin/users') {
+    if (!isSameOriginMutation(req)) return jsonRes({ ok: false, error: 'Forbidden origin' }, 403);
+    const body = await req.json().catch(() => ({}));
+    const username = String(body.username || body.user || '').trim();
+    const pass = String(body.password || body.pass || '');
+    const note = String(body.note || '').trim().slice(0, 120);
+    if (!/^[\u4e00-\u9fa5A-Za-z0-9_.-]{2,24}$/.test(username)) {
+      return jsonRes({ ok: false, error: '用户名需为 2–24 位中英文、数字或下划线' }, 400);
+    }
+    if (pass.length < 6 || pass.length > 72) {
+      return jsonRes({ ok: false, error: '密码长度需在 6–72 位之间' }, 400);
+    }
+    const adminName = String(env.AUTH_USER || 'Liora').trim();
+    const lower = username.toLowerCase();
+    if (lower === adminName.toLowerCase() || lower === 'admin' || lower === 'administrator') {
+      return jsonRes({ ok: false, error: '该用户名已被系统保留，请换一个用户名' }, 409);
+    }
+    if (users.some(u => (u.usernameLower || u.username.toLowerCase()) === lower)) {
+      return jsonRes({ ok: false, error: '该用户名已存在，请换一个用户名' }, 409);
+    }
+    if (users.length >= 500) {
+      return jsonRes({ ok: false, error: '当前账号数已达上限（500）' }, 400);
+    }
+    const now = Date.now();
+    const rec = {
+      uid: randomId('u_'),
+      username,
+      usernameLower: lower,
+      passHash: await hashPassword(pass),
+      role: 'student',
+      status: 'active',
+      tokenVersion: 1,
+      perms: normalizePerms(body.perms || DEFAULT_STUDENT_PERMS),
+      note,
+      createdBy: sess.user,
+      approvedAt: now,
+      createdAt: now,
+      lastLoginAt: 0
+    };
+    users.push(rec);
+    await writeUsersRegistry(env, users);
+    return jsonRes({
+      ok: true,
+      user: {
+        uid: rec.uid,
+        username: rec.username,
+        status: rec.status,
+        perms: rec.perms,
+        note: rec.note,
+        createdBy: rec.createdBy,
+        createdAt: rec.createdAt
+      }
+    }, 201);
   }
 
   // Match /__api/admin/users/:uid[/action]
@@ -854,6 +915,8 @@ async function handleAdminApi(req, url, env, sess) {
         uid: target.uid,
         username: target.username,
         status: target.status,
+        note: target.note || '',
+        createdBy: target.createdBy || '',
         perms: normalizePerms(target.perms),
         createdAt: target.createdAt,
         lastLoginAt: target.lastLoginAt
@@ -974,7 +1037,7 @@ export default {
       });
     }
 
-    /* Registration: Username + Password only, defaults to pending admin approval */
+    /* Registration: Username + Password only, instant activation + auto-login (courses/reading/english/highlight ON; ai/extra OFF) */
     if (p === '/__register') {
       if (request.method === 'GET') {
         return new Response(renderRegisterPage(), {
@@ -1004,6 +1067,7 @@ export default {
         if (users.length >= 500) {
           return jsonRes({ ok: false, error: '当前注册人数已达上限，请联系管理员' }, 400);
         }
+        const now = Date.now();
         const passHash = await hashPassword(pass);
         const rec = {
           uid: randomId('u_'),
@@ -1011,19 +1075,24 @@ export default {
           usernameLower: lower,
           passHash,
           role: 'student',
-          status: 'pending',
+          status: 'active',
           tokenVersion: 1,
           perms: { ...DEFAULT_STUDENT_PERMS },
-          createdAt: Date.now(),
-          lastLoginAt: 0
+          note: '',
+          approvedAt: now,
+          createdAt: now,
+          lastLoginAt: now
         };
         users.push(rec);
         await writeUsersRegistry(env, users);
+        const tok = await makeSessionToken(env, { uid: rec.uid, user: rec.username, role: 'student', tokenVersion: 1 });
         return jsonRes({
           ok: true,
-          pending: true,
-          message: '注册申请已提交！您的账号需要管理员审核同意后才可登录，审核通过后请用刚才的用户名和密码直接登录。'
-        }, 201);
+          active: true,
+          user: rec.username,
+          next: '/',
+          message: '注册成功！正在为您自动进入学习小屋…'
+        }, 201, { 'Set-Cookie': cookieHeader(tok, isHttps, false) });
       }
       return new Response('Method Not Allowed', { status: 405 });
     }
@@ -1183,7 +1252,12 @@ export default {
       )) {
         return jsonRes({ ok: false, error: 'Forbidden: 当前账号未获管理员授权访问「课外拓展」' }, 403);
       }
-      if (!sess.perms.reading && (decP.startsWith('/data-chunks/books/') || decP === '/reading-data.js')) {
+      if (!sess.perms.reading && (
+        decP.startsWith('/data-chunks/books/') ||
+        decP === '/data-chunks/wishlist-books.json' ||
+        decP === '/reading-data.js' ||
+        decP.startsWith('/reading/')
+      )) {
         return jsonRes({ ok: false, error: 'Forbidden: 当前账号未获授权访问书库' }, 403);
       }
       if (!sess.perms.english && decP.startsWith('/english/')) {

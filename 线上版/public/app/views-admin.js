@@ -1,27 +1,37 @@
 /* Liora 学习小屋 · 超级管理员总控台（#/admin）
    仅超级管理员（role === 'admin'）可见与可用：
-   - 审核新注册账号（同意通过 / 拒绝删除）
-   - 查看全部账号的实时学习进度、各科完成周数、错题数、高光数与专注时长
-   - 精细开关每个账号的访问权限（主课 / 读书 / 课外拓展 / 英语台 / 高光 / AI）
+   - 一键直接创建新账号（无需退出登录，直接生效、随机生成密码、勾选权限、一键复制账号密码与登录地址）
+   - 兼容历史待审核账号（若有 pending 账号仍可一键同意通过 / 拒绝删除）
+   - 查看全部账号的实时学习进度、各科完成周数、课前预习周数、错题数、高光数与专注时长
+   - 精细开关每个账号的访问权限（核心课程 / 读书 / 课外拓展 / 英语台 / 高光 / AI）
    - 停用/启用、重置密码、删除账号及其全部隔离数据 */
 (function () {
   'use strict';
 
-  var COURSE_TOTALS = [
+  var DEFAULT_COURSE_TOTALS = [
     { id: 'accounting', name: '会计学', total: 13 },
     { id: 'economics', name: '经济学', total: 27 },
     { id: 'mathematics', name: '商业数学', total: 27 },
-    { id: 'computing', name: '计算机', total: 26 },
+    { id: 'computing', name: '计算机应用', total: 26 },
     { id: 'english', name: '学术英语', total: 14 }
   ];
 
+  var DEFAULT_PERMS = {
+    courses: true,
+    reading: true,
+    extra: false,
+    english: true,
+    highlight: true,
+    ai: false
+  };
+
   var PERM_ITEMS = [
-    { key: 'courses',   label: '五门核心课', desc: '笔记、图解、双语概念、必考大题与刷题' },
-    { key: 'reading',   label: '读书书架',   desc: '9 本完整书库与书单' },
-    { key: 'extra',     label: '课外拓展',   desc: '企业法律、财富管理与商业能力（默认关闭）' },
-    { key: 'english',   label: '英语工作台', desc: 'SDG 11 精读定位与生词本' },
-    { key: 'highlight', label: '全站高光标注', desc: '4 色荧光笔标注与云端同步' },
-    { key: 'ai',        label: 'AI 伴学',    desc: '开启站内 AI 对话与批改（需配置密钥）' }
+    { key: 'courses',   label: '全部核心课程', desc: '课程中心全科笔记、图解、课前预习工作室、手册与刷题（默认开启）' },
+    { key: 'reading',   label: '读书书架',     desc: '9 本完整书库与想读书单（默认开启）' },
+    { key: 'english',   label: '英语工作台',   desc: 'SDG 11 精读定位与生词本（默认开启）' },
+    { key: 'highlight', label: '全站高光标注', desc: '4 色荧光笔标注与云端同步（默认开启）' },
+    { key: 'ai',        label: 'AI 伴学',      desc: '开启站内 AI 对话与批改（默认关闭，需管理员按需授权）' },
+    { key: 'extra',     label: '课外拓展',     desc: '企业法律、财富管理与商业能力（默认关闭）' }
   ];
 
   function esc(s) {
@@ -34,6 +44,37 @@
     if (!ts) return '尚未登录';
     var d = new Date(Number(ts) + 8 * 3600000);
     return d.toISOString().slice(0, 16).replace('T', ' ');
+  }
+
+  function genPassword(len) {
+    var chars = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghjkmnpqrstuvwxyz23456789';
+    var out = '';
+    var arr = new Uint8Array(len || 8);
+    if (window.crypto && window.crypto.getRandomValues) {
+      window.crypto.getRandomValues(arr);
+      for (var i = 0; i < arr.length; i++) out += chars[arr[i] % chars.length];
+    } else {
+      for (var j = 0; j < (len || 8); j++) out += chars[Math.floor(Math.random() * chars.length)];
+    }
+    return out;
+  }
+
+  async function copyText(text) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      try { await navigator.clipboard.writeText(text); return true; } catch (e) {}
+    }
+    try {
+      var ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.cssText = 'position:fixed;left:-9999px;top:0';
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      ta.remove();
+      return true;
+    } catch (e) {
+      return false;
+    }
   }
 
   async function adminFetch(url, opts) {
@@ -73,6 +114,127 @@
     return { close: close, el: ov };
   }
 
+  async function getCourseTotals() {
+    try {
+      var idx = await window.LioraStore.loadIndex();
+      var list = (idx.courses || [])
+        .filter(function (c) { return !c.extra && !c.placeholder; })
+        .map(function (c) {
+          var total = 0;
+          (c.terms || []).forEach(function (t) { total += (t.weeks || []).length; });
+          return { id: c.id, name: c.nameCn || c.name || c.id, total: total || 1 };
+        });
+      if (list.length) return list;
+    } catch (e) {}
+    return DEFAULT_COURSE_TOTALS;
+  }
+
+  function openCreateAccountModal(app, api) {
+    var permHtml = PERM_ITEMS.map(function (it) {
+      var checked = !!DEFAULT_PERMS[it.key];
+      return '<label style="display:flex;align-items:flex-start;gap:10px;padding:9px 11px;border-radius:10px;border:1px solid var(--line);margin-bottom:7px;cursor:pointer">' +
+        '<input type="checkbox" data-cpk="' + it.key + '"' + (checked ? ' checked' : '') + ' style="width:17px;height:17px;margin-top:2px;accent-color:var(--navy-900)">' +
+        '<div><b style="font-size:13.5px;color:var(--navy-900)">' + esc(it.label) + '</b><div style="font-size:12px;color:var(--muted)">' + esc(it.desc) + '</div></div>' +
+      '</label>';
+    }).join('');
+
+    var html =
+      '<div style="font-size:13px;color:var(--muted);margin-bottom:14px;padding:10px 12px;border-radius:10px;background:#f4f7fb;border:1px solid var(--line)">' +
+        '✨ 在后台直接创建账号，<b>无需退出当前管理员会话</b>，账号创建后立即生效。默认开通「核心课程 / 读书 / 英语 / 高光」，「AI 伴学」与「课外拓展」按需勾选。' +
+      '</div>' +
+      '<form id="edCreateAccForm">' +
+        '<div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px">' +
+          '<div>' +
+            '<label style="display:block;font-size:13px;font-weight:700;color:var(--navy-900);margin-bottom:5px" for="edCreateUser">用户名（2–24 位中英文/数字）*</label>' +
+            '<input id="edCreateUser" class="lh-input" style="width:100%;height:38px" placeholder="例如：Alice 或 小明" required>' +
+          '</div>' +
+          '<div>' +
+            '<label style="display:block;font-size:13px;font-weight:700;color:var(--navy-900);margin-bottom:5px" for="edCreatePass">初始密码（至少 6 位）*</label>' +
+            '<div style="display:flex;gap:6px">' +
+              '<input id="edCreatePass" class="lh-input" style="flex:1;height:38px" placeholder="输入或随机生成" required>' +
+              '<button type="button" class="ed-btn ed-btn-sm" id="edGenPassBtn" title="随机生成 8 位密码">🎲 随机</button>' +
+            '</div>' +
+          '</div>' +
+        '</div>' +
+        '<div style="margin-bottom:12px">' +
+          '<label style="display:block;font-size:13px;font-weight:700;color:var(--navy-900);margin-bottom:5px" for="edCreateNote">备注（选填，仅管理员可见）</label>' +
+          '<input id="edCreateNote" class="lh-input" style="width:100%;height:38px" maxlength="120" placeholder="例如：2026 STD 同学 / 仅测试用">' +
+        '</div>' +
+        '<div style="font-size:13px;font-weight:700;color:var(--navy-900);margin:12px 0 6px">权限配置</div>' +
+        permHtml +
+        '<div id="edCreateErr" style="display:none;margin-top:10px;padding:9px 12px;border-radius:9px;background:#fdf0ee;border:1px solid #ebb8b2;color:#b4322a;font-size:13px"></div>' +
+        '<div style="display:flex;justify-content:flex-end;gap:8px;margin-top:16px">' +
+          '<button type="button" class="ed-btn" id="edCreateCancel">取消</button>' +
+          '<button type="submit" class="ed-btn ed-btn-primary" id="edCreateSubmit">✅ 立即创建并生效</button>' +
+        '</div>' +
+      '</form>';
+
+    var modal = showModal('➕ 创建新学习账号', html);
+    var passInp = document.getElementById('edCreatePass');
+    var userInp = document.getElementById('edCreateUser');
+    if (userInp) userInp.focus();
+
+    document.getElementById('edGenPassBtn').addEventListener('click', function () {
+      passInp.value = genPassword(8);
+    });
+    document.getElementById('edCreateCancel').addEventListener('click', modal.close);
+
+    document.getElementById('edCreateAccForm').addEventListener('submit', async function (ev) {
+      ev.preventDefault();
+      var errEl = document.getElementById('edCreateErr');
+      var subBtn = document.getElementById('edCreateSubmit');
+      errEl.style.display = 'none';
+      var username = (userInp.value || '').trim();
+      var password = passInp.value || '';
+      var note = (document.getElementById('edCreateNote').value || '').trim();
+      var perms = {};
+      modal.el.querySelectorAll('[data-cpk]').forEach(function (chk) {
+        perms[chk.getAttribute('data-cpk')] = chk.checked;
+      });
+      subBtn.disabled = true;
+      subBtn.textContent = '创建中…';
+      try {
+        var res = await adminFetch('/__api/admin/users', {
+          method: 'POST',
+          body: JSON.stringify({ username: username, password: password, note: note, perms: perms })
+        });
+        var loginUrl = location.origin + '/__login';
+        var enabledLabels = PERM_ITEMS.filter(function (it) { return perms[it.key]; }).map(function (it) { return it.label; }).join('、') || '无';
+        var shareText =
+          'Liora 的学习小屋 · 登录信息\n' +
+          '登录地址：' + loginUrl + '\n' +
+          '用户名：' + username + '\n' +
+          '初始密码：' + password + '\n' +
+          '已开通模块：' + enabledLabels;
+
+        var bodyEl = document.getElementById('edAdminModalBody');
+        bodyEl.innerHTML =
+          '<div style="padding:14px 16px;border-radius:12px;background:#ebf7f1;border:1px solid #a8d8c0;color:#14532d;margin-bottom:14px">' +
+            '<b style="font-size:15px">✅ 账号「' + esc(res.user.username) + '」已创建并立即生效！</b>' +
+            '<div style="font-size:13px;margin-top:4px">对方无需审核，直接打开登录页即可使用（个人学习进度、高光与错题完全独立隔离）。</div>' +
+          '</div>' +
+          '<pre id="edShareCredBox" style="margin:0 0 14px;padding:12px 14px;border-radius:10px;background:#f8fafc;border:1px solid var(--line);font-size:13px;line-height:1.75;white-space:pre-wrap;font-family:ui-monospace,SFMono-Regular,Menlo,monospace">' + esc(shareText) + '</pre>' +
+          '<div style="display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap">' +
+            '<button type="button" class="ed-btn ed-btn-gold" id="edCopyCredBtn">📋 一键复制账号密码与登录地址</button>' +
+            '<button type="button" class="ed-btn ed-btn-primary" id="edDoneCreateBtn">完成并刷新列表</button>' +
+          '</div>';
+        document.getElementById('edCopyCredBtn').addEventListener('click', async function () {
+          var ok = await copyText(shareText);
+          api.toast(ok ? '已复制登录地址与账号密码，可直接发送给对方' : '复制失败，请手动选中上方文本框复制');
+        });
+        document.getElementById('edDoneCreateBtn').addEventListener('click', function () {
+          modal.close();
+          renderAdmin(app);
+        });
+      } catch (ex) {
+        errEl.textContent = ex.message || '创建失败，请检查输入';
+        errEl.style.display = 'block';
+        subBtn.disabled = false;
+        subBtn.textContent = '✅ 立即创建并生效';
+      }
+    });
+  }
+
   async function renderAdmin(app) {
     var boot = window.__CLOUD_BOOT__ || {};
     if (boot.role !== 'admin') {
@@ -86,13 +248,15 @@
 
     app.innerHTML = '<div class="ed-container"><div class="ed-card">正在加载全部账号与学习进度…</div></div>';
     var data;
+    var courseTotals = await getCourseTotals();
+    var totalCoreWeeks = courseTotals.reduce(function (acc, c) { return acc + c.total; }, 0) || 107;
     try {
       data = await adminFetch('/__api/admin/users', { method: 'GET' });
     } catch (e) {
       app.innerHTML = '<div class="ed-container"><div class="ed-card">' +
         '<h1 style="font-size:20px;margin:0 0 8px">🛡️ 管理员总控台</h1>' +
         '<p style="color:var(--red)">' + esc(e.message) + '</p>' +
-        '<p style="font-size:13px;color:var(--muted)">提示：完整多账号 KV 审核与进度管理运行在 Cloudflare 线上环境。</p>' +
+        '<p style="font-size:13px;color:var(--muted)">提示：完整多账号 KV 账号管理运行在 Cloudflare 线上环境。</p>' +
       '</div></div>';
       return;
     }
@@ -105,8 +269,8 @@
     var pendingBanner = pendingUsers.length ? (
       '<div class="ed-card" style="margin-bottom:18px;border:1.5px solid var(--gold);background:linear-gradient(135deg,#fffbf0 0%,#fdf5e2 100%)">' +
         '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;flex-wrap:wrap;gap:8px">' +
-          '<b style="font-size:15.5px;color:#7a540e">⏳ 有 ' + pendingUsers.length + ' 位新注册用户正在等待管理员同意</b>' +
-          '<span style="font-size:12.5px;color:#7a540e">同意后对方立即可登录（默认关闭「课外拓展」，支持随时调权限）</span>' +
+          '<b style="font-size:15.5px;color:#7a540e">⏳ 有 ' + pendingUsers.length + ' 位历史待审核用户</b>' +
+          '<span style="font-size:12.5px;color:#7a540e">新自助注册已改为免审核即开即用；历史待审核账号可在此一键放行</span>' +
         '</div>' +
         pendingUsers.map(function (u) {
           return '<div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:10px 12px;background:#fff;border-radius:10px;border:1px solid var(--gold-border);margin-top:8px">' +
@@ -122,18 +286,24 @@
 
     var rowsHtml = users.length ? users.map(function (u) {
       var pr = u.progress || {};
-      var pct = Math.min(100, Math.round(((pr.completedWeeks || 0) / 107) * 100));
+      var pct = Math.min(100, Math.round(((pr.completedWeeks || 0) / totalCoreWeeks) * 100));
       var extraOn = !!(u.perms && u.perms.extra);
+      var aiOn = !!(u.perms && u.perms.ai);
+      var readOn = !(u.perms && u.perms.reading === false);
       return '<div class="ed-card" style="margin-bottom:12px">' +
         '<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;margin-bottom:10px">' +
           '<div>' +
-            '<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">' +
+            '<div style="display:flex;align-items:center;gap:7px;flex-wrap:wrap">' +
               '<b style="font-size:16px;color:var(--navy-900)">' + esc(u.username) + '</b>' +
               statusBadge(u.status) +
-              (extraOn ? '<span class="ed-badge" style="background:#eef5fc;color:var(--navy-800)">已开课外拓展</span>' : '<span class="ed-badge" style="background:#f3f5f8;color:var(--muted)">课外拓展：关闭</span>') +
+              (u.note ? '<span class="ed-badge" style="background:#fdf8ec;color:#7a540e;border:1px solid var(--gold-border)">🏷️ ' + esc(u.note) + '</span>' : '') +
+              (readOn ? '<span class="ed-badge" style="background:#eef7f1;color:#1d6b48">读书：开</span>' : '<span class="ed-badge" style="background:#f3f5f8;color:var(--muted)">读书：关</span>') +
+              (aiOn ? '<span class="ed-badge" style="background:#eef5fc;color:var(--navy-800)">AI：已开通</span>' : '<span class="ed-badge" style="background:#f3f5f8;color:var(--muted)">AI：关闭</span>') +
+              (extraOn ? '<span class="ed-badge" style="background:#eef5fc;color:var(--navy-800)">课外拓展：开</span>' : '<span class="ed-badge" style="background:#f3f5f8;color:var(--muted)">课外拓展：关</span>') +
             '</div>' +
             '<div style="font-size:12.5px;color:var(--muted);margin-top:4px">' +
-              '注册：' + esc(fmtTime(u.createdAt)) + ' · 最近登录：' + esc(fmtTime(u.lastLoginAt)) +
+              (u.createdBy ? '由 ' + esc(u.createdBy) + ' 创建 · ' : '自助注册 · ') +
+              esc(fmtTime(u.createdAt)) + ' · 最近登录：' + esc(fmtTime(u.lastLoginAt)) +
               (pr.lastVisit && pr.lastVisit.title ? ' · 最近学到：<b>' + esc(pr.lastVisit.title.slice(0, 28)) + '</b>' : '') +
             '</div>' +
           '</div>' +
@@ -147,31 +317,36 @@
             '<button class="ed-btn ed-btn-sm" style="color:var(--red);border-color:#ebb8b2" data-del="' + esc(u.uid) + '" data-uname="' + esc(u.username) + '">🗑 删除</button>' +
           '</div>' +
         '</div>' +
-        '<div style="display:grid;grid-template-columns:1.5fr repeat(4,1fr);gap:10px;align-items:center;padding-top:10px;border-top:1px dashed var(--line-2);font-size:13px">' +
+        '<div style="display:grid;grid-template-columns:1.5fr repeat(5,1fr);gap:10px;align-items:center;padding-top:10px;border-top:1px dashed var(--line-2);font-size:13px">' +
           '<div>' +
-            '<div style="display:flex;justify-content:space-between;font-size:12px;color:var(--muted);margin-bottom:4px"><span>主课完成进度</span><b>' + (pr.completedWeeks || 0) + ' / 107 周 (' + pct + '%)</b></div>' +
+            '<div style="display:flex;justify-content:space-between;font-size:12px;color:var(--muted);margin-bottom:4px"><span>主课完成进度</span><b>' + (pr.completedWeeks || 0) + ' / ' + totalCoreWeeks + ' 周 (' + pct + '%)</b></div>' +
             '<div class="ed-prog-bar"><i style="width:' + pct + '%"></i></div>' +
           '</div>' +
+          '<div><span style="color:var(--muted);font-size:12px">课前预习</span><br><b>' + (pr.prepWeeksCount || 0) + ' 周</b></div>' +
           '<div><span style="color:var(--muted);font-size:12px">高光标注</span><br><b>' + (pr.highlightsCount || 0) + ' 条</b></div>' +
           '<div><span style="color:var(--muted);font-size:12px">错题本</span><br><b>' + (pr.mistakesCount || 0) + ' 题</b></div>' +
           '<div><span style="color:var(--muted);font-size:12px">累计专注</span><br><b>' + (pr.focusMinutes || 0) + ' 分钟</b></div>' +
           '<div><span style="color:var(--muted);font-size:12px">闪卡掌握</span><br><b>' + (pr.flashcardsKnown || 0) + ' 词</b></div>' +
         '</div>' +
       '</div>';
-    }).join('') : '<div class="ed-card" style="text-align:center;color:var(--muted);padding:28px">目前还没有其他注册账号。分享注册页链接 <a href="/__register" target="_blank">/__register</a>，对方提交用户名和密码后就会出现在这里等你审核。</div>';
+    }).join('') : '<div class="ed-card" style="text-align:center;color:var(--muted);padding:28px">目前还没有其他学员账号。你可以直接点右上角 <b>「➕ 创建新账号」</b> 即开即用，或分享注册页 <a href="/__register" target="_blank">/__register</a>（无需邀请码与审核，注册后自动登录看全部课程与书库）。</div>';
 
     app.innerHTML = '<div class="ed-container">' +
       '<div class="ed-page-head" style="margin-bottom:14px">' +
-        '<h1>🛡️ 管理员总控台 · 学员进度与权限管理</h1>' +
+        '<h1>🛡️ 管理员总控台 · 学员账号与权限管理</h1>' +
         '<div style="display:flex;gap:8px;flex-wrap:wrap">' +
+          '<button class="ed-btn ed-btn-sm ed-btn-primary" id="edAdminCreate">➕ 创建新账号</button>' +
           '<button class="ed-btn ed-btn-sm" id="edAdminRefresh">🔄 刷新数据</button>' +
-          '<a class="ed-btn ed-btn-sm ed-btn-gold" href="/__register" target="_blank">🔗 打开注册页</a>' +
+          '<a class="ed-btn ed-btn-sm ed-btn-gold" href="/__register" target="_blank">🔗 打开自助注册页</a>' +
         '</div>' +
       '</div>' +
+      '<div style="margin-bottom:14px;padding:10px 14px;border-radius:10px;background:#f4f7fb;border:1px solid var(--line);font-size:13px;color:var(--ink-2)">' +
+        '💡 <b>当前权限策略：</b>自助注册（无需邀请码/审核）与后台新建账号默认自动开通<b>全部课程中心 + 读书书架 + 英语工作台 + 高光标注</b>；<b>AI 伴学</b>与<b>课外拓展</b>默认关闭，可随时点击下方「⚙️ 调权限」按人开启。' +
+      '</div>' +
       '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin-bottom:18px">' +
-        '<div class="ed-card"><div style="font-size:12px;color:var(--muted)">总注册学员</div><b style="font-size:24px;color:var(--navy-900)">' + counts.total + '</b></div>' +
-        '<div class="ed-card"><div style="font-size:12px;color:var(--muted)">⏳ 待审核申请</div><b style="font-size:24px;color:#b27a12">' + counts.pending + '</b></div>' +
+        '<div class="ed-card"><div style="font-size:12px;color:var(--muted)">总学员账号</div><b style="font-size:24px;color:var(--navy-900)">' + counts.total + '</b></div>' +
         '<div class="ed-card"><div style="font-size:12px;color:var(--muted)">● 正常学习中</div><b style="font-size:24px;color:var(--green)">' + counts.active + '</b></div>' +
+        (counts.pending ? '<div class="ed-card"><div style="font-size:12px;color:var(--muted)">⏳ 历史待审核</div><b style="font-size:24px;color:#b27a12">' + counts.pending + '</b></div>' : '') +
         '<div class="ed-card"><div style="font-size:12px;color:var(--muted)">⛔ 已停用账号</div><b style="font-size:24px;color:var(--red)">' + counts.disabled + '</b></div>' +
       '</div>' +
       pendingBanner +
@@ -179,9 +354,12 @@
       rowsHtml +
     '</div>';
 
+    document.getElementById('edAdminCreate').addEventListener('click', function () {
+      openCreateAccountModal(app, api);
+    });
     document.getElementById('edAdminRefresh').addEventListener('click', function () { renderAdmin(app); });
 
-    /* 同意通过 */
+    /* 同意通过（历史待审核） */
     app.querySelectorAll('[data-approve]').forEach(function (btn) {
       btn.addEventListener('click', async function () {
         var uid = btn.getAttribute('data-approve');
@@ -225,7 +403,7 @@
       btn.addEventListener('click', async function () {
         var uid = btn.getAttribute('data-del');
         var uname = btn.getAttribute('data-uname');
-        if (!window.confirm('确定彻底删除用户「' + uname + '」及其所有学习进度、错题与高光数据吗？此操作不可恢复。')) return;
+        if (!window.confirm('确定彻底删除用户「' + uname + '」及其所有学习进度、预习草稿、错题与高光数据吗？此操作不可恢复。')) return;
         try {
           await adminFetch('/__api/admin/users/' + encodeURIComponent(uid), { method: 'DELETE' });
           api.toast('已删除用户「' + uname + '」及其数据');
@@ -274,11 +452,11 @@
           var d = await adminFetch('/__api/admin/users/' + encodeURIComponent(uid), { method: 'GET' });
           var pr = d.progress || {};
           var byC = pr.byCourse || {};
-          var barsHtml = COURSE_TOTALS.map(function (c) {
+          var barsHtml = courseTotals.map(function (c) {
             var done = byC[c.id] || 0;
             var pct = Math.min(100, Math.round((done / c.total) * 100));
             return '<div style="margin-bottom:10px">' +
-              '<div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:4px"><b>' + c.name + '</b><span>' + done + ' / ' + c.total + ' 周 (' + pct + '%)</span></div>' +
+              '<div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:4px"><b>' + esc(c.name) + '</b><span>' + done + ' / ' + c.total + ' 周 (' + pct + '%)</span></div>' +
               '<div class="ed-prog-bar"><i style="width:' + pct + '%"></i></div>' +
             '</div>';
           }).join('');
@@ -292,8 +470,10 @@
           }).join('') || '<p style="font-size:13px;color:var(--muted);margin:0">暂无高光记录</p>';
 
           var body =
-            '<div style="margin-bottom:16px"><h4 style="margin:0 0 10px;font-size:14.5px;color:var(--navy-900)">📚 五科学习进度</h4>' + barsHtml + '</div>' +
-            '<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:16px">' +
+            (d.user.note ? '<div style="margin-bottom:12px;padding:8px 12px;border-radius:8px;background:#fdf8ec;border:1px solid var(--gold-border);font-size:13px">🏷️ 备注：' + esc(d.user.note) + '</div>' : '') +
+            '<div style="margin-bottom:16px"><h4 style="margin:0 0 10px;font-size:14.5px;color:var(--navy-900)">📚 核心课程学习进度</h4>' + barsHtml + '</div>' +
+            '<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:16px">' +
+              '<div style="padding:10px;border-radius:10px;background:var(--surface-2);text-align:center"><div style="font-size:12px;color:var(--muted)">课前预习</div><b>' + (pr.prepWeeksCount || 0) + ' 周</b></div>' +
               '<div style="padding:10px;border-radius:10px;background:var(--surface-2);text-align:center"><div style="font-size:12px;color:var(--muted)">错题本</div><b>' + (pr.mistakesCount || 0) + ' 题</b></div>' +
               '<div style="padding:10px;border-radius:10px;background:var(--surface-2);text-align:center"><div style="font-size:12px;color:var(--muted)">累计专注</div><b>' + (pr.focusMinutes || 0) + ' 分钟</b></div>' +
               '<div style="padding:10px;border-radius:10px;background:var(--surface-2);text-align:center"><div style="font-size:12px;color:var(--muted)">高光/批注</div><b>' + (pr.highlightsCount || 0) + ' 条</b></div>' +

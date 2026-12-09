@@ -237,32 +237,123 @@ export const ENGLISH_EXAM_PACK = {
 };
 
 export const ENGLISH_HANDBOOK_PATCH = {
-  title: '学术英语 · 4 本 Student Books 全程提分与 Rubric 手册',
-  en: 'Academic English (2026 STD O2) · Main Course + ALSW Master Guide',
+  title: '学术英语 · 4 本 Student Books 全程提分与双学期 Rubric 手册',
+  en: 'Academic English (AELC1201_1202 · 2026 STD O2) · Term 1 (30%) + Term 2 (70%)',
+  assessmentOverview: '2026 Standard TNE O2 官方考核总盘 = Term 1（30%）+ Term 2 与跨学期（70%）= 100%（共 A1–A10 十项考核；其中 A8 读写听备考测验 3% 跨 T1 & T2 进行）。',
+  assessmentTerms: [
+    {
+      term: 'Term 1 · 第一学期考核（占全年总评 30%）',
+      weightNote: 'A1 + A2 + A3 + A4 = 30%',
+      items: [
+        {
+          name: 'A1 Integrated Speaking（综合口语）',
+          weight: '10%',
+          due: 'Term 1 Exam Period',
+          rule: 'Group · C2（备考可用 AI，考场禁 AI）',
+          tip: 'Part A 个人段落问答（2 主问 + 1 追问，30–60 秒/题）+ Part B 小组讨论（3 人 8 分钟 / 4 人 10 分钟）；7 维 Rubric：Processing 20% / Transformation 20% / Coherence 10% / Intelligibility 20% / Grammar 10% / Vocabulary 10% / Interaction 10%。'
+        },
+        {
+          name: 'A2 Integrated Short Answer（综合简答写作）',
+          weight: '10%',
+          due: 'Term 1 Exam Period（90 分钟）',
+          rule: 'Individual · C1（Lockdown Browser 禁 AI）',
+          tip: '45 分钟读 3 篇文本（≤1800 词）与规划 + 45 分钟写 2 段解释段（300–350 词）。⚠️ 未引用全部 3 篇或超字数，Content 封顶 6/10！6 维 Rubric：Content & Relevance 20% / Synthesis 20% / Transformation 20% / Organisation 20% / Grammar 10% / Vocabulary 10%。'
+        },
+        {
+          name: 'A3 Term 1 Reading Exam（第一学期阅读考）',
+          weight: '5%',
+          due: 'Term 1 Exam Period（40 分钟）',
+          rule: 'Individual · C1（Lockdown Browser 禁 AI）',
+          tip: '6 篇文本共 30 题：先读题干划定位词，再扫段落首尾句抓 Purpose；推断题严守「绝不脑补、警惕 may→must 偷换」。'
+        },
+        {
+          name: 'A4 Term 1 Listening Exam（第一学期听力考）',
+          weight: '5%',
+          due: 'Term 1 Exam Period（约 40 分钟）',
+          rule: 'Individual · C1（Lockdown Browser 禁 AI）',
+          tip: '6 段音频共 30 题：重点抓因果、转折与对比信号词（however / consequently / whereas）及同义替换。'
+        }
+      ]
+    },
+    {
+      term: 'Term 2 & 跨学期考核（占全年总评 70%）',
+      weightNote: 'A8 (3%) + A5 (4%) + A6 (15%) + A7 (20%) + A9 (14%) + A10 (14%) = 70%',
+      items: [
+        {
+          name: 'A8 Reading & Listening Preparation Quizzes（跨学期备考测验）',
+          weight: '3%',
+          due: 'T1 Weeks 2–10 & T2 Weeks 2–10',
+          rule: 'Individual · C2（备考可用 AI）',
+          tip: '约 50 分钟/次，不限尝试次数取最高分，过期不补——稳拿这 3% 送分项，同时保持读写听手感。'
+        },
+        {
+          name: 'A5 Video Project（小组视频论证项目）',
+          weight: '4%',
+          due: 'Term 2 Week 8（在线提交）',
+          rule: 'Group · C3（AI 可深度融合调研/信息图/制作）',
+          tip: '5–6 分钟（≤8 分钟），全员出镜且每人至少讲 90 秒，至少引用 3 篇学术文献，并按周上传 Weekly Work Log（7 项完成度 0–4 分）。'
+        },
+        {
+          name: 'A6 Group Discussion & Reflection（小组答辩与个人反思）',
+          weight: '15%',
+          due: 'Term 2 Exam Period（30 分钟）',
+          rule: 'Group · C1（禁 AI）',
+          tip: 'Part A 针对视频方案回应 3–4 个质疑（讨论 3–4 分钟 + 轮流汇报 1–2 分钟）；Part B 个人反思。6 维 Rubric：Logic & Reasoning 20% / Interaction 20% / Coherence 20% / Intelligibility 20% / Grammar 10% / Vocabulary 10%。'
+        },
+        {
+          name: 'A7 Integrated Extended Answer（综合议论文写作）',
+          weight: '20%',
+          due: 'Term 2 Exam Period（120 分钟）',
+          rule: 'Individual · C1（Lockdown Browser 禁 AI）',
+          tip: '全年单科最高权重！45 分钟读 3 篇文本（≤2000 词）与规划 + 75 分钟写 600–700 词（±10%）立场议论文。未引全 3 篇或超字数 Content 封顶 6/10；6 维 Rubric 同 A2（20/20/20/20/10/10%）。'
+        },
+        {
+          name: 'A9 Term 2 Reading Exam（第二学期阅读考）',
+          weight: '14%',
+          due: 'Term 2 Exam Period（40 分钟）',
+          rule: 'Individual · C1（Lockdown Browser 禁 AI）',
+          tip: '6 篇文本共 30 题，权重升至 Term 1 的近 3 倍（5% → 14%），务必把限时阅读速度与证据定位练成肌肉记忆。'
+        },
+        {
+          name: 'A10 Term 2 Listening Exam（第二学期听力考）',
+          weight: '14%',
+          due: 'Term 2 Exam Period（约 40 分钟）',
+          rule: 'Individual · C1（Lockdown Browser 禁 AI）',
+          tip: '6 段音频共 30 题，权重升至 14%，每天坚持 10 分钟精听记逻辑笔记。'
+        }
+      ]
+    }
+  ],
   assessments: [
     {
-      name: 'Infographic Speaking / Mid-term Milestone (W5–W6)',
-      weight: '阶段核心任务',
-      rule: '信息图总览 + 数据分组对比 + Harvard 口头/书面引用',
-      tip: '拒绝流水账报数字：固定用 Overview → 核心趋势分组 → 倍数/差值对比 → Hedged 结论四步法'
-    },
-    {
-      name: 'A1 Integrated Speaking（综合口语与文本转述）',
+      name: 'Term 1 · A1 Integrated Speaking（综合口语）',
       weight: '10%',
-      rule: 'Processing Text 20% + Transformation 20% + Interaction / Delivery',
-      tip: '核心在「读/听懂 → 脱稿改写骨架 → 互动追问（Fishbowl / Seminar 讨论礼仪）」，不是背模板'
+      rule: 'Group · C2（考场禁 AI）',
+      tip: 'Part A 个人问答 + Part B 小组讨论；Processing 20% + Transformation 20% + Intelligibility 20%'
     },
     {
-      name: 'A2 ISAT · Integrated Short Answer Task（综合学术简答写作）',
-      weight: '20%（Term 1 压轴大考）',
-      rule: '6 项评分维度：Content 20% · Organisation 20% · Grammar 20% · Vocabulary 20% · Referencing 10% · Academic Style 10%',
-      tip: '写前 5 分钟先画 Synthesis Matrix / PSE 大纲，每段严守 Topic Sentence + 双源综合证据 + Known→New 衔接 + (Author, Year) 规范引用'
+      name: 'Term 1 · A2 Integrated Short Answer（综合简答写作）',
+      weight: '10%',
+      rule: 'Individual · C1 闭卷（90 分钟）',
+      tip: '读 3 篇写 2 段（300–350 词），6 维 Rubric：Content 20% / Synthesis 20% / Transformation 20% / Organisation 20% / Grammar 10% / Vocab 10%'
     },
     {
-      name: 'A3 Reading & A4 Listening Exam（C1 闭卷读写听）',
-      weight: '10% (R 5% + L 5%)',
-      rule: 'C1 闭卷 · 考察主旨、细节定位、同义替换与证据型推断',
-      tip: '阅读先读题干划定位词，再扫段落首尾句抓 Purpose；推断题严守「绝不脑补、警惕 may→must 偷换」'
+      name: 'Term 1 · A3 Reading (5%) & A4 Listening (5%)',
+      weight: '10%（各 5%）',
+      rule: 'Individual · C1 闭卷',
+      tip: '各 40 分钟 6 篇 30 题，Lockdown Browser 闭卷'
+    },
+    {
+      name: 'Term 2 & 跨学期 · A8 测验 (3%) + A5 视频 (4%) + A6 答辩 (15%)',
+      weight: '22%',
+      rule: 'A8/A5 含 C2/C3 · A6 C1 禁 AI',
+      tip: 'A8 跨 T1/T2 W2–10 不限次取最高；A5 W8 交 5–6 分钟视频；A6 期末 30 分钟答辩反思'
+    },
+    {
+      name: 'Term 2 · A7 综合议论文 (20%) + A9 阅读 (14%) + A10 听力 (14%)',
+      weight: '48%',
+      rule: 'Individual · C1 闭卷',
+      tip: 'A7 120 分钟写 600–700 词（引全 3 篇）；A9/A10 各 40 分钟 30 题'
     }
   ],
   weeklyMethod: [
@@ -304,11 +395,11 @@ export const ENGLISH_HANDBOOK_PATCH = {
       ]
     },
     {
-      title: 'A2 ISAT 六维评分 Rubric 检查表（考前最后 5 分钟必核）',
+      title: 'A2 / A7 综合写作六维评分 Rubric 检查表（官方大纲原版权重）',
       rows: [
-        ['1. Content (20%) & 2. Organisation (20%)', '是否精准回应全部题干指令？是否有清晰 Topic Sentence + 多篇文献综合（Synthesis）而非单篇摘抄？是否用了 Known→New 衔接？'],
-        ['3. Grammar (20%) & 4. Vocabulary (20%)', '主谓一致、时态、因果介词后是否误接从句？词性（invest vs investment, unequal vs inequality）是否校对完毕？是否用准名词化与学术搭配？'],
-        ['5. Referencing (10%) & 6. Academic Style (10%)', '每个外部观点/数据是否都带 (Author, Year) 且无 Patchwriting？是否彻底清除了缩写（don’t）、口语词（lots of / get）与第一二人称（I / you）？']
+        ['1. Content & Relevance (20%) & 2. Synthesis (20%)', '是否精准回应全部题干指令？是否综合引用了全部 3 篇原文（漏引或超字数 Content 封顶 6/10）？A2 限 300–350 词，A7 限 600–700 词（±10%）。'],
+        ['3. Transformation (20%) & 4. Organisation (20%)', '是否彻底改写句式避免 Patchwriting，并规范标出 Harvard (Author, Year) 引用？是否有清晰 Topic Sentence 与 Known→New 衔接？'],
+        ['5. Grammar (10%) & 6. Vocabulary (10%)', '主谓一致、时态、因果介词后是否误接从句？词性（invest vs investment, unequal vs inequality）是否校对完毕？是否清除口语缩写并恰当使用名词化与 Hedging？']
       ]
     }
   ],

@@ -13,6 +13,8 @@
     mathematics: '商业数学',
     computing: '计算机应用',
     english: '学术英语',
+    management: '管理学',
+    'commercial-law': '商法',
     general: '综合'
   };
 
@@ -30,9 +32,9 @@
     return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
   }
 
-  /* ==================== 1. 五科通关方法与考前速查手册 ==================== */
+  /* ==================== 1. 全科通关方法与考前速查手册（含 Term 1 & Term 2 双学期考核） ==================== */
   async function renderHandbooks(app, initialCourse) {
-    app.innerHTML = '<div class="lh-wrap"><p>正在加载五科通关手册…</p></div>';
+    app.innerHTML = '<div class="lh-wrap"><p>正在加载全科通关手册…</p></div>';
     var api = window.LioraStudyApi;
     var books = await api.loadHandbooks();
     var videosExtra = await api.loadVideosExtra().catch(function () { return {}; });
@@ -42,12 +44,45 @@
       var cur = books.find(function (b) { return b.id === activeId; }) || books[0];
       var extraVid = videosExtra[cur.id];
       var tabs = books.map(function (b) {
-        return '<button class="lh-tab' + (b.id === cur.id ? ' active' : '') + '" data-hb="' + esc(b.id) + '">' + esc(courseLabel(b.id)) + '</button>';
+        var suffix = b.term2Placeholder ? ' <span style="font-size:11px;opacity:.75">T2占位</span>' : '';
+        return '<button class="lh-tab' + (b.id === cur.id ? ' active' : '') + '" data-hb="' + esc(b.id) + '">' + esc(courseLabel(b.id)) + suffix + '</button>';
       }).join('');
 
-      var assessHtml = cur.assessments.map(function (a) {
-        return '<tr><th>' + esc(a.name) + '</th><td><span class="lh-badge lh-badge-gold">' + esc(a.weight) + '</span> <span class="lh-badge">' + esc(a.rule) + '</span><div style="margin-top:4px">' + esc(a.tip) + '</div></td></tr>';
-      }).join('');
+      var overviewHtml = cur.assessmentOverview
+        ? '<div style="margin:8px 0 14px;padding:10px 13px;border-radius:10px;background:' + (cur.term2Placeholder ? '#fffaf0' : '#f3f7fc') + ';border:1px solid ' + (cur.term2Placeholder ? '#e9d3a3' : '#d5e2f2') + ';font-size:13.5px;line-height:1.7;color:#1b2c40">' + esc(cur.assessmentOverview) + '</div>'
+        : '';
+
+      var assessBlockHtml = '';
+      if (Array.isArray(cur.assessmentTerms) && cur.assessmentTerms.length) {
+        assessBlockHtml = cur.assessmentTerms.map(function (termObj, tIdx) {
+          var rows = (termObj.items || []).map(function (a) {
+            return '<tr>' +
+              '<th style="width:28%">' + esc(a.name) +
+                (a.due ? '<div style="font-weight:400;font-size:12px;color:var(--lh-muted);margin-top:3px">📅 ' + esc(a.due) + '</div>' : '') +
+              '</th>' +
+              '<td>' +
+                '<div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center">' +
+                  '<span class="lh-badge lh-badge-gold">' + esc(a.weight) + '</span>' +
+                  '<span class="lh-badge">' + esc(a.rule) + '</span>' +
+                '</div>' +
+                '<div style="margin-top:5px;line-height:1.65">' + esc(a.tip) + '</div>' +
+              '</td>' +
+            '</tr>';
+          }).join('');
+          return '<div style="margin-top:' + (tIdx === 0 ? '4px' : '16px') + ';border:1px solid var(--line-2,#e1e8f0);border-radius:11px;overflow:hidden">' +
+            '<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding:9px 13px;background:#eef4fb;border-bottom:1px solid #d9e5f2">' +
+              '<b style="font-size:14px;color:#0f2744">📘 ' + esc(termObj.term) + '</b>' +
+              (termObj.weightNote ? '<span class="lh-badge lh-badge-gold">' + esc(termObj.weightNote) + '</span>' : '') +
+            '</div>' +
+            '<table class="lh-cheat-table" style="margin:0"><tbody>' + rows + '</tbody></table>' +
+          '</div>';
+        }).join('');
+      } else {
+        var legacyRows = (cur.assessments || []).map(function (a) {
+          return '<tr><th>' + esc(a.name) + '</th><td><span class="lh-badge lh-badge-gold">' + esc(a.weight) + '</span> <span class="lh-badge">' + esc(a.rule) + '</span><div style="margin-top:4px">' + esc(a.tip) + '</div></td></tr>';
+        }).join('');
+        assessBlockHtml = '<table class="lh-cheat-table"><tbody>' + legacyRows + '</tbody></table>';
+      }
 
       var methodHtml = '<ol style="padding-left:20px;line-height:1.85">' + cur.weeklyMethod.map(function (s) {
         return '<li style="margin-bottom:6px">' + esc(s) + '</li>';
@@ -89,7 +124,9 @@
       }
 
       var videoHtml = '';
-      if (extraVid && extraVid.units) {
+      if (cur.term2Placeholder) {
+        videoHtml = '<div class="lh-card" style="margin-top:16px;background:#f8fafc"><h3>📥 如何补齐本课 2026 Term 2 完整资料？</h3><p style="margin:0;font-size:13.5px;color:var(--lh-ink-2);line-height:1.7">拿到 UNSW College 2026 Term 2 官方 Course Outline 与课件 PDF 后直接导入，本页会自动补齐双学期/单学期精确考核明细、每周中英精讲笔记、术语闪卡、课前预习工作室与配套视频索引。</p></div>';
+      } else if (extraVid && extraVid.units) {
         videoHtml = '<div class="lh-card" style="margin-top:16px"><h3>🎬 ' + esc(extraVid.cn) + ' · 中英对照视频直达</h3><p style="font-size:13px;color:var(--lh-muted);margin-bottom:10px">' + esc(extraVid.desc) + '</p>' +
           '<table class="lh-cheat-table"><tbody>' + extraVid.units.map(function (u) {
             return '<tr><th>' + esc(u.unit) + ' · ' + esc(u.title) + '</th><td>' +
@@ -102,20 +139,21 @@
 
       app.innerHTML = '<div class="lh-wrap">' +
         '<div class="lh-page-hero">' +
-          '<h1>📚 五科学习方法与考前速查手册</h1>' +
-          '<p>不只是看笔记：按 UNSW 2026 大纲与你的高频错因整理，涵盖每科考核权重、每周高效学习流程、公式/函数/语法速查卡与考场避坑清单。</p>' +
+          '<h1>📚 全科学习方法与考前速查手册（Term 1 &amp; Term 2）</h1>' +
+          '<p>100% 核对 UNSW College 2026 官方 Course Outline 原件：完整展示每科第一、第二学期全部考核权重、截止周次、AI 3Cs 合规边界、公式/函数/Rubric 速查卡与考场避坑清单（含 Term 2 新开管理学与商法占位）。</p>' +
         '</div>' +
         '<div class="lh-tabs">' + tabs +
           '<button class="lh-btn" style="margin-left:auto" onclick="window.print()">🖨️ 打印 / 存 PDF</button>' +
-          '<a class="lh-btn lh-btn-gold" href="#/c/' + esc(cur.id) + '">进入本课笔记 →</a>' +
+          '<a class="lh-btn lh-btn-gold" href="#/c/' + esc(cur.id) + '">' + (cur.term2Placeholder ? '查看课程占位页 →' : '进入本课笔记 →') + '</a>' +
         '</div>' +
         '<div class="lh-card" style="margin-bottom:16px;border-left:4px solid ' + esc(cur.color) + '">' +
-          '<h3>' + esc(cur.title) + '</h3>' +
-          '<p style="font-size:13px;color:var(--lh-muted);margin-bottom:12px">' + esc(cur.en) + '</p>' +
-          '<h4 style="margin:12px 0 6px;font-size:15px">🎯 考核结构与学术自律边界</h4>' +
-          '<table class="lh-cheat-table"><tbody>' + assessHtml + '</tbody></table>' +
+          '<h3>' + esc(cur.title) + (cur.term2Placeholder ? ' <span class="lh-badge lh-badge-gold">Term 2 待开课占位</span>' : '') + '</h3>' +
+          '<p style="font-size:13px;color:var(--lh-muted);margin-bottom:10px">' + esc(cur.en) + '</p>' +
+          '<h4 style="margin:10px 0 6px;font-size:15px">🎯 官方双学期考核结构与 AI 学术自律边界</h4>' +
+          overviewHtml +
+          assessBlockHtml +
         '</div>' +
-        '<div class="lh-card" style="margin-bottom:16px"><h3>🧭 本科每周怎么学（4 步闭环）</h3>' + methodHtml + '</div>' +
+        '<div class="lh-card" style="margin-bottom:16px"><h3>🧭 本科每周怎么学</h3>' + methodHtml + '</div>' +
         mustKnowHtml +
         sheetsHtml +
         '<div class="lh-card" style="background:#fffaf9;border-color:#f0cece"><h3>⚠️ 高频扣分陷阱清单（考前必扫）</h3>' + pitfallsHtml + '</div>' +

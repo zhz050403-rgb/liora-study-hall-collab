@@ -8,7 +8,21 @@
       .replace(/>/g, '&gt;').replace(/"/g, '&quot;');
   }
 
+  function checkReadingPerm(app) {
+    var boot = window.__CLOUD_BOOT__ || {};
+    if (boot.role && boot.role !== 'admin' && boot.perms && boot.perms.reading === false) {
+      app.innerHTML = '<div class="ed-container"><div class="ed-card" style="text-align:center;padding:36px">' +
+        '<h1 style="font-size:20px;margin:0 0 8px">🔒 个人书房暂未开通</h1>' +
+        '<p style="color:var(--muted);margin:0 0 16px">当前账号的「读书书架」权限已关闭，如需阅读请联系管理员在后台开启。</p>' +
+        '<a class="ed-btn ed-btn-primary" href="#/">返回首页</a>' +
+      '</div></div>';
+      return false;
+    }
+    return true;
+  }
+
   async function renderReadingShelf(app) {
+    if (!checkReadingPerm(app)) return;
     var idx = await window.LioraStore.loadIndex();
     var wishlist = await window.LioraStudyApi.loadWishlist().catch(function () { return []; });
     var books = idx.books || [];
@@ -164,6 +178,7 @@
   }
 
   async function renderBookReader(app, bookId, chapterNum) {
+    if (!checkReadingPerm(app)) return;
     app.innerHTML = '<div class="ed-container"><div class="ed-card">正在打开书页…</div></div>';
     var book;
     try {

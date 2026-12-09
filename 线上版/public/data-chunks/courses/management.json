@@ -1,0 +1,45 @@
+{
+  "id": "management",
+  "name": "Management",
+  "nameCn": "管理学",
+  "code": "FNDN Management (Term 2)",
+  "color": "#0f766e",
+  "icon": "briefcase",
+  "extra": false,
+  "placeholder": true,
+  "unitLabel": "周",
+  "reading": false,
+  "examReview": "",
+  "terms": [
+    {
+      "id": "term2",
+      "name": "Term 2 · 待开课",
+      "weeks": [
+        {
+          "num": 1,
+          "title": "Term 2 课程占位 · 待导入 2026 官方大纲与讲义",
+          "topics": [
+            "Management Foundations & Organisational Structure（待导入官方大纲）",
+            "Planning, Leading, Organising & Controlling（待导入）"
+          ],
+          "objectives": [
+            "收到 UNSW College 2026 Term 2 官方 Course Outline 后，第一时间补齐考核权重、每周精讲笔记、术语闪卡与课前预习台"
+          ],
+          "notesHtml": "<div class=\"callout blue\"><strong>📌 Term 2 新开课程占位说明</strong><br>管理学（Management）为第二学期新开课程。目前尚未拿到 2026 Term 2 官方 Course Outline 与 Lecture Slides，因此先保留专属课程入口与速查手册页签，不臆造考核比例或周次目录。<br><br>拿到官方 PDF 资料后，直接发给我即可一键补齐：① 精确考核权重与截止周次；② 每周中英双语精讲笔记 + 思维图解；③ 课前预习工作室与刷题包。</div>",
+          "graphicHtml": "<div class=\"callout blue\"><strong>📌 Term 2 新开课程占位说明 · Management（管理学）</strong><br>本课程将于 <b>Standard Term 2</b> 正式开课。当前已为你提前建好课程卡片、侧边栏目录与考前速查手册页签；收到 2026 Term 2 官方 Course Outline 与课件后，即可直接导入每周完整笔记、案例解析与课前预习题目。</div><h4>开课前你可以先做什么？</h4><ul><li><b>预留案例框架思维</b>：管理学通常围绕「组织职能（POLC）、领导力、团队激励、战略规划与商业伦理」展开，高分关键是 <i>Theory Definition + Real Business Example + Critical Evaluation</i>。</li><li><b>衔接 Term 1 学术英语</b>：Term 1 在学术英语里练熟的 Harvard 引用、Synthesis 综合改写与 PSE 论证结构，会直接用在管理学的商业报告与案例分析中。</li></ul>",
+          "examplesHtml": "",
+          "tutorialAnswers": "",
+          "tasks": [
+            { "id": "mgt-t1", "text": "拿到 2026 Term 2 官方 Course Outline 后导入考核权重与截止周次" },
+            { "id": "mgt-t2", "text": "同步导入每周 Lecture Slides 与 Tutorial 案例题" }
+          ],
+          "files": [],
+          "onlineSources": [],
+          "glossary": [],
+          "bilingualConcepts": [],
+          "examQa": []
+        }
+      ]
+    }
+  ]
+}

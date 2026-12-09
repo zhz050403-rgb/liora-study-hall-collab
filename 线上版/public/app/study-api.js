@@ -124,8 +124,12 @@
     return res;
   }
 
-  /* 统一 AI 调用：优先走服务端代理（支持个人密钥），未配置时自动降级走前端 cloudLLM */
+  /* 统一 AI 调用：严格校验权限；仅管理员或已开通 AI 权限账号可调用 */
   async function askAI(opts) {
+    var boot = window.__CLOUD_BOOT__ || {};
+    if (boot.role && boot.role !== 'admin' && !boot.canAI) {
+      throw new Error('AI 伴学功能需管理员授权开通（请联系管理员在后台开启你的 AI 权限）。');
+    }
     var question = String(opts.question || '').trim();
     var mode = opts.mode || 'socratic';
     var context = opts.context || '';
@@ -207,7 +211,7 @@
   window.LioraStudyApi = {
     toast: toast,
     loadStudy: loadStudy,
-    loadHandbooks: function () { return loadJsonChunk('handbooks', '/data-chunks/handbooks.json?v=20261207-v19'); },
+    loadHandbooks: function () { return loadJsonChunk('handbooks', '/data-chunks/handbooks.json?v=20261209-v21'); },
     loadGlossary: function () { return loadJsonChunk('glossary', '/data-chunks/glossary.json?v=20261207-v19'); },
     loadExamPacks: function () { return loadJsonChunk('examPacks', '/data-chunks/exam-packs.json?v=20261207-v19'); },
     loadVideosExtra: function () { return loadJsonChunk('videosExtra', '/data-chunks/videos-extra.json?v=20261122-v2'); },

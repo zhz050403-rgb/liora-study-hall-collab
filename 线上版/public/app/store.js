@@ -109,10 +109,10 @@
     return { total: total, done: done, pct: total ? Math.round(done / total * 100) : 0 };
   }
 
-  /* 轻索引按需加载（首屏仅 ~30 KB） */
+  /* 轻索引按需加载（首屏仅 ~32 KB） */
   async function loadIndex() {
     if (chunks.index) return chunks.index;
-    var r = await fetch('/data-chunks/index.json?v=20261207-v19', { credentials: 'same-origin' });
+    var r = await fetch('/data-chunks/index.json?v=20261209-v21', { credentials: 'same-origin' });
     if (!r.ok) throw new Error('无法加载课程索引');
     chunks.index = await r.json();
     return chunks.index;
@@ -120,7 +120,7 @@
 
   async function loadCourse(courseId) {
     if (chunks.courses[courseId]) return chunks.courses[courseId];
-    var r = await fetch('/data-chunks/courses/' + encodeURIComponent(courseId) + '.json?v=20261207-v19', { credentials: 'same-origin' });
+    var r = await fetch('/data-chunks/courses/' + encodeURIComponent(courseId) + '.json?v=20261209-v21', { credentials: 'same-origin' });
     if (!r.ok) throw new Error('课程数据加载失败：' + courseId);
     chunks.courses[courseId] = await r.json();
     return chunks.courses[courseId];
@@ -139,7 +139,7 @@
   async function loadSearchIndex() {
     if (searchIdxCache) return searchIdxCache;
     try {
-      var r = await fetch('/data-chunks/search-index.json?v=20261207-v19', { credentials: 'same-origin' });
+      var r = await fetch('/data-chunks/search-index.json?v=20261209-v21', { credentials: 'same-origin' });
       if (r.ok) searchIdxCache = await r.json();
     } catch (e) {}
     return searchIdxCache;

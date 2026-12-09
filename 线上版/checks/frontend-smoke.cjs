@@ -55,7 +55,19 @@ const idx = JSON.parse(fs.readFileSync(idxPath, 'utf8'));
 assert(idx.courses.length >= 6, 'Expected 6 core courses in index.json');
 
 const handbooks = JSON.parse(fs.readFileSync(path.join(PUB, 'data-chunks/handbooks.json'), 'utf8'));
-assert.equal(handbooks.length, 5, 'Expected all 5 subject handbooks');
+assert(handbooks.length >= 7, `Expected >= 7 subject handbooks (5 core + Term 2 placeholders), got ${handbooks.length}`);
+const expectedTermSums = { accounting: [100], economics: [100, 100], mathematics: [50, 50], computing: [100, 100], english: [30, 70] };
+for (const [cid, sums] of Object.entries(expectedTermSums)) {
+  const hb = handbooks.find(h => h.id === cid);
+  assert(hb && Array.isArray(hb.assessmentTerms) && hb.assessmentTerms.length === sums.length, `Invalid assessmentTerms for ${cid}`);
+  hb.assessmentTerms.forEach((t, ti) => {
+    const tot = (t.items || []).reduce((acc, it) => {
+      const m = String(it.weight || '').match(/(\d+(?:\.\d+)?)%/);
+      return acc + (m ? Number(m[1]) : 0);
+    }, 0);
+    assert.equal(tot, sums[ti], `${cid} term[${ti}] sum=${tot}%, expected ${sums[ti]}%`);
+  });
+}
 
 const glossary = JSON.parse(fs.readFileSync(path.join(PUB, 'data-chunks/glossary.json'), 'utf8'));
 assert(glossary.length >= 100, `Expected >=100 bilingual glossary terms, got ${glossary.length}`);
@@ -66,7 +78,7 @@ assert.equal(examPacks.packs.length, 5, 'Expected 5 subject practice packs');
 const videosExtra = JSON.parse(fs.readFileSync(path.join(PUB, 'data-chunks/videos-extra.json'), 'utf8'));
 assert(videosExtra.computing && videosExtra.english, 'Expected computing & english video guides');
 
-console.log(`PASS: Content chunks verified (index=${idxSizeKb.toFixed(1)}KB, handbooks=5, glossary=${glossary.length}, examPacks=5, extraVideos=2)`);
+console.log(`PASS: Content chunks verified (index=${idxSizeKb.toFixed(1)}KB, handbooks=${handbooks.length}, glossary=${glossary.length}, examPacks=5, extraVideos=2)`);
 
 // 4. Live HTTP check with isolated temp auth & data dir
 const PORT = 40100 + Math.floor(Math.random() * 500);
@@ -120,7 +132,8 @@ function req(method, pathname, cookie, body) {
       '/app/views-home.js', '/app/views-course.js', '/app/views-reading.js',
       '/app/views-prep.js', '/app/study-views.js', '/app/main.js',
       '/data-chunks/index.json', '/data-chunks/handbooks.json', '/data-chunks/glossary.json',
-      '/data-chunks/exam-packs.json', '/data-chunks/videos-extra.json', '/data-chunks/courses/accounting.json'
+      '/data-chunks/exam-packs.json', '/data-chunks/videos-extra.json', '/data-chunks/courses/accounting.json',
+      '/data-chunks/courses/management.json', '/data-chunks/courses/commercial-law.json'
     ];
     for (const p of paths) {
       const res = await req('GET', p, cookie);

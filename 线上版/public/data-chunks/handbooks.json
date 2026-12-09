@@ -2,32 +2,38 @@
   {
     "id": "accounting",
     "title": "会计学 · 通关方法与考前速查手册",
-    "en": "Accounting (UNSW FNDN) · Study Method & Cheat Sheet",
+    "en": "Accounting (O1 2026 Term 1 · TNE Accounting) · Single-Term 100%",
     "color": "#1c4375",
     "assessments": [
       {
-        "name": "Diagnostic Quiz (U1–5)",
+        "name": "A1a Participation Portfolio（平时参与与作业）",
+        "weight": "10%",
+        "rule": "Weeks 2–13 · C2",
+        "tip": "出勤 20% + 课堂参与 40% + 课前作业 40%"
+      },
+      {
+        "name": "A1b Diagnostic Quiz（诊断测验）",
         "weight": "5%",
-        "rule": "C1 考场禁用 AI",
-        "tip": "重点抓账户分类、基础分录与调整分录方向"
+        "rule": "Week 5 · C1 禁 AI",
+        "tip": "CLO1–2 基础概念与账户分类"
       },
       {
-        "name": "Challenge Week (U1–6)",
-        "weight": "15%",
-        "rule": "C1 考场禁用 AI",
-        "tip": "综合演练多步交易、退货折扣、T 型账结转与试算表"
+        "name": "A2 Challenge Week Activity（挑战周实操 + 测验）",
+        "weight": "15%（5%+10%）",
+        "rule": "Week 7 · C1 禁 AI",
+        "tip": "Monopoly 4 张表（5%）+ 30 题随机 MCQ（10%）"
       },
       {
-        "name": "Business Report & Viva Voce",
-        "weight": "20% (Viva 须通过否则 0 分)",
-        "rule": "C2 报告自写防 Turnitin",
-        "tip": "W9 发 Case、W12 个人答辩，务必亲自弄懂每笔分录与报表比率"
+        "name": "A3 Business Report & Viva Voce（报告与答辩）",
+        "weight": "20%（Hurdle）",
+        "rule": "W11 交 / W12 答辩 · C2",
+        "tip": "Viva 个人答辩必过否则 0 分；正文严禁 AI 改写翻译，APA 7th + Turnitin"
       },
       {
-        "name": "Final Exam 期末考",
+        "name": "A4 Final Examination（期末闭卷考）",
         "weight": "50%",
-        "rule": "C1 闭卷禁用 AI",
-        "tip": "全单元覆盖：分录、调整、T 型账、利润表、资产负债表、比率与现金流"
+        "rule": "Exam Week · C1 禁 AI",
+        "tip": "覆盖全部 Unit 1–11：分录、调整、T 型账、三张报表与比率"
       }
     ],
     "weeklyMethod": [
@@ -145,31 +151,87 @@
         "summary": "期末结账只能结清「临时账户」（收入、费用、提款），资产/负债/资本等「永久账户」绝对不能清零！记住 REID 四步结账口诀和报表勾稽公式。",
         "hasDiagram": false
       }
+    ],
+    "assessmentOverview": "本课程为单学期完整课程（Term 1 = 100%，无 Term 2）。共 5 项考核：A1a 平时参与 10% + A1b 诊断测验 5% + A2 挑战周 15% + A3 商业报告与答辩 20% + A4 期末考 50% = 100%。⚠️ A3 Viva Voce 个人答辩为必过门槛（Hurdle），答辩未通过则整份报告计 0 分！",
+    "assessmentTerms": [
+      {
+        "term": "Term 1 · 会计学全科考核（单学期课程 = 100%）",
+        "weightNote": "10% + 5% + 15% + 20% + 50% = 100%",
+        "items": [
+          {
+            "name": "A1a Participation Portfolio（平时课堂参与与作业）",
+            "weight": "10%",
+            "due": "Weeks 2–13",
+            "rule": "Individual · C2（AI 可辅助）",
+            "tip": "出勤 20% + 课堂参与 40% + 课前作业与自学任务 40%（注：官方 Detail 页将 A1a 与 A1b 合并标注总计 15%）。"
+          },
+          {
+            "name": "A1b Diagnostic Quiz（诊断测验）",
+            "weight": "5%",
+            "due": "Week 5",
+            "rule": "Individual · C1（考场禁 AI）",
+            "tip": "监考闭卷测验，重点检验 CLO1–2 基础会计概念、账户分类与入门分录。"
+          },
+          {
+            "name": "A2 Challenge Week Activity（挑战周实操 + 测验）",
+            "weight": "15%（表 5% + 测 10%）",
+            "due": "Week 7 (Challenge Week)",
+            "rule": "Individual · C1（禁 AI）",
+            "tip": "Monopoly 模拟交易独立完成 4 张工作表（Summary / Analysis Table / Journal Entries / General Ledger，40 分占 5%）+ 30 题随机 MCQ（60 分占 10%）。"
+          },
+          {
+            "name": "A3 Business Report & Viva Voce（商业报告与个人答辩）",
+            "weight": "20%（⚠️ Hurdle）",
+            "due": "Week 11 交报告 / Week 12 答辩",
+            "rule": "Group (4–5人) + Individual · C2（正文严禁 AI 生成/改写/翻译）",
+            "tip": "AI 仅可用于调研启发，正文须原创并配 APA 7th 引用及 Turnitin 查重。⚠️ Viva Voce 个人答辩必须通过，否则整份报告计 0 分！"
+          },
+          {
+            "name": "A4 Final Examination（期末闭卷考）",
+            "weight": "50%",
+            "due": "Final Exam Week",
+            "rule": "Individual · C1（闭卷禁 AI）",
+            "tip": "线下闭卷覆盖全部 Unit 1–11（选择 + 简答 + 综合分录、调整、报表与财务比率大题）。"
+          }
+        ]
+      }
     ]
   },
   {
     "id": "economics",
-    "title": "经济学 · 通关方法与考前速查手册",
-    "en": "Economics (Micro & Macro) · Study Method & Cheat Sheet",
+    "title": "经济学 · 双学期通关方法与考前速查手册",
+    "en": "Economics (Standard Term 1 & 2 · TNE O2 2026) · Micro 50% + Macro 50%",
     "color": "#276749",
     "assessments": [
       {
-        "name": "A2 简答书面考 (U1–2)",
-        "weight": "15%",
-        "rule": "C1 书面闭卷",
-        "tip": "英文因果链完整度决定 60 分简答上限"
+        "name": "Term 1 · A1 课堂参与档案 (W2–13)",
+        "weight": "20%（T1）",
+        "rule": "C2 备课可用 AI",
+        "tip": "知识/解题/互动/表达四维各 25%"
       },
       {
-        "name": "A3 小组展示 (Challenge Week)",
-        "weight": "15%",
-        "rule": "小组协作",
-        "tip": "定义 + 经济图像 + 现实案例 + 权衡局限四件套"
+        "name": "Term 1 · A2 简答书面考 (U1–2 · W4)",
+        "weight": "15%（T1）",
+        "rule": "C1 45 分钟闭卷",
+        "tip": "选择 + 小计算 + 简答，严守 D-E-E 因果链"
       },
       {
-        "name": "A4 期末考",
-        "weight": "50%",
+        "name": "Term 1 · A3 小组展示 (Challenge Week W7)",
+        "weight": "15%（T1）",
+        "rule": "C1 禁 AI",
+        "tip": "10 分钟展示 + 2 分钟 Q&A（应用分析占 35%）"
+      },
+      {
+        "name": "Term 1 · A4 微观期末考 (2.5 小时)",
+        "weight": "50%（T1）",
         "rule": "C1 闭卷",
-        "tip": "微观全单元 / 宏观全模型（AD-AS、政策传导与画图）"
+        "tip": "覆盖 Term 1 微观全单元"
+      },
+      {
+        "name": "Term 2 · A5 参与 (20%) + A6 双人新闻助教 (20%) + A7 展示 (10%) + A8 期末 (50%)",
+        "weight": "占全年 50%",
+        "rule": "A5 C2 / A6–A8 C1",
+        "tip": "A6 两人组做新闻展示 + 3 个开放问题 + 当堂助教答疑；A8 2.5 小时闭卷"
       }
     ],
     "weeklyMethod": [
@@ -285,25 +347,108 @@
         "summary": "经济学宏观大题只背定义拿不到高分！考官按「因果传导链条」给步骤分：政策工具 → 传导机制（利率/可支配收入）→ AD=C+I+G+(X−M) 哪几项变 → 画 AD-AS 移线 → 对 GDP/通胀/失业的影响 → 局限性与时滞。",
         "hasDiagram": false
       }
+    ],
+    "assessmentOverview": "本课程为双学期课程：Term 1 微观经济学（占全年 50%，学期内 100%：A1 20% + A2 15% + A3 15% + A4 50%）+ Term 2 宏观经济学（占全年 50%，学期内 100%：A5 20% + A6 20% + A7 10% + A8 50%）= 全年 100%。",
+    "assessmentTerms": [
+      {
+        "term": "Term 1 · Microeconomics 微观经济学（占全年 50%，本学期 100%）",
+        "weightNote": "A1 (20%) + A2 (15%) + A3 (15%) + A4 (50%) = 本学期 100%",
+        "items": [
+          {
+            "name": "A1 Participation Portfolio（课堂参与档案）",
+            "weight": "20%（本学期）",
+            "due": "Weeks 2–13（12 次 Tutorial，W7 无课）",
+            "rule": "Individual · C2（AI 可辅助备课）",
+            "tip": "四维等权评分：经济知识 25% + 问题解决 25% + 课堂互动 25% + 表达清晰 25%。每堂课主动高质量发言 3–4 次稳拿高分。"
+          },
+          {
+            "name": "A2 Short Answer Written Assessment（随堂简答考）",
+            "weight": "15%（本学期）",
+            "due": "Week 4（45 分钟闭卷）",
+            "rule": "Individual · C1（禁 AI）",
+            "tip": "覆盖 Units 1–2（选择 + 小计算 + 简答），英文因果链完整度（D-E-E）直接决定简答上限。"
+          },
+          {
+            "name": "A3 Group Presentation（小组展示 · Challenge Week）",
+            "weight": "15%（本学期）",
+            "due": "Week 7（10 分钟展示 + 2 分钟 Q&A）",
+            "rule": "Group · C1（禁 AI）",
+            "tip": "评分：展示与问答 30% + 概念理解 15% + 应用分析 35% + 结构合作 20%。必备「定义 + 经济图 + 现实案例 + 局限权衡」。"
+          },
+          {
+            "name": "A4 Final Exam（微观期末考）",
+            "weight": "50%（本学期）",
+            "due": "Term 1 Exam Period（2.5 小时闭卷）",
+            "rule": "Individual · C1（禁 AI）",
+            "tip": "覆盖 Term 1 全部微观单元（选择 + 简答 + 论述与画图）。"
+          }
+        ]
+      },
+      {
+        "term": "Term 2 · Macroeconomics 宏观经济学（占全年 50%，本学期 100%）",
+        "weightNote": "A5 (20%) + A6 (20%) + A7 (10%) + A8 (50%) = 本学期 100%",
+        "items": [
+          {
+            "name": "A5 Participation Portfolio（宏观课堂参与档案）",
+            "weight": "20%（本学期）",
+            "due": "Weeks 2–13",
+            "rule": "Individual · C2（AI 可辅助备课）",
+            "tip": "沿用 A1 四维评分标准（知识/解题/互动/表达各 25%），持续积累平时分。"
+          },
+          {
+            "name": "A6 Pair Work Presentation（双人宏观新闻展示 + 助教问答）",
+            "weight": "20%（本学期）",
+            "due": "Weeks 3–13（指定周次）",
+            "rule": "Group（两人组）· C1（禁 AI）",
+            "tip": "选 1 篇新闻关联指定宏观单元做展示 + 带领 3 个开放问题 Q&A + 当堂担任助教解答 Learning Guide（5 维 × 4 分）。"
+          },
+          {
+            "name": "A7 Group Presentation（小组展示 · Challenge Week）",
+            "weight": "10%（本学期）",
+            "due": "Week 7（10 分钟展示 + 2 分钟 Q&A）",
+            "rule": "Group · C1（禁 AI）",
+            "tip": "沿用 A3 四维评分（展示问答 30% / 概念 15% / 应用分析 35% / 结构合作 20%）。"
+          },
+          {
+            "name": "A8 Final Exam（宏观期末考）",
+            "weight": "50%（本学期）",
+            "due": "Term 2 Exam Period（2.5 小时闭卷）",
+            "rule": "Individual · C1（禁 AI）",
+            "tip": "覆盖 Term 2 全部宏观单元：GDP/通胀/失业计算 + AD-AS 画图 + 货币/财政政策四环传导链与局限。"
+          }
+        ]
+      }
     ]
   },
   {
     "id": "mathematics",
-    "title": "商业数学 · 公式速查与 E01–E05 防扣分手册",
-    "en": "Mathematics for Commerce · Formula Sheet & Error Checklist",
+    "title": "商业数学 · 双学期公式速查与 E01–E05 防扣分手册",
+    "en": "Mathematics for Commerce (MATH1202 · Standard Terms 1 & 2) · Term 1 (50%) + Term 2 (50%)",
     "color": "#7d5a1c",
     "assessments": [
       {
-        "name": "A1 线上测验 (W4/6/10/13)",
-        "weight": "5%",
-        "rule": "C1 独立完成",
-        "tip": "4 次全过才拿 5%，用它检验当周计算盲区"
+        "name": "Term 1 · A1 Moodle 线上测验 × 4 (W4/6/10/13)",
+        "weight": "5%（全年）",
+        "rule": "C1 禁 AI · 不限次",
+        "tip": "4 次全部通过才得 5%"
       },
       {
-        "name": "A2 期末考 (2小时闭卷)",
-        "weight": "45%",
+        "name": "Term 1 · A2 第一学期期末考 (2 小时闭卷)",
+        "weight": "45%（全年）",
         "rule": "C1 闭卷",
-        "tip": "6 道递增难度多问大题，考前必限时刷完 3 套 Sample Papers"
+        "tip": "6 道递增难度大题，刷完 3 套 Sample Papers"
+      },
+      {
+        "name": "Term 2 · A3 Moodle 线上测验 × 4 (W4/6/10/13)",
+        "weight": "5%（全年）",
+        "rule": "C1 禁 AI · 不限次",
+        "tip": "4 次全部通过才得 5%"
+      },
+      {
+        "name": "Term 2 · A4 第二学期期末考 (2 小时闭卷)",
+        "weight": "45%（全年）",
+        "rule": "C1 闭卷",
+        "tip": "6 道大题：数列、金融、概率与统计分布"
       }
     ],
     "weeklyMethod": [
@@ -468,31 +613,80 @@
         "summary": "标准正态表通常只给左尾累计面积 P(Z ≤ z)（且常只给 z ≥ 0）。考试问「前 5% 分数线 (top 5%)」时极易查成 0.05 搞错正负号！永远先花 5 秒画钟形阴影图再查表。",
         "hasDiagram": false
       }
+    ],
+    "assessmentOverview": "本课程为双学期课程：Term 1 占全年总评 50%（A1 线上测验 5% + A2 闭卷考 45%）+ Term 2 占全年总评 50%（A3 线上测验 5% + A4 闭卷考 45%）= 全年 100%（注：Standard Plus 学生为 Plus 20% + Standard 80%）。",
+    "assessmentTerms": [
+      {
+        "term": "Term 1 · 代数、函数与微积分（占全年总评 50%）",
+        "weightNote": "A1 (5%) + A2 (45%) = 50%",
+        "items": [
+          {
+            "name": "A1 Moodle Quizzes（线上测验 × 4）",
+            "weight": "5%（全年）",
+            "due": "Term 1 Weeks 4, 6, 10, 13",
+            "rule": "Individual · C1（禁 AI）",
+            "tip": "每次开放 1 周、不限尝试次数，⚠️ 必须 4 次全部通过才拿满这 5%！同时是最好的当周盲区自测。"
+          },
+          {
+            "name": "A2 Term 1 Exam（第一学期闭卷考）",
+            "weight": "45%（全年）",
+            "due": "Term 1 Exam Period（2 小时闭卷）",
+            "rule": "Individual · C1（禁 AI）",
+            "tip": "6 道等分递增难度多问大题，覆盖函数/图像/对数/导数/最优化/定积分；考前必限时刷完 Moodle 3 套 Sample Papers。"
+          }
+        ]
+      },
+      {
+        "term": "Term 2 · 数列、金融数学、概率与统计（占全年总评 50%）",
+        "weightNote": "A3 (5%) + A4 (45%) = 50%",
+        "items": [
+          {
+            "name": "A3 Moodle Quizzes（线上测验 × 4）",
+            "weight": "5%（全年）",
+            "due": "Term 2 Weeks 4, 6, 10, 13",
+            "rule": "Individual · C1（禁 AI）",
+            "tip": "每次开放 1 周、不限尝试次数，⚠️ 必须 4 次全部通过才拿满这 5%。"
+          },
+          {
+            "name": "A4 Term 2 Exam（第二学期闭卷考）",
+            "weight": "45%（全年）",
+            "due": "Term 2 Exam Period（2 小时闭卷）",
+            "rule": "Individual · C1（禁 AI）",
+            "tip": "6 道等分递增难度多问大题，覆盖 AP/GP 数列、复利年金、排列组合、条件概率、二项分布与正态分布查表。"
+          }
+        ]
+      }
     ]
   },
   {
     "id": "computing",
-    "title": "计算机应用 · Excel 函数卡与 Word 闭卷实战手册",
-    "en": "Computing (Excel & Word) · Closed-Book Exam Cheat Sheet",
+    "title": "计算机应用 · 双学期 Excel/Word 实操与展示手册",
+    "en": "Computing (T1 CPUT1201-2-3 50% + T2 CPUT1202 50%) · Closed-Book & Media Guide",
     "color": "#6b46c1",
     "assessments": [
       {
-        "name": "A1 每周在线测验 (W1–6)",
-        "weight": "20%",
-        "rule": "C1 仅一次机会",
-        "tip": "W7 末截止，PPT/Word/硬件/网络/SDLC/Excel 概念逐周清空"
+        "name": "Term 1 · A1 每周理论测验 (W1–6)",
+        "weight": "20%（T1）",
+        "rule": "C1 仅 1 次机会",
+        "tip": "W7 末截止，覆盖 PPT/Word/网络/SDLC/Excel 概念"
       },
       {
-        "name": "A2 Tutorial Performance (W1–13)",
-        "weight": "20%",
-        "rule": "0/1/2 评分",
-        "tip": "每周文件准时且完整提交就能稳拿 2 分"
+        "name": "Term 1 · A2 上机表现 (W1–13)",
+        "weight": "20%（T1）",
+        "rule": "0/1/2 分制",
+        "tip": "按时完整提交即拿 2 分"
       },
       {
-        "name": "A3 Term 1 期末闭卷考 (65 分钟)",
-        "weight": "60%",
-        "rule": "C1 闭卷禁 AI",
-        "tip": "30 道随机 Excel MCQ + Word 按指令排版回传，是最高权重冲 A+ 核心"
+        "name": "Term 1 · A3 期末闭卷考 (65 分钟)",
+        "weight": "60%（T1）",
+        "rule": "C1 桌面 MS Office",
+        "tip": "30 道随机 Excel MCQ + Word 排版回传"
+      },
+      {
+        "name": "Term 2 · A1 上机 (20%) + A2 多媒体展示 (30%) + A3 高级 Excel 实操考 (50%)",
+        "weight": "占全年 50%",
+        "rule": "A2 C2 仅配图可用 AI · A3 C1 50 分钟",
+        "tip": "A2 W10 互评 / W11 展示，AI 生成整页直接 0 分；A3 限时 50 分钟闭卷实操"
       }
     ],
     "weeklyMethod": [
@@ -609,37 +803,100 @@
         "summary": "Term 2 高级 Excel 考试最容易白丢分的两个语法细节：把 AND/OR 写在条件中间报错，以及算月供 PMT 时忘记把年利率 ÷12、年数 ×12，或者算出来是红字负数！",
         "hasDiagram": false
       }
+    ],
+    "assessmentOverview": "本课程为双学期课程：Term 1 CPUT1201-2-3（占全年 50%，学期内 100%：A1 20% + A2 20% + A3 60%）+ Term 2 CPUT1202 Computing for Business（占全年 50%，学期内 100%：A1 20% + A2 30% + A3 50%）= 全年 100%。",
+    "assessmentTerms": [
+      {
+        "term": "Term 1 · CPUT1201-2-3（占全年 50%，本学期 100%）",
+        "weightNote": "A1 (20%) + A2 (20%) + A3 (60%) = 本学期 100%",
+        "items": [
+          {
+            "name": "A1 Weekly Online Quizzes（每周计算理论测验）",
+            "weight": "20%（本学期）",
+            "due": "Weeks 1–6（开放至 W7 末）",
+            "rule": "Individual · C1（仅 1 次机会 · 禁 AI）",
+            "tip": "每周随机抽题考当周 Lecture 理论（PPT / Word / 硬件网络 / SDLC / Excel 概念），切记每题只有 1 次提交机会！"
+          },
+          {
+            "name": "A2 Tutorial Performance（每周上机表现与交稿）",
+            "weight": "20%（本学期）",
+            "due": "Weeks 1–13 每周",
+            "rule": "Individual · C1（0/1/2 分制）",
+            "tip": "每节上机课按时完整提交指定文件即稳拿 2 分，是最稳的基础分盘。"
+          },
+          {
+            "name": "A3 Term 1 Exam: Excel MCQ & Word Practical（闭卷机考 65 分钟）",
+            "weight": "60%（本学期）",
+            "due": "Term 1 Exam Block",
+            "rule": "Individual · C1（禁 AI · 须用本机桌面 MS Office）",
+            "tip": "30 道随机 Excel 选择题（含多选，错选即 0 分）+ Word 按指令排版回传，是第一学期冲 A+ 的决胜盘。"
+          }
+        ]
+      },
+      {
+        "term": "Term 2 · CPUT1202 Computing for Business（占全年 50%，本学期 100%）",
+        "weightNote": "A1 (20%) + A2 (30%) + A3 (50%) = 本学期 100%",
+        "items": [
+          {
+            "name": "A1 Tutorial Performance（每周高级 Excel 上机表现）",
+            "weight": "20%（本学期）",
+            "due": "Weeks 1–13 每周",
+            "rule": "Individual · C1（0/1/2 分制）",
+            "tip": "课堂实操 + 按时提交 Excel 工作簿或论坛帖，稳拿 2 分满分。"
+          },
+          {
+            "name": "A2 Media Presentation（小组多媒体交互展示项目）",
+            "weight": "30%（本学期）",
+            "due": "W10 互评与 Rationale / W11 展示与交稿（课前 30 分钟截止）",
+            "rule": "Group（3–4 人）· C2（AI 仅限生成配图且须声明）",
+            "tip": "同伴互评 5 分 + 展示与视觉方案 25 分，全员必须发言。⚠️ 若用 AI 生成整页界面/PPT 页面，直接判 0 分！"
+          },
+          {
+            "name": "A3 Term 2 Exam: Excel Practical（高级 Excel 实操闭卷考 50 分钟）",
+            "weight": "50%（本学期）",
+            "due": "Term 2 Exam Block",
+            "rule": "Individual · C1（禁 AI）",
+            "tip": "限时下载 Excel 文件完成高级嵌套函数、财务/日期/统计函数、图表与格式设置后回传。"
+          }
+        ]
+      }
     ]
   },
   {
     "id": "english",
-    "title": "学术英语 · 4 本 Student Books 全程提分与 Rubric 手册",
-    "en": "Academic English (2026 STD O2) · Main Course + ALSW Master Guide",
+    "title": "学术英语 · 4 本 Student Books 全程提分与双学期 Rubric 手册",
+    "en": "Academic English (AELC1201_1202 · 2026 STD O2) · Term 1 (30%) + Term 2 (70%)",
     "color": "#b03030",
     "assessments": [
       {
-        "name": "Infographic Speaking / Mid-term Milestone (W5–W6)",
-        "weight": "阶段核心任务",
-        "rule": "信息图总览 + 数据分组对比 + Harvard 口头/书面引用",
-        "tip": "拒绝流水账报数字：固定用 Overview → 核心趋势分组 → 倍数/差值对比 → Hedged 结论四步法"
-      },
-      {
-        "name": "A1 Integrated Speaking（综合口语与文本转述）",
+        "name": "Term 1 · A1 Integrated Speaking（综合口语）",
         "weight": "10%",
-        "rule": "Processing Text 20% + Transformation 20% + Interaction / Delivery",
-        "tip": "核心在「读/听懂 → 脱稿改写骨架 → 互动追问（Fishbowl / Seminar 讨论礼仪）」，不是背模板"
+        "rule": "Group · C2（考场禁 AI）",
+        "tip": "Part A 个人问答 + Part B 小组讨论；Processing 20% + Transformation 20% + Intelligibility 20%"
       },
       {
-        "name": "A2 ISAT · Integrated Short Answer Task（综合学术简答写作）",
-        "weight": "20%（Term 1 压轴大考）",
-        "rule": "6 项评分维度：Content 20% · Organisation 20% · Grammar 20% · Vocabulary 20% · Referencing 10% · Academic Style 10%",
-        "tip": "写前 5 分钟先画 Synthesis Matrix / PSE 大纲，每段严守 Topic Sentence + 双源综合证据 + Known→New 衔接 + (Author, Year) 规范引用"
+        "name": "Term 1 · A2 Integrated Short Answer（综合简答写作）",
+        "weight": "10%",
+        "rule": "Individual · C1 闭卷（90 分钟）",
+        "tip": "读 3 篇写 2 段（300–350 词），6 维 Rubric：Content 20% / Synthesis 20% / Transformation 20% / Organisation 20% / Grammar 10% / Vocab 10%"
       },
       {
-        "name": "A3 Reading & A4 Listening Exam（C1 闭卷读写听）",
-        "weight": "10% (R 5% + L 5%)",
-        "rule": "C1 闭卷 · 考察主旨、细节定位、同义替换与证据型推断",
-        "tip": "阅读先读题干划定位词，再扫段落首尾句抓 Purpose；推断题严守「绝不脑补、警惕 may→must 偷换」"
+        "name": "Term 1 · A3 Reading (5%) & A4 Listening (5%)",
+        "weight": "10%（各 5%）",
+        "rule": "Individual · C1 闭卷",
+        "tip": "各 40 分钟 6 篇 30 题，Lockdown Browser 闭卷"
+      },
+      {
+        "name": "Term 2 & 跨学期 · A8 测验 (3%) + A5 视频 (4%) + A6 答辩 (15%)",
+        "weight": "22%",
+        "rule": "A8/A5 含 C2/C3 · A6 C1 禁 AI",
+        "tip": "A8 跨 T1/T2 W2–10 不限次取最高；A5 W8 交 5–6 分钟视频；A6 期末 30 分钟答辩反思"
+      },
+      {
+        "name": "Term 2 · A7 综合议论文 (20%) + A9 阅读 (14%) + A10 听力 (14%)",
+        "weight": "48%",
+        "rule": "Individual · C1 闭卷",
+        "tip": "A7 120 分钟写 600–700 词（引全 3 篇）；A9/A10 各 40 分钟 30 题"
       }
     ],
     "weeklyMethod": [
@@ -729,19 +986,19 @@
         ]
       },
       {
-        "title": "A2 ISAT 六维评分 Rubric 检查表（考前最后 5 分钟必核）",
+        "title": "A2 / A7 综合写作六维评分 Rubric 检查表（官方大纲原版权重）",
         "rows": [
           [
-            "1. Content (20%) & 2. Organisation (20%)",
-            "是否精准回应全部题干指令？是否有清晰 Topic Sentence + 多篇文献综合（Synthesis）而非单篇摘抄？是否用了 Known→New 衔接？"
+            "1. Content & Relevance (20%) & 2. Synthesis (20%)",
+            "是否精准回应全部题干指令？是否综合引用了全部 3 篇原文（漏引或超字数 Content 封顶 6/10）？A2 限 300–350 词，A7 限 600–700 词（±10%）。"
           ],
           [
-            "3. Grammar (20%) & 4. Vocabulary (20%)",
-            "主谓一致、时态、因果介词后是否误接从句？词性（invest vs investment, unequal vs inequality）是否校对完毕？是否用准名词化与学术搭配？"
+            "3. Transformation (20%) & 4. Organisation (20%)",
+            "是否彻底改写句式避免 Patchwriting，并规范标出 Harvard (Author, Year) 引用？是否有清晰 Topic Sentence 与 Known→New 衔接？"
           ],
           [
-            "5. Referencing (10%) & 6. Academic Style (10%)",
-            "每个外部观点/数据是否都带 (Author, Year) 且无 Patchwriting？是否彻底清除了缩写（don’t）、口语词（lots of / get）与第一二人称（I / you）？"
+            "5. Grammar (10%) & 6. Vocabulary (10%)",
+            "主谓一致、时态、因果介词后是否误接从句？词性（invest vs investment, unequal vs inequality）是否校对完毕？是否清除口语缩写并恰当使用名词化与 Hedging？"
           ]
         ]
       }
@@ -771,6 +1028,215 @@
         "summary": "信息图口语录音和学术写作中，机械报流水账（一个个念数字）最多只能拿及格分！套用「总览 → 核心趋势分组 → 精准对比数据 → 谨慎推论」四段公式直接冲高分。",
         "hasDiagram": false
       }
+    ],
+    "assessmentOverview": "2026 Standard TNE O2 官方考核总盘 = Term 1（30%）+ Term 2 与跨学期（70%）= 100%（共 A1–A10 十项考核；其中 A8 读写听备考测验 3% 跨 T1 & T2 进行）。",
+    "assessmentTerms": [
+      {
+        "term": "Term 1 · 第一学期考核（占全年总评 30%）",
+        "weightNote": "A1 + A2 + A3 + A4 = 30%",
+        "items": [
+          {
+            "name": "A1 Integrated Speaking（综合口语）",
+            "weight": "10%",
+            "due": "Term 1 Exam Period",
+            "rule": "Group · C2（备考可用 AI，考场禁 AI）",
+            "tip": "Part A 个人段落问答（2 主问 + 1 追问，30–60 秒/题）+ Part B 小组讨论（3 人 8 分钟 / 4 人 10 分钟）；7 维 Rubric：Processing 20% / Transformation 20% / Coherence 10% / Intelligibility 20% / Grammar 10% / Vocabulary 10% / Interaction 10%。"
+          },
+          {
+            "name": "A2 Integrated Short Answer（综合简答写作）",
+            "weight": "10%",
+            "due": "Term 1 Exam Period（90 分钟）",
+            "rule": "Individual · C1（Lockdown Browser 禁 AI）",
+            "tip": "45 分钟读 3 篇文本（≤1800 词）与规划 + 45 分钟写 2 段解释段（300–350 词）。⚠️ 未引用全部 3 篇或超字数，Content 封顶 6/10！6 维 Rubric：Content & Relevance 20% / Synthesis 20% / Transformation 20% / Organisation 20% / Grammar 10% / Vocabulary 10%。"
+          },
+          {
+            "name": "A3 Term 1 Reading Exam（第一学期阅读考）",
+            "weight": "5%",
+            "due": "Term 1 Exam Period（40 分钟）",
+            "rule": "Individual · C1（Lockdown Browser 禁 AI）",
+            "tip": "6 篇文本共 30 题：先读题干划定位词，再扫段落首尾句抓 Purpose；推断题严守「绝不脑补、警惕 may→must 偷换」。"
+          },
+          {
+            "name": "A4 Term 1 Listening Exam（第一学期听力考）",
+            "weight": "5%",
+            "due": "Term 1 Exam Period（约 40 分钟）",
+            "rule": "Individual · C1（Lockdown Browser 禁 AI）",
+            "tip": "6 段音频共 30 题：重点抓因果、转折与对比信号词（however / consequently / whereas）及同义替换。"
+          }
+        ]
+      },
+      {
+        "term": "Term 2 & 跨学期考核（占全年总评 70%）",
+        "weightNote": "A8 (3%) + A5 (4%) + A6 (15%) + A7 (20%) + A9 (14%) + A10 (14%) = 70%",
+        "items": [
+          {
+            "name": "A8 Reading & Listening Preparation Quizzes（跨学期备考测验）",
+            "weight": "3%",
+            "due": "T1 Weeks 2–10 & T2 Weeks 2–10",
+            "rule": "Individual · C2（备考可用 AI）",
+            "tip": "约 50 分钟/次，不限尝试次数取最高分，过期不补——稳拿这 3% 送分项，同时保持读写听手感。"
+          },
+          {
+            "name": "A5 Video Project（小组视频论证项目）",
+            "weight": "4%",
+            "due": "Term 2 Week 8（在线提交）",
+            "rule": "Group · C3（AI 可深度融合调研/信息图/制作）",
+            "tip": "5–6 分钟（≤8 分钟），全员出镜且每人至少讲 90 秒，至少引用 3 篇学术文献，并按周上传 Weekly Work Log（7 项完成度 0–4 分）。"
+          },
+          {
+            "name": "A6 Group Discussion & Reflection（小组答辩与个人反思）",
+            "weight": "15%",
+            "due": "Term 2 Exam Period（30 分钟）",
+            "rule": "Group · C1（禁 AI）",
+            "tip": "Part A 针对视频方案回应 3–4 个质疑（讨论 3–4 分钟 + 轮流汇报 1–2 分钟）；Part B 个人反思。6 维 Rubric：Logic & Reasoning 20% / Interaction 20% / Coherence 20% / Intelligibility 20% / Grammar 10% / Vocabulary 10%。"
+          },
+          {
+            "name": "A7 Integrated Extended Answer（综合议论文写作）",
+            "weight": "20%",
+            "due": "Term 2 Exam Period（120 分钟）",
+            "rule": "Individual · C1（Lockdown Browser 禁 AI）",
+            "tip": "全年单科最高权重！45 分钟读 3 篇文本（≤2000 词）与规划 + 75 分钟写 600–700 词（±10%）立场议论文。未引全 3 篇或超字数 Content 封顶 6/10；6 维 Rubric 同 A2（20/20/20/20/10/10%）。"
+          },
+          {
+            "name": "A9 Term 2 Reading Exam（第二学期阅读考）",
+            "weight": "14%",
+            "due": "Term 2 Exam Period（40 分钟）",
+            "rule": "Individual · C1（Lockdown Browser 禁 AI）",
+            "tip": "6 篇文本共 30 题，权重升至 Term 1 的近 3 倍（5% → 14%），务必把限时阅读速度与证据定位练成肌肉记忆。"
+          },
+          {
+            "name": "A10 Term 2 Listening Exam（第二学期听力考）",
+            "weight": "14%",
+            "due": "Term 2 Exam Period（约 40 分钟）",
+            "rule": "Individual · C1（Lockdown Browser 禁 AI）",
+            "tip": "6 段音频共 30 题，权重升至 14%，每天坚持 10 分钟精听记逻辑笔记。"
+          }
+        ]
+      }
     ]
+  },
+  {
+    "id": "management",
+    "title": "管理学 · Term 2 通关方法与速查手册（待导入大纲）",
+    "en": "Management (UNSW FNDN Term 2) · Placeholder — Awaiting 2026 Official Course Outline",
+    "color": "#0f766e",
+    "term2Placeholder": true,
+    "assessmentOverview": "📌 本科为 Term 2 新开课程。目前尚未拿到 2026 Term 2 官方 Course Outline，此处保留占位不臆造考核比例；收到官方 PDF 后第一时间补齐精确权重、截止周次与 AI 3Cs 边界。",
+    "assessmentTerms": [
+      {
+        "term": "Term 2 · 管理学考核结构（待导入 2026 官方大纲）",
+        "weightNote": "暂未公布 · 拿到 Course Outline 后 100% 原样录入",
+        "items": [
+          {
+            "name": "待导入 2026 Term 2 官方考核明细",
+            "weight": "待公布",
+            "due": "Term 2 开课后更新",
+            "rule": "待核对官方 AI 3Cs 分类",
+            "tip": "请把官方 Course Outline PDF 直接发给我，即可一键填入精准权重、截止日期、Rubric 与全学期每周精讲笔记。"
+          }
+        ]
+      }
+    ],
+    "assessments": [
+      {
+        "name": "Term 2 官方考核结构待导入",
+        "weight": "待公布",
+        "rule": "Term 2 新开课程占位",
+        "tip": "收到 2026 Term 2 官方 Course Outline PDF 后立即更新精确权重与截止周次"
+      }
+    ],
+    "weeklyMethod": [
+      "理论先抓框架（POLC 四大职能：Planning / Organising / Leading / Controlling），再用真实企业案例把抽象概念落地。",
+      "简答与案例分析坚持三段式：Theory Definition（精准英文术语）→ Case Application（紧扣案例证据）→ Evaluation（利弊与适用边界）。",
+      "同步复用 Term 1 学术英语的 Harvard 引用、Synthesis 综合改写与正式语域规范，写商业报告不丢格式分。"
+    ],
+    "cheatSheets": [
+      {
+        "title": "开课前预热 · 管理学通用分析框架速览",
+        "rows": [
+          [
+            "POLC 管理职能",
+            "Planning（计划与目标）、Organising（组织结构与分工）、Leading（领导与激励）、Controlling（绩效监控与纠偏）"
+          ],
+          [
+            "SWOT 环境扫描",
+            "内部：Strengths（优势）/ Weaknesses（劣势）；外部：Opportunities（机会）/ Threats（威胁）"
+          ],
+          [
+            "PESTLE 宏观分析",
+            "Political / Economic / Social / Technological / Legal / Environmental 六维外部环境扫描"
+          ]
+        ]
+      }
+    ],
+    "pitfalls": [
+      "只背理论定义却不结合题目案例事实（Case Evidence）作答，很难拿到高分段。",
+      "把 SWOT 的内部因素（企业可控的 S/W）与外部环境（行业/宏观的 O/T）写混。"
+    ],
+    "mustKnowToolkit": []
+  },
+  {
+    "id": "commercial-law",
+    "title": "商法 · Term 2 通关方法与速查手册（待导入大纲）",
+    "en": "Commercial Law (UNSW FNDN Term 2) · Placeholder — Awaiting 2026 Official Course Outline",
+    "color": "#7c2d12",
+    "term2Placeholder": true,
+    "assessmentOverview": "📌 本科为 Term 2 新开课程。目前尚未拿到 2026 Term 2 官方 Course Outline，此处保留占位不臆造考核比例；收到官方 PDF 后第一时间补齐精确权重、截止周次与 AI 3Cs 边界。",
+    "assessmentTerms": [
+      {
+        "term": "Term 2 · 商法考核结构（待导入 2026 官方大纲）",
+        "weightNote": "暂未公布 · 拿到 Course Outline 后 100% 原样录入",
+        "items": [
+          {
+            "name": "待导入 2026 Term 2 官方考核明细",
+            "weight": "待公布",
+            "due": "Term 2 开课后更新",
+            "rule": "待核对官方 AI 3Cs 分类",
+            "tip": "请把官方 Course Outline PDF 直接发给我，即可一键填入精准权重、截止日期、经典判例表与全学期每周精讲笔记。"
+          }
+        ]
+      }
+    ],
+    "assessments": [
+      {
+        "name": "Term 2 官方考核结构待导入",
+        "weight": "待公布",
+        "rule": "Term 2 新开课程占位",
+        "tip": "收到 2026 Term 2 官方 Course Outline PDF 后立即更新精确权重与截止周次"
+      }
+    ],
+    "weeklyMethod": [
+      "所有案例分析题铁律使用 IRAC 四步法：Issue（争议点）→ Rule（法条与判例）→ Application（案情逐条套用）→ Conclusion（明确结论）。",
+      "每周单独维护一张「判例速记表」：Case Name + 一句话案情 + Legal Principle（裁判规则），考前闭眼能默出核心判例。",
+      "区分成文法（Statute / Legislation，如 ACL）与普通法判例（Common Law / Case Precedent），引用时写全法律名称与关键要件。"
+    ],
+    "cheatSheets": [
+      {
+        "title": "开课前预热 · 澳洲商法核心答题模板（IRAC）",
+        "rows": [
+          [
+            "I · Issue（争议点）",
+            "精准界定要解决的法律问题（例：Whether a valid contract was formed between A and B...）"
+          ],
+          [
+            "R · Rule（规则与判例）",
+            "列明适用的法律构成要件（Elements）、成文法条款与经典判例（Case Precedents）"
+          ],
+          [
+            "A · Application（事实套用）",
+            "逐一将题目中的具体事实与法律要件对应分析，并讨论双方可能的抗辩（Defences）——占分最高！"
+          ],
+          [
+            "C · Conclusion（结论）",
+            "给出清晰法律结论与救济方式（Remedies，如 Damages / Rescission / Injunction）"
+          ]
+        ]
+      }
+    ],
+    "pitfalls": [
+      "跳过 Application 直接从 Rule 跳到 Conclusion（空背法条不结合案情事实会丢掉绝大部分步骤分）。",
+      "混淆 Invitation to Treat（要约邀请，如货架标价/广告）与 Offer（正式要约），是合同法首考头号陷阱。"
+    ],
+    "mustKnowToolkit": []
   }
 ]

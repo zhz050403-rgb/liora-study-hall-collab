@@ -133,22 +133,29 @@
     document.body.appendChild(pomoDrawer);
 
     /* Drawer B: 统一 AI 伴学 */
+    var aiRestricted = !!(boot.role && boot.role !== 'admin' && !boot.canAI);
     var aiDrawer = document.createElement('div');
     aiDrawer.className = 'lh-drawer';
     aiDrawer.innerHTML =
       '<div class="lh-drawer-head"><h3>🤖 统一 AI 伴学助手</h3><button class="lh-btn lh-btn-sm" data-close>关闭</button></div>' +
       '<div class="lh-drawer-body">' +
-        '<div id="lhAiStatus" style="font-size:12px;color:var(--muted);margin-bottom:8px">正在检测 AI 通道状态…</div>' +
+        '<div id="lhAiStatus" style="font-size:12px;color:var(--muted);margin-bottom:8px">' +
+          (aiRestricted ? '🔒 当前账号未开通 AI 伴学权限，如需使用请联系管理员在后台开启。' : '正在检测 AI 通道状态…') +
+        '</div>' +
         '<div style="display:flex;gap:6px;margin-bottom:10px;flex-wrap:wrap">' +
           '<button class="lh-btn lh-btn-sm lh-btn-primary" data-am="socratic">苏格拉底引导</button>' +
           '<button class="lh-btn lh-btn-sm" data-am="direct">直接给步骤答案</button>' +
           '<button class="lh-btn lh-btn-sm" data-am="grade">作业批改入档</button>' +
         '</div>' +
-        '<div id="lhAiMsgs" class="lh-ai-msgs"><div class="lh-ai-msg bot">你好！我会自动结合你的 UNSW 学习档案和当前页面内容答疑、拆题或批改作业。</div></div>' +
-        '<textarea id="lhAiInput" class="lh-textarea" style="min-height:54px" placeholder="输入问题或粘贴作业内容（Ctrl/Cmd+Enter 发送）…"></textarea>' +
+        '<div id="lhAiMsgs" class="lh-ai-msgs"><div class="lh-ai-msg bot">' +
+          (aiRestricted
+            ? '你好！你的账号目前暂未开通 AI 伴学功能；课程中心、课前预习台、全科手册、错题本与读书书库均可正常使用。如需开启 AI 答疑，请联系管理员。'
+            : '你好！我会自动结合你的 UNSW 学习档案和当前页面内容答疑、拆题或批改作业。') +
+        '</div></div>' +
+        '<textarea id="lhAiInput" class="lh-textarea" style="min-height:54px"' + (aiRestricted ? ' disabled placeholder="AI 伴学权限未开通，请联系管理员开启…"' : ' placeholder="输入问题或粘贴作业内容（Ctrl/Cmd+Enter 发送）…"') + '></textarea>' +
         '<div style="margin-top:8px;display:flex;justify-content:space-between;align-items:center">' +
-          '<a href="ai-console.html" style="font-size:12px;color:var(--muted)">⚙️ 配置个人 API 密钥</a>' +
-          '<button class="lh-btn lh-btn-primary" id="lhAiSend">发送</button>' +
+          (boot.role === 'admin' ? '<a href="ai-console.html" style="font-size:12px;color:var(--muted)">⚙️ 配置个人 API 密钥</a>' : '<span style="font-size:12px;color:var(--muted)">' + (aiRestricted ? '仅限已授权账号' : '已由管理员授权开通') + '</span>') +
+          '<button class="lh-btn lh-btn-primary" id="lhAiSend"' + (aiRestricted ? ' disabled' : '') + '>发送</button>' +
         '</div>' +
       '</div>';
     document.body.appendChild(aiDrawer);
@@ -255,7 +262,7 @@
     var aiMode = 'socratic', aiHist = [], pinged = false;
     document.getElementById('lhDockAI').addEventListener('click', function () {
       toggle(aiDrawer);
-      if (!pinged) {
+      if (!pinged && !aiRestricted) {
         pinged = true;
         fetch('/__api/ai/ping', { credentials: 'same-origin' })
           .then(function (r) { return r.json(); })
@@ -263,8 +270,8 @@
             var el = document.getElementById('lhAiStatus');
             if (!el) return;
             if (j && j.ready) el.innerHTML = '🟢 服务端个人 AI 已就绪（' + esc(j.model || j.provider) + '）';
-            else if (window.cloudLLM) el.innerHTML = '🟡 当前走云端默认 AI；如需个人密钥可点下方「⚙️ 配置个人 API 密钥」';
-            else el.innerHTML = '⚪ 尚未配置 API 密钥：点下方「⚙️ 配置个人 API 密钥」2 步启用';
+            else if (window.cloudLLM && (!boot.role || boot.role === 'admin' || boot.canAI)) el.innerHTML = '🟡 当前走云端默认 AI；如需个人密钥可点下方「⚙️ 配置个人 API 密钥」';
+            else el.innerHTML = '⚪ 服务端尚未配置 AI 密钥';
           }).catch(function () {});
       }
     });

@@ -76,9 +76,44 @@
         '<line x1="210" y1="84" x2="268" y2="84" stroke="#f5dfa8" stroke-opacity="0.7" stroke-width="2" stroke-linecap="round"/>' +
         '<line x1="210" y1="100" x2="256" y2="100" stroke="#f5dfa8" stroke-opacity="0.7" stroke-width="2" stroke-linecap="round"/>' +
         '<line x1="210" y1="116" x2="272" y2="116" stroke="#f5dfa8" stroke-opacity="0.7" stroke-width="2" stroke-linecap="round"/>' +
-        '<text x="22" y="54" fill="#f3d895" font-size="11" font-family="sans-serif" letter-spacing="2" font-weight="700">STD O2 · A1–A4</text>' +
+        '<text x="22" y="54" fill="#f3d895" font-size="11" font-family="sans-serif" letter-spacing="2" font-weight="700">AELC · T1 30% + T2 70%</text>' +
         '<text x="22" y="88" fill="#ffffff" font-size="22" font-family="Georgia,serif" font-weight="700">Academic Eng.</text>' +
         '<text x="22" y="114" fill="#f1cfd1" font-size="12" font-family="sans-serif">阅读定位 · 听力逻辑 · 学术转述</text>' +
+      '</svg>';
+    },
+    management: function () {
+      return '<svg viewBox="0 0 320 180" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="管理学封面">' +
+        '<defs><linearGradient id="g-mgt" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#0b3b38"/><stop offset="100%" stop-color="#156760"/></linearGradient></defs>' +
+        '<rect width="320" height="180" fill="url(#g-mgt)"/>' +
+        '<circle cx="272" cy="36" r="64" fill="#e4c67f" fill-opacity="0.14"/>' +
+        '<g stroke="#9be3d8" stroke-width="1.6" fill="none">' +
+          '<rect x="226" y="42" width="48" height="22" rx="5" fill="#ffffff" fill-opacity="0.12"/>' +
+          '<line x1="250" y1="64" x2="250" y2="82"/><line x1="210" y1="82" x2="290" y2="82"/>' +
+          '<line x1="210" y1="82" x2="210" y2="96"/><line x1="250" y1="82" x2="250" y2="96"/><line x1="290" y1="82" x2="290" y2="96"/>' +
+          '<rect x="192" y="96" width="36" height="24" rx="5" fill="#ffffff" fill-opacity="0.09"/>' +
+          '<rect x="232" y="96" width="36" height="24" rx="5" fill="#ffffff" fill-opacity="0.09"/>' +
+          '<rect x="272" y="96" width="36" height="24" rx="5" fill="#ffffff" fill-opacity="0.09"/>' +
+        '</g>' +
+        '<text x="22" y="54" fill="#ebd094" font-size="11" font-family="sans-serif" letter-spacing="2" font-weight="700">TERM 2 · 待开课</text>' +
+        '<text x="22" y="88" fill="#ffffff" font-size="22" font-family="Georgia,serif" font-weight="700">Management</text>' +
+        '<text x="22" y="114" fill="#b4e2dc" font-size="12" font-family="sans-serif">组织职能 POLC · 战略与领导力</text>' +
+      '</svg>';
+    },
+    'commercial-law': function () {
+      return '<svg viewBox="0 0 320 180" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="商法封面">' +
+        '<defs><linearGradient id="g-law" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#451a08"/><stop offset="100%" stop-color="#853517"/></linearGradient></defs>' +
+        '<rect width="320" height="180" fill="url(#g-law)"/>' +
+        '<circle cx="270" cy="38" r="64" fill="#f0cf85" fill-opacity="0.14"/>' +
+        '<g stroke="#f0cf85" stroke-width="1.8" fill="none">' +
+          '<line x1="248" y1="44" x2="248" y2="128"/>' +
+          '<line x1="210" y1="62" x2="286" y2="62"/>' +
+          '<path d="M210 62 L198 94 L222 94 Z" fill="#ffffff" fill-opacity="0.1"/>' +
+          '<path d="M286 62 L274 94 L298 94 Z" fill="#ffffff" fill-opacity="0.1"/>' +
+          '<line x1="226" y1="128" x2="270" y2="128"/>' +
+        '</g>' +
+        '<text x="22" y="54" fill="#f3d895" font-size="11" font-family="sans-serif" letter-spacing="2" font-weight="700">TERM 2 · 待开课</text>' +
+        '<text x="22" y="88" fill="#ffffff" font-size="21" font-family="Georgia,serif" font-weight="700">Commercial Law</text>' +
+        '<text x="22" y="114" fill="#f0cbb8" font-size="12" font-family="sans-serif">合同法 · 判例分析 · IRAC 框架</text>' +
       '</svg>';
     },
     extracurricular: function () {

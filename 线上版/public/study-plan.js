@@ -18,22 +18,25 @@ window.STUDY_PLAN = {
     target: "每科 A+",
     strategy: "5 科齐头并进，向先考试的科目倾斜"
   },
-  /* 考试排期（周次来自大纲，date 为按锚点换算的绝对日期 YYYY-MM-DD，用于倒计时） */
+  /* 考试排期（严格对齐 2026 官方 Course Outlines：Term 1 精确周次与权重；Term 2 完整考核见「全科手册」） */
   exams: [
-    { cid: "economics",   subj: "经济学", name: "A2 简答书面考 (U1–2)", weight: "15%", week: 4, range: "11/02–11/08", date: "2026-11-02", urgent: false, done: true, note: "✅ 已考完（W4 周五 11/06 确认），成绩待出" },
-    { cid: "mathematics", subj: "商业数学",   name: "A1 线上测验 (W4/6/10/13)", weight: "5%",  week: 4, range: "11/02 起", date: "2026-11-02", urgent: true,  note: "按周完成 W4/W6/W10/W13" },
-    { cid: "accounting",  subj: "会计学",   name: "Diagnostic 测验", weight: "5%",  week: 5, range: "11/09–11/15", date: "2026-11-09", urgent: false, note: "U1–5 综合" },
-    { cid: "economics",   subj: "经济学", name: "A3 小组展示", weight: "15%", week: 7, range: "11/23–11/29", date: "2026-11-23", urgent: false, note: "Challenge Week" },
-    { cid: "accounting",  subj: "会计学",   name: "Challenge Week", weight: "15%", week: 7, range: "11/23–11/29", date: "2026-11-23", urgent: false, note: "U1–6 综合实战" },
-    { cid: "accounting",  subj: "会计学",   name: "Business Report 报告", weight: "—",  week: 11, range: "12/21–12/27", date: "2026-12-21", urgent: false, note: "圣诞周 · 须自写防 Turnitin" },
-    { cid: "accounting",  subj: "会计学",   name: "Viva 答辩", weight: "20%（须过答辩才记分）", week: 12, range: "12/28–01/03", date: "2026-12-28", urgent: false, note: "元旦周 · Hurdle" },
-    { cid: "english",     subj: "学术英语",   name: "A1 口语 / A2 简答 / A3 阅读 / A4 听力", weight: "30%", week: 99, range: "T1 Exam Period", date: "2027-01-11", urgent: false, note: "口语 10%·简答 10%·阅读 5%·听力 5%" },
-    { cid: "mathematics", subj: "商业数学",   name: "A2 期末考", weight: "45%", week: 99, range: "Exam Period ≈01/11–01/24", date: "2027-01-11", urgent: false, note: "2 小时闭卷 · 权重最大" },
-    { cid: "accounting",  subj: "会计学",   name: "Final Exam 期末考", weight: "50%", week: 99, range: "Exam Period ≈01/11–01/24", date: "2027-01-11", urgent: false, note: "闭卷全单元" },
-    { cid: "economics",   subj: "经济学", name: "A4 期末考", weight: "50%", week: 99, range: "Exam Period ≈01/11–01/24", date: "2027-01-11", urgent: false, note: "闭卷全单元" },
-    { cid: "computing",   subj: "计算机应用", name: "A1 每周在线测验", weight: "20%", week: 4, range: "W1–6 每周", date: "2026-11-02", urgent: false, note: "仅一次机会，W7 末截止" },
-    { cid: "computing",   subj: "计算机应用", name: "A2 Tutorial Performance", weight: "20%", week: 13, range: "W1–13 每周", date: "2027-01-10", urgent: false, note: "评分 0/1/2" },
-    { cid: "computing",   subj: "计算机应用", name: "A3 期末：Excel MCQ + Word 实操", weight: "60%", week: 99, range: "Exam Block ≈01/11–01/24", date: "2027-01-11", urgent: false, note: "65 分钟闭卷·权重最大" }
+    { cid: "economics",   subj: "经济学", name: "A1 课堂参与档案 (12 次 Tutorial)", weight: "20% (T1)", week: 13, range: "W2–13 持续评分", date: "2027-01-10", urgent: false, note: "知识/解题/互动/表达四维各 25% · C2" },
+    { cid: "economics",   subj: "经济学", name: "A2 简答书面考 (U1–2)", weight: "15% (T1)", week: 4, range: "11/02–11/08", date: "2026-11-02", urgent: false, done: true, note: "✅ 已考完（W4 周五 11/06 确认），45 分钟闭卷 C1" },
+    { cid: "mathematics", subj: "商业数学",   name: "A1 Moodle 线上测验 × 4 (W4/6/10/13)", weight: "5% (全年)",  week: 4, range: "11/02 起", date: "2026-11-02", urgent: true,  note: "不限次数，4 次全过才得 5% · C1" },
+    { cid: "accounting",  subj: "会计学",   name: "A1a 平时课堂参与与作业", weight: "10%", week: 13, range: "W2–13 持续评分", date: "2027-01-10", urgent: false, note: "出勤 20% + 参与 40% + 课前作业 40% · C2" },
+    { cid: "accounting",  subj: "会计学",   name: "A1b Diagnostic Quiz 诊断测验", weight: "5%",  week: 5, range: "11/09–11/15", date: "2026-11-09", urgent: false, note: "CLO1–2 基础与账户分类 · C1 监考" },
+    { cid: "economics",   subj: "经济学", name: "A3 小组展示 (Challenge Week)", weight: "15% (T1)", week: 7, range: "11/23–11/29", date: "2026-11-23", urgent: false, note: "10 分钟展示 + 2 分钟 Q&A · C1" },
+    { cid: "accounting",  subj: "会计学",   name: "A2 Challenge Week (表 5% + 测 10%)", weight: "15%", week: 7, range: "11/23–11/29", date: "2026-11-23", urgent: false, note: "Monopoly 4 张表 (5%) + 30 题随机 MCQ (10%) · C1" },
+    { cid: "english",     subj: "学术英语",   name: "A8 跨学期读写听备考测验", weight: "3% (全年)", week: 10, range: "T1 & T2 W2–10", date: "2026-12-14", urgent: false, note: "不限次数取最高分，过期不补 · C2" },
+    { cid: "accounting",  subj: "会计学",   name: "A3 Business Report 商业报告", weight: "含于 20%",  week: 11, range: "12/21–12/27", date: "2026-12-21", urgent: false, note: "4–5 人组 · 正文严禁 AI 改写翻译 + Turnitin" },
+    { cid: "accounting",  subj: "会计学",   name: "A3 Viva Voce 个人答辩", weight: "20% (Hurdle)", week: 12, range: "12/28–01/03", date: "2026-12-28", urgent: false, note: "⚠️ 必过门槛：答辩未过整份报告计 0 分" },
+    { cid: "english",     subj: "学术英语",   name: "A1 口语 / A2 简答 / A3 阅读 / A4 听力", weight: "30% (T1)", week: 99, range: "T1 Exam Period", date: "2027-01-11", urgent: false, note: "A1 10% · A2 10% (90m) · A3 5% · A4 5%（T2 占 70% 见手册）" },
+    { cid: "mathematics", subj: "商业数学",   name: "A2 Term 1 Exam 期末考", weight: "45% (全年)", week: 99, range: "Exam Period ≈01/11–01/24", date: "2027-01-11", urgent: false, note: "2 小时闭卷 6 道大题（T2 A3 5% + A4 45% 见手册）" },
+    { cid: "accounting",  subj: "会计学",   name: "A4 Final Examination 期末考", weight: "50%", week: 99, range: "Exam Period ≈01/11–01/24", date: "2027-01-11", urgent: false, note: "单学期 100% 课程 · 线下闭卷覆盖 Unit 1–11" },
+    { cid: "economics",   subj: "经济学", name: "A4 微观期末考", weight: "50% (T1)", week: 99, range: "Exam Period ≈01/11–01/24", date: "2027-01-11", urgent: false, note: "2.5 小时闭卷（T2 宏观 A5–A8 另占全年 50%）" },
+    { cid: "computing",   subj: "计算机应用", name: "A1 每周计算理论在线测验", weight: "20% (T1)", week: 4, range: "W1–6（开放至 W7 末）", date: "2026-11-02", urgent: false, note: "仅 1 次机会 · C1 禁 AI" },
+    { cid: "computing",   subj: "计算机应用", name: "A2 Tutorial Performance 上机表现", weight: "20% (T1)", week: 13, range: "W1–13 每周", date: "2027-01-10", urgent: false, note: "0/1/2 分制，准时交稿稳拿 2 分" },
+    { cid: "computing",   subj: "计算机应用", name: "A3 Term 1 期末：Excel MCQ + Word 实操", weight: "60% (T1)", week: 99, range: "Exam Block ≈01/11–01/24", date: "2027-01-11", urgent: false, note: "65 分钟桌面 MS Office 闭卷（T2 A1 20%+A2 30%+A3 50%）" }
   ],
   /* 周计划：每天 2h，5 科齐头并进、向先考的倾斜。split 为各科目分钟数（合计 120）。 */
   weeks: [
