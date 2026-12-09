@@ -1,0 +1,38 @@
+[
+  {
+    "subject": "academic-english",
+    "originalFilename": "course outline & assessment guide.pdf",
+    "file": "academic-english.pdf",
+    "sha256": "1f7f03d253455c92c6ad5a7b873df46cac3d7197d5e5094a931d2fe22bce8015"
+  },
+  {
+    "subject": "accounting",
+    "originalFilename": "course outline.pdf",
+    "file": "accounting.pdf",
+    "sha256": "cdaf4c26014f67022a93678d5793128040e5a94b44f35f447b90994da214608a"
+  },
+  {
+    "subject": "computing-term1",
+    "originalFilename": "foundation studies course outline t1 computing for business science and design.pdf.pdf",
+    "file": "computing-term1.pdf",
+    "sha256": "b6b691cf0ff3748313d1068ff0f0ea7fa2b463582ea08bb18903a342ffc77ed3"
+  },
+  {
+    "subject": "computing-term2",
+    "originalFilename": "foundation studies computing for business term 2 course outline.pdf",
+    "file": "computing-term2.pdf",
+    "sha256": "b40ff2ddd41ec8e408d959c0ecac5008cd3f0afaf4b45dea28a6a61e4121586e"
+  },
+  {
+    "subject": "economics",
+    "originalFilename": "economics OUTLINE economics 2026 term1-2.pdf",
+    "file": "economics.pdf",
+    "sha256": "26c769f234f080530f1363e32cc79fa9aa27da13ed7384b2a87e6a5b65224106"
+  },
+  {
+    "subject": "mathematics",
+    "originalFilename": "mathematics for commerce - course outline.pdf",
+    "file": "mathematics.pdf",
+    "sha256": "8ff84f4cdbc7d4f3c9602e6f373db110b700fecb9b04b894d0d62ddeccf16b4f"
+  }
+]
