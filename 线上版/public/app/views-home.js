@@ -149,6 +149,7 @@
                 ? '<button type="button" id="edHomeOpenAI" class="ed-btn" style="background:rgba(219,188,115,.22);color:#fff;border-color:rgba(235,208,148,.55)">🤖 打开 AI 伴学</button>'
                 : '') +
               '<a class="ed-btn" style="background:rgba(255,255,255,.14);color:#fff;border-color:rgba(255,255,255,.32)" href="guide.html">📖 怎么学最提分</a>' +
+              '<a class="ed-btn" style="background:rgba(255,255,255,.10);color:#fde8e8;border-color:rgba(255,190,190,.42)" href="/__logout">🚪 退出 / 切换账号</a>' +
             '</div>' +
           '</div>' +
           '<div class="ed-hero-card">' +

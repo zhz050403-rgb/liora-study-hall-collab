@@ -82,18 +82,16 @@
       }
     }
 
-    /* 将云端同步圆点与当前账号合并为一枚紧凑身份胶囊，释放顶栏空间 */
-    if (boot.user) {
-      var syncEl = document.getElementById('edSyncChip') || document.querySelector('.ed-sync-dot');
-      if (syncEl) {
-        syncEl.style.cssText = 'gap:6px;padding:3px 9px;border-radius:999px;background:var(--navy-050);border:1px solid var(--line);color:var(--navy-900);font-weight:600;flex-shrink:0';
-        syncEl.title = '学习进度自动同步云端 · 当前登录：' + boot.user;
-        syncEl.innerHTML =
-          '<i id="edSyncDot"></i>' +
-          '<span id="edSyncText" style="display:none">已同步云端</span>' +
-          '<span>' + (isAdmin ? '🛡️ ' : '👤 ') + esc(boot.user) + '</span>' +
-          '<a href="/__logout" style="color:var(--muted);font-weight:500;text-decoration:none;border-left:1px solid var(--line);padding-left:6px">退出</a>';
-      }
+    /* 将云端同步圆点与当前账号合并为一枚紧凑身份胶囊，桌面与移动端均清晰展示退出按钮 */
+    var syncEl = document.getElementById('edSyncChip') || document.querySelector('.ed-sync-dot');
+    if (syncEl) {
+      syncEl.style.cssText = 'gap:6px;padding:3px 6px 3px 9px;border-radius:999px;background:var(--navy-050);border:1px solid var(--line);color:var(--navy-900);font-weight:600;flex-shrink:0';
+      syncEl.title = boot.user ? ('学习进度自动同步云端 · 当前登录：' + boot.user) : '点击切换或退出当前登录账号';
+      syncEl.innerHTML =
+        '<i id="edSyncDot"></i>' +
+        '<span id="edSyncText" style="display:none">已同步云端</span>' +
+        (boot.user ? ('<span class="ed-user-name">' + (isAdmin ? '🛡️ ' : '👤 ') + esc(boot.user) + '</span>') : '') +
+        '<a class="ed-logout-link" href="/__logout" title="退出当前账号并切换登录">退出</a>';
     }
   }
 

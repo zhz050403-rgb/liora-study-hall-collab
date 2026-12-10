@@ -42,13 +42,13 @@
     }
 
     var syncEl = document.getElementById('edSyncChip');
-    if (syncEl && boot.user) {
-      syncEl.style.cssText = 'gap:6px;padding:3px 9px;border-radius:999px;background:var(--navy-050);border:1px solid var(--line);color:var(--navy-900);font-weight:600;flex-shrink:0';
-      syncEl.title = '学习进度自动同步云端 · 当前登录：' + boot.user;
+    if (syncEl) {
+      syncEl.style.cssText = 'gap:6px;padding:3px 6px 3px 9px;border-radius:999px;background:var(--navy-050);border:1px solid var(--line);color:var(--navy-900);font-weight:600;flex-shrink:0';
+      syncEl.title = boot.user ? ('学习进度自动同步云端 · 当前登录：' + boot.user) : '点击退出或切换账号';
       syncEl.innerHTML =
         '<i id="edSyncDot"></i>' +
-        '<span>' + (isAdmin ? '🛡️ ' : '👤 ') + esc(boot.user) + '</span>' +
-        '<a href="/__logout" style="color:var(--muted);font-weight:500;text-decoration:none;border-left:1px solid var(--line);padding-left:6px">退出</a>';
+        (boot.user ? ('<span class="ed-user-name">' + (isAdmin ? '🛡️ ' : '👤 ') + esc(boot.user) + '</span>') : '') +
+        '<a class="ed-logout-link" href="/__logout" title="退出当前账号并切换登录">退出</a>';
     }
   }
 

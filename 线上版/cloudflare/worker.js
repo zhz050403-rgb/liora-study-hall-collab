@@ -303,14 +303,19 @@ function isSameOriginMutation(req) {
   }
 }
 
-function cookieHeader(token, isHttps, clear = false) {
+function cookieHeader(token, isHttps, clear = false, persistent = true) {
   const parts = [
     `${COOKIE_NAME}=${clear ? '' : token}`,
     'Path=/',
     'HttpOnly',
-    'SameSite=Lax',
-    `Max-Age=${clear ? 0 : SESSION_TTL_SEC}`
+    'SameSite=Lax'
   ];
+  if (clear) {
+    parts.push('Max-Age=0');
+    parts.push('Expires=Thu, 01 Jan 1970 00:00:00 GMT');
+  } else if (persistent) {
+    parts.push(`Max-Age=${SESSION_TTL_SEC}`);
+  }
   if (isHttps) parts.push('Secure');
   return parts.join('; ');
 }
@@ -337,25 +342,51 @@ const AUTH_STYLE = `
   .switch a:hover{text-decoration:underline}
 `;
 
-function renderLoginPage(nextPath, errMsg) {
+function renderLoginPage(nextPath, errMsg, infoMsg = '', freshSwitch = false) {
   const safeNext = String(nextPath || '/').startsWith('/') && !String(nextPath || '').startsWith('//') ? String(nextPath) : '/';
-  return `<!DOCTYPE html><html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>登录 · Liora 的学习小屋</title><style>${AUTH_STYLE}</style></head>
+  const acUser = freshSwitch ? 'off' : 'username';
+  const acPass = freshSwitch ? 'new-password' : 'current-password';
+  return `<!DOCTYPE html><html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>登录 · Liora 的学习小屋</title><style>${AUTH_STYLE}
+  .opt-row{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:12px;font-size:13px;color:var(--muted)}
+  .opt-row label{display:inline-flex;align-items:center;gap:6px;margin:0;font-weight:500;color:var(--ink);cursor:pointer}
+  .opt-row input[type="checkbox"]{width:16px;height:16px;margin:0;accent-color:var(--navy);cursor:pointer}
+  .clear-btn{background:none;border:none;width:auto;height:auto;margin:0;padding:2px 4px;font-size:12.5px;font-weight:500;color:var(--muted);cursor:pointer;text-decoration:underline}
+  .clear-btn:hover{color:var(--navy);opacity:1}
+  </style></head>
 <body>
   <div class="card">
     <div class="crest">✦</div>
     <h1>Liora 的学习小屋</h1>
     <div class="sub">UNSW Foundation 2026 · 云端学习门户</div>
-    <form id="f" method="post" action="/__login">
+    <div class="msg ok" id="info" style="${infoMsg ? 'display:block;margin-bottom:10px' : ''}">${escHtml(infoMsg || '')}</div>
+    <form id="f" method="post" action="/__login" autocomplete="${freshSwitch ? 'off' : 'on'}">
       <label for="u">用户名</label>
-      <input id="u" name="user" type="text" autocomplete="username" placeholder="请输入用户名" required autofocus>
+      <input id="u" name="user" type="text" autocomplete="${acUser}" placeholder="请输入用户名" required autofocus>
       <label for="p">密码</label>
-      <input id="p" name="pass" type="password" autocomplete="current-password" placeholder="请输入密码" required>
+      <input id="p" name="pass" type="password" autocomplete="${acPass}" placeholder="请输入密码" required>
+      <div class="opt-row">
+        <label><input id="rem" name="remember" type="checkbox" checked> 保持登录状态（30 天）</label>
+        <button type="button" class="clear-btn" id="clrBtn">清空输入</button>
+      </div>
       <button type="submit">登录进入学习小屋 →</button>
       <div class="msg err" id="err" style="${errMsg ? 'display:block' : ''}">${escHtml(errMsg || '')}</div>
     </form>
     <div class="switch">还没有账号？ <a href="/__register">点此注册新账号 →</a></div>
   </div>
   <script>
+    (function(){
+      var uEl = document.getElementById('u');
+      var pEl = document.getElementById('p');
+      var fresh = ${freshSwitch ? 'true' : 'false'};
+      if (fresh) {
+        uEl.value = ''; pEl.value = '';
+        setTimeout(function(){ if (!uEl.dataset.typed) { uEl.value = ''; pEl.value = ''; } }, 120);
+      }
+      uEl.addEventListener('input', function(){ uEl.dataset.typed = '1'; });
+      document.getElementById('clrBtn').addEventListener('click', function(){
+        uEl.value = ''; pEl.value = ''; uEl.dataset.typed = '1'; uEl.focus();
+      });
+    })();
     document.getElementById('f').addEventListener('submit', async function(e){
       e.preventDefault();
       var err = document.getElementById('err');
@@ -367,6 +398,7 @@ function renderLoginPage(nextPath, errMsg) {
         body: JSON.stringify({
           user: document.getElementById('u').value.trim(),
           pass: document.getElementById('p').value,
+          remember: document.getElementById('rem').checked,
           next: ${JSON.stringify(safeNext)}
         })
       });
@@ -1241,22 +1273,35 @@ export default {
     /* Login & Logout */
     if (p === '/__login') {
       if (request.method === 'GET') {
-        const cur = await verifySession(request, env);
         const next = url.searchParams.get('next') || '/';
-        if (cur) return redirectRes(next.startsWith('/') && !next.startsWith('//') ? next : '/');
-        return new Response(renderLoginPage(next, ''), {
-          headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' }
-        });
+        const wantSwitch = url.searchParams.get('switch') === '1';
+        const loggedOut = url.searchParams.get('logged_out') === '1';
+        if (!wantSwitch && !loggedOut) {
+          const cur = await verifySession(request, env);
+          if (cur) return redirectRes(next.startsWith('/') && !next.startsWith('//') ? next : '/');
+        }
+        const info = loggedOut
+          ? '已退出当前账号，请输入需要登录的用户名和密码。'
+          : (wantSwitch ? '已切换至账号登录界面，请输入新的用户名和密码。' : '');
+        const hdrs = { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' };
+        if (wantSwitch) hdrs['Set-Cookie'] = cookieHeader('', isHttps, true);
+        return new Response(renderLoginPage(next, '', info, wantSwitch || loggedOut), { headers: hdrs });
       }
       if (request.method === 'POST') {
         const ct = (request.headers.get('content-type') || '').toLowerCase();
-        let user = '', pass = '', next = '/';
+        let user = '', pass = '', next = '/', remember = true;
         if (ct.includes('application/json')) {
           const j = await request.json().catch(() => ({}));
           user = j.user || ''; pass = j.pass || ''; next = j.next || '/';
+          if (typeof j.remember === 'boolean') remember = j.remember;
         } else {
           const fd = await request.formData().catch(() => null);
-          if (fd) { user = String(fd.get('user') || ''); pass = String(fd.get('pass') || ''); next = String(fd.get('next') || '/'); }
+          if (fd) {
+            user = String(fd.get('user') || '');
+            pass = String(fd.get('pass') || '');
+            next = String(fd.get('next') || '/');
+            remember = fd.get('remember') !== null;
+          }
         }
         const safeNext = String(next).startsWith('/') && !String(next).startsWith('//') ? String(next) : '/';
         const inputLower = String(user || '').trim().toLowerCase();
@@ -1271,7 +1316,7 @@ export default {
               : new Response(renderLoginPage(safeNext, '用户名或密码错误'), { status: 401, headers: { 'Content-Type': 'text/html; charset=utf-8' } });
           }
           const tok = await makeSessionToken(env, { uid: ADMIN_UID, user: adminName, role: 'admin', tokenVersion: 1 });
-          const hdr = { 'Set-Cookie': cookieHeader(tok, isHttps, false) };
+          const hdr = { 'Set-Cookie': cookieHeader(tok, isHttps, false, remember) };
           return ct.includes('application/json') ? jsonRes({ ok: true, user: adminName, role: 'admin', next: safeNext }, 200, hdr) : redirectRes(safeNext, hdr);
         }
 
@@ -1298,14 +1343,14 @@ export default {
         rec.lastLoginAt = Date.now();
         ctx.waitUntil(writeUsersRegistry(env, users));
         const tok = await makeSessionToken(env, { uid: rec.uid, user: rec.username, role: 'student', tokenVersion: rec.tokenVersion || 1 });
-        const hdr = { 'Set-Cookie': cookieHeader(tok, isHttps, false) };
+        const hdr = { 'Set-Cookie': cookieHeader(tok, isHttps, false, remember) };
         return ct.includes('application/json') ? jsonRes({ ok: true, user: rec.username, role: 'student', next: safeNext }, 200, hdr) : redirectRes(safeNext, hdr);
       }
       return new Response('Method Not Allowed', { status: 405 });
     }
 
     if (p === '/__logout') {
-      return redirectRes('/__login', { 'Set-Cookie': cookieHeader('', isHttps, true) });
+      return redirectRes('/__login?logged_out=1', { 'Set-Cookie': cookieHeader('', isHttps, true) });
     }
 
     /* Public unauthenticated whitelist */
