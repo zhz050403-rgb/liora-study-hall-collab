@@ -281,3 +281,26 @@
   .brief-tools button{flex:1 1 auto}
   .rc-edition,.reading-card .rc-date{font-size:12px}
 }
+
+/* 深度七段式简报章节排版（对接 generate.cjs / 云端 KV 动态发布） */
+.rc-section{
+  margin:14px 0;
+  padding:10px 14px;
+  border-left:3px solid #c9a55c;
+  background:rgba(23,56,96,0.03);
+  border-radius:0 6px 6px 0;
+}
+.rc-section h3{
+  margin:0 0 6px;
+  font-size:14.5px;
+  font-weight:700;
+  color:#173860;
+}
+.rc-section p{
+  margin:6px 0;
+  line-height:1.75;
+}
+.rc-links{
+  margin-top:12px;
+  font-size:14px;
+}

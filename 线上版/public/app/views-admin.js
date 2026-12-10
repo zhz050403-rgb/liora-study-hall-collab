@@ -248,15 +248,18 @@
 
     app.innerHTML = '<div class="ed-container"><div class="ed-card">正在加载全部账号与学习进度…</div></div>';
     var data, aiCfg = { configured: false, provider: 'deepseek', baseUrl: '', model: '', keyPreview: '' };
+    var briefCfg = { hasToken: false, token: '', tokenPreview: '', count: 0, latestEdition: '', items: [] };
     var courseTotals = await getCourseTotals();
     var totalCoreWeeks = courseTotals.reduce(function (acc, c) { return acc + c.total; }, 0) || 107;
     try {
       var pair = await Promise.all([
         adminFetch('/__api/admin/users', { method: 'GET' }),
-        adminFetch('/__api/admin/ai-config', { method: 'GET' }).catch(function () { return aiCfg; })
+        adminFetch('/__api/admin/ai-config', { method: 'GET' }).catch(function () { return aiCfg; }),
+        adminFetch('/__api/admin/daily-brief-config', { method: 'GET' }).catch(function () { return briefCfg; })
       ]);
       data = pair[0];
       aiCfg = pair[1] || aiCfg;
+      briefCfg = pair[2] || briefCfg;
     } catch (e) {
       app.innerHTML = '<div class="ed-container"><div class="ed-card">' +
         '<h1 style="font-size:20px;margin:0 0 8px">🛡️ 管理员总控台</h1>' +
@@ -372,6 +375,69 @@
         '</div>' +
       '</details>';
 
+    var briefOrigin = location.origin || 'https://study.jiaweidong.com';
+    var briefEndpoint = briefOrigin + '/__api/daily-brief/publish';
+    var briefCurlCmd = briefCfg.token
+      ? ('curl -X POST "' + briefEndpoint + '" \\\n  -H "Content-Type: application/json" \\\n  -H "Authorization: Bearer ' + briefCfg.token + '" \\\n  --data-binary "@2026-12-10.json"')
+      : '请先点击下方「🔑 生成推送密钥」按钮';
+    var briefListHtml = (briefCfg.items && briefCfg.items.length)
+      ? briefCfg.items.slice(0, 20).map(function (it) {
+          return '<div style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:7px 10px;border-radius:8px;background:#fff;border:1px solid var(--line-2);margin-top:6px;font-size:12.5px">' +
+            '<div style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' +
+              '<b style="color:var(--navy-900)">' + esc(it.edition) + '</b> · ' +
+              '<span style="color:var(--muted)">[' + esc(it.category) + ']</span> ' +
+              esc(it.title) +
+            '</div>' +
+            '<button type="button" class="ed-btn ed-btn-sm" style="color:var(--red);border-color:#ebb8b2;flex-shrink:0" data-brief-del="' + esc(it.id) + '" data-brief-ed="' + esc(it.edition) + '">删除</button>' +
+          '</div>';
+        }).join('')
+      : '<div style="font-size:12.5px;color:var(--muted);padding:6px 0">云端 KV 暂无动态新期（页面仍自动保留 2026-11-16 及之前的 14 篇历史存档）。</div>';
+
+    var briefPanelHtml =
+      '<details class="ed-card" style="margin-bottom:18px;padding:0;overflow:hidden;border-left:4px solid ' + (briefCfg.hasToken ? 'var(--navy-700)' : 'var(--gold)') + '">' +
+        '<summary style="cursor:pointer;list-style:none;padding:13px 16px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap">' +
+          '<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">' +
+            '<b style="font-size:15px;color:var(--navy-900)">📰 每日简报自动推送通道（对接另一台电脑脚本 / 手动发布）</b>' +
+            (briefCfg.count
+              ? '<span class="ed-badge ed-badge-green">🟢 云端动态已收 ' + briefCfg.count + ' 篇 · 最新 ' + esc(briefCfg.latestEdition) + '</span>'
+              : (briefCfg.hasToken
+                ? '<span class="ed-badge" style="background:#eef5fc;color:var(--navy-800)">🔑 推送密钥已就绪 · 待首篇推送</span>'
+                : '<span class="ed-badge ed-badge-gold">⚪ 点击展开生成推送密钥</span>')) +
+          '</div>' +
+          '<span style="font-size:12px;color:var(--muted)">展开 / 收起 ▾</span>' +
+        '</summary>' +
+        '<div style="padding:14px 16px 16px;border-top:1px solid var(--line-2);background:#fbfcfe">' +
+          '<div style="font-size:12.5px;color:var(--ink-2);line-height:1.65;margin-bottom:10px">' +
+            '另一台电脑的定时脚本生成 <code>YYYY-MM-DD.json</code> 后，只要向下方接口发送一次 HTTP POST，<b>1 秒直接上线到</b> <a href="daily-brief.html" target="_blank">每日简报页</a>，无需再改 HTML 或重新部署。' +
+          '</div>' +
+          '<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px">' +
+            '<code style="padding:5px 9px;border-radius:7px;background:#eef3fa;font-size:12px;color:var(--navy-900)">POST ' + esc(briefEndpoint) + '</code>' +
+            '<button type="button" class="ed-btn ed-btn-sm ed-btn-primary" id="edBriefRotateBtn">' + (briefCfg.hasToken ? '🔄 重置推送密钥' : '🔑 生成推送密钥') + '</button>' +
+            (briefCfg.token ? '<button type="button" class="ed-btn ed-btn-sm" id="edBriefCopyTok">📋 复制密钥</button>' : '') +
+            (briefCfg.token ? '<button type="button" class="ed-btn ed-btn-sm" id="edBriefCopyCmd">📋 复制推送命令</button>' : '') +
+            '<a class="ed-btn ed-btn-sm" href="daily-brief.html" target="_blank">📰 打开每日简报</a>' +
+          '</div>' +
+          (briefCfg.token
+            ? '<div style="margin-bottom:12px">' +
+                '<div style="font-size:12px;color:var(--muted);margin-bottom:4px">推送命令示例（兼容单篇 JSON、多篇 JSON 数组及 <code>generate.cjs</code> 7 段深度格式）：</div>' +
+                '<pre id="edBriefCmdPre" style="margin:0;padding:10px 12px;border-radius:8px;background:#0f2744;color:#e7effa;font-size:12px;overflow-x:auto;line-height:1.5">' + esc(briefCurlCmd) + '</pre>' +
+              '</div>'
+            : '') +
+          '<div style="margin-top:10px;padding-top:10px;border-top:1px dashed var(--line)">' +
+            '<label style="display:block;font-size:12.5px;font-weight:700;color:var(--navy-900);margin-bottom:5px">📥 网页直接粘贴 JSON 发布（支持单篇对象或 <code>[...]</code> 批量补发）</label>' +
+            '<textarea id="edBriefJsonInput" class="lh-textarea" style="min-height:86px;width:100%;font-family:monospace;font-size:12px" placeholder=\'{"edition":"2026-12-10","published":"2026-12-08","category":"商业","source":"Nature","title":"...","url":"https://...","access":"开放获取","sourceNote":"...","sections":{"conclusion":["..."],"background":["..."],"method":["..."],"findings":["..."],"limits":["..."],"application":["..."],"practice":["..."]}}\'></textarea>' +
+            '<div style="display:flex;gap:8px;align-items:center;margin-top:8px;flex-wrap:wrap">' +
+              '<button type="button" class="ed-btn ed-btn-sm ed-btn-gold" id="edBriefPublishBtn">🚀 立即发布到每日简报</button>' +
+              '<span id="edBriefPubMsg" style="font-size:12.5px;color:var(--muted)"></span>' +
+            '</div>' +
+          '</div>' +
+          '<div style="margin-top:12px;padding-top:10px;border-top:1px dashed var(--line)">' +
+            '<div style="font-size:12.5px;font-weight:700;color:var(--navy-900);margin-bottom:4px">已通过云端推送的简报（最近 20 篇）</div>' +
+            briefListHtml +
+          '</div>' +
+        '</div>' +
+      '</details>';
+
     app.innerHTML = '<div class="ed-container">' +
       '<div class="ed-page-head" style="margin-bottom:14px">' +
         '<h1>🛡️ 管理员总控台 · 学员账号与权限管理</h1>' +
@@ -385,6 +451,7 @@
         '💡 <b>当前权限策略：</b>自助注册（无需邀请码/审核）与后台新建账号默认自动开通<b>全部课程中心 + 读书书架 + 英语工作台 + 高光标注</b>；<b>AI 伴学</b>与<b>课外拓展</b>默认关闭，可随时点击下方「⚙️ 调权限」按人开启（调整后让对方刷新页面立即生效）。' +
       '</div>' +
       aiPanelHtml +
+      briefPanelHtml +
       '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin-bottom:18px">' +
         '<div class="ed-card"><div style="font-size:12px;color:var(--muted)">总学员账号</div><b style="font-size:24px;color:var(--navy-900)">' + counts.total + '</b></div>' +
         '<div class="ed-card"><div style="font-size:12px;color:var(--muted)">● 正常学习中</div><b style="font-size:24px;color:var(--green)">' + counts.active + '</b></div>' +
@@ -463,6 +530,57 @@
         api.toast('已清空 AI 密钥配置');
         renderAdmin(app);
       } catch (ex) { api.toast(ex.message); }
+    });
+
+    /* 每日简报自动推送通道交互 */
+    var bRotateBtn = document.getElementById('edBriefRotateBtn');
+    if (bRotateBtn) bRotateBtn.addEventListener('click', async function () {
+      if (briefCfg.hasToken && !window.confirm('重置后旧密钥将立即失效，需同步更新另一台电脑上的密钥。确定重置吗？')) return;
+      bRotateBtn.disabled = true;
+      try {
+        await adminFetch('/__api/admin/daily-brief-config', { method: 'POST', body: '{}' });
+        api.toast('每日简报推送密钥已更新');
+        renderAdmin(app);
+      } catch (ex) { api.toast(ex.message); bRotateBtn.disabled = false; }
+    });
+    var bCopyTok = document.getElementById('edBriefCopyTok');
+    if (bCopyTok && briefCfg.token) bCopyTok.addEventListener('click', function () {
+      if (navigator.clipboard) navigator.clipboard.writeText(briefCfg.token).then(function () { api.toast('已复制推送密钥'); });
+    });
+    var bCopyCmd = document.getElementById('edBriefCopyCmd');
+    if (bCopyCmd && briefCfg.token) bCopyCmd.addEventListener('click', function () {
+      if (navigator.clipboard) navigator.clipboard.writeText(briefCurlCmd).then(function () { api.toast('已复制推送命令'); });
+    });
+    var bPubBtn = document.getElementById('edBriefPublishBtn');
+    if (bPubBtn) bPubBtn.addEventListener('click', async function () {
+      var inp = document.getElementById('edBriefJsonInput');
+      var msg = document.getElementById('edBriefPubMsg');
+      var rawTxt = (inp && inp.value || '').trim();
+      if (!rawTxt) { if (msg) msg.textContent = '❌ 请先粘贴简报 JSON'; return; }
+      var parsed;
+      try { parsed = JSON.parse(rawTxt); } catch (e) { if (msg) msg.textContent = '❌ JSON 格式错误：' + e.message; return; }
+      bPubBtn.disabled = true;
+      if (msg) msg.textContent = '正在发布到云端…';
+      try {
+        var r = await adminFetch('/__api/daily-brief/publish', { method: 'POST', body: JSON.stringify(parsed) });
+        api.toast('发布成功：新增 ' + r.added + ' 篇，更新 ' + r.updated + ' 篇');
+        renderAdmin(app);
+      } catch (ex) {
+        if (msg) msg.textContent = '❌ ' + ex.message;
+        bPubBtn.disabled = false;
+      }
+    });
+    app.querySelectorAll('[data-brief-del]').forEach(function (btn) {
+      btn.addEventListener('click', async function () {
+        var id = btn.getAttribute('data-brief-del');
+        var ed = btn.getAttribute('data-brief-ed');
+        if (!window.confirm('确定从云端移除简报「' + ed + '」吗？')) return;
+        try {
+          await adminFetch('/__api/admin/daily-brief/' + encodeURIComponent(id), { method: 'DELETE' });
+          api.toast('已移除 ' + ed);
+          renderAdmin(app);
+        } catch (ex) { api.toast(ex.message); }
+      });
     });
 
     /* 同意通过（历史待审核） */

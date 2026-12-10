@@ -12,6 +12,8 @@ const COOKIE_NAME = 'liora_cf_sid';
 const SESSION_TTL_SEC = 60 * 60 * 24 * 30;
 const REGISTRY_KEY = 'users:registry';
 const AI_CONFIG_KEY = 'config:ai';
+const DAILY_BRIEF_ITEMS_KEY = 'daily_brief:items';
+const DAILY_BRIEF_CONFIG_KEY = 'daily_brief:config';
 const ADMIN_UID = 'admin';
 
 const DEFAULT_STUDENT_PERMS = {
@@ -951,6 +953,57 @@ async function handleAdminApi(req, url, env, sess) {
     }
   }
 
+  // Admin Daily Brief push token & KV archive management
+  if (p === '/__api/admin/daily-brief-config') {
+    if (req.method === 'GET') {
+      const cfg = await readDailyBriefConfig(env);
+      const items = await readDailyBriefItems(env);
+      const latestEdition = items.length ? items[0].edition : '';
+      return jsonRes({
+        ok: true,
+        hasToken: !!cfg.token,
+        token: cfg.token || '',
+        tokenPreview: maskApiKey(cfg.token || ''),
+        updatedAt: cfg.updatedAt || 0,
+        count: items.length,
+        latestEdition,
+        items: items.map(it => ({
+          id: it.id,
+          edition: it.edition,
+          published: it.published,
+          category: it.category,
+          source: it.source,
+          title: it.title,
+          url: it.url,
+          updatedAt: it.updatedAt
+        }))
+      });
+    }
+    if (req.method === 'POST') {
+      if (!isSameOriginMutation(req)) return jsonRes({ ok: false, error: 'Forbidden origin' }, 403);
+      const cfg = await rotateDailyBriefToken(env);
+      return jsonRes({
+        ok: true,
+        hasToken: true,
+        token: cfg.token,
+        tokenPreview: maskApiKey(cfg.token),
+        updatedAt: cfg.updatedAt
+      });
+    }
+    return jsonRes({ ok: false, error: 'Method Not Allowed' }, 405);
+  }
+
+  if (p.startsWith('/__api/admin/daily-brief/') && req.method === 'DELETE') {
+    if (!isSameOriginMutation(req)) return jsonRes({ ok: false, error: 'Forbidden origin' }, 403);
+    const key = decodeURIComponent(p.slice('/__api/admin/daily-brief/'.length)).trim();
+    if (!key) return jsonRes({ ok: false, error: 'Missing item id' }, 400);
+    const items = await readDailyBriefItems(env);
+    const next = items.filter(it => it.id !== key && it.edition !== key);
+    if (next.length === items.length) return jsonRes({ ok: false, error: '未找到对应简报条目' }, 404);
+    await writeDailyBriefItems(env, next);
+    return jsonRes({ ok: true, deleted: key, remaining: next.length });
+  }
+
   const users = await readUsersRegistry(env);
 
   // GET /__api/admin/users — list all registered users with live progress summary
@@ -1131,6 +1184,244 @@ async function handleAdminApi(req, url, env, sess) {
   return jsonRes({ ok: false, error: 'Unknown admin action' }, 404);
 }
 
+/* ==================== Daily Brief Dynamic KV Store & Publish API ==================== */
+const BRIEF_SECTION_KEYS = ['conclusion', 'background', 'method', 'findings', 'limits', 'application', 'practice'];
+
+async function readDailyBriefItems(env) {
+  if (!env.STUDY_KV) return [];
+  const raw = await env.STUDY_KV.get(DAILY_BRIEF_ITEMS_KEY, 'json');
+  return Array.isArray(raw) ? raw : [];
+}
+
+async function writeDailyBriefItems(env, items) {
+  if (!env.STUDY_KV) return;
+  await env.STUDY_KV.put(DAILY_BRIEF_ITEMS_KEY, JSON.stringify(items));
+}
+
+async function readDailyBriefConfig(env) {
+  if (!env.STUDY_KV) return { token: '', updatedAt: 0 };
+  const raw = await env.STUDY_KV.get(DAILY_BRIEF_CONFIG_KEY, 'json');
+  if (raw && typeof raw === 'object' && raw.token) {
+    return { token: String(raw.token), updatedAt: Number(raw.updatedAt) || 0 };
+  }
+  return { token: '', updatedAt: 0 };
+}
+
+async function rotateDailyBriefToken(env) {
+  const bytes = new Uint8Array(24);
+  crypto.getRandomValues(bytes);
+  const token = 'db_' + hexFromBytes(bytes);
+  const cfg = { token, updatedAt: Date.now() };
+  if (env.STUDY_KV) await env.STUDY_KV.put(DAILY_BRIEF_CONFIG_KEY, JSON.stringify(cfg));
+  return cfg;
+}
+
+function sanitizeBriefUrl(raw) {
+  const s = String(raw || '').trim();
+  if (!s) return '';
+  if (!/^https:\/\//i.test(s) || /[\s\\]/.test(s)) return null;
+  try {
+    const u = new URL(s);
+    if (u.username || u.password) return null;
+    u.hash = '';
+    for (const key of [...u.searchParams.keys()]) {
+      if (/^utm_/i.test(key)) u.searchParams.delete(key);
+    }
+    return u.href.replace(/\/$/, '');
+  } catch {
+    return null;
+  }
+}
+
+function validIsoDate(raw) {
+  const s = String(raw || '').trim().slice(0, 10);
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(s)) return '';
+  const d = new Date(s + 'T00:00:00Z');
+  return Number.isFinite(+d) && d.toISOString().slice(0, 10) === s ? s : '';
+}
+
+function normalizeBriefArticle(raw) {
+  if (!raw || typeof raw !== 'object') return { error: '每篇简报必须是 JSON 对象' };
+  const edition = validIsoDate(raw.edition || raw.date);
+  if (!edition) return { error: '缺少有效期号 edition（格式 YYYY-MM-DD）' };
+  const published = validIsoDate(raw.published || raw.publishedAt || edition) || edition;
+  const title = String(raw.title || '').trim().slice(0, 320);
+  if (!title) return { error: `期号 ${edition} 缺少标题 title` };
+  const category = String(raw.category || '精选').trim().slice(0, 40) || '精选';
+  const source = String(raw.source || '国际期刊').trim().slice(0, 120) || '国际期刊';
+  const url = raw.url ? sanitizeBriefUrl(raw.url) : '';
+  if (url === null) return { error: `期号 ${edition} 原文链接 url 必须是合法 https:// 链接` };
+
+  const access = String(raw.access || '').trim().slice(0, 30);
+  const sourceNote = String(raw.sourceNote || '').trim().slice(0, 300);
+  const authors = String(raw.authors || '').trim().slice(0, 160);
+  const metaLine = String(raw.metaLine || '').trim().slice(0, 300);
+
+  const alternates = Array.isArray(raw.alternates)
+    ? raw.alternates.map(a => {
+        if (!a || typeof a !== 'object') return null;
+        const au = sanitizeBriefUrl(a.url);
+        const lb = String(a.label || '').trim().slice(0, 80);
+        return (au && lb) ? { url: au, label: lb } : null;
+      }).filter(Boolean).slice(0, 5)
+    : [];
+
+  let sections = null;
+  if (raw.sections && typeof raw.sections === 'object') {
+    const cleanSec = {};
+    let hasAny = false;
+    for (const k of BRIEF_SECTION_KEYS) {
+      const v = raw.sections[k];
+      const arr = Array.isArray(v)
+        ? v.map(p => String(p || '').trim()).filter(Boolean).slice(0, 12)
+        : (typeof v === 'string' && v.trim() ? [v.trim()] : []);
+      if (arr.length) {
+        cleanSec[k] = arr.map(p => p.slice(0, 2000));
+        hasAny = true;
+      }
+    }
+    if (hasAny) sections = cleanSec;
+  }
+
+  let dl = null;
+  if (!sections) {
+    if (Array.isArray(raw.dl) && raw.dl.length) {
+      dl = raw.dl
+        .map(row => row && typeof row === 'object' ? { dt: String(row.dt || '').trim().slice(0, 40), dd: String(row.dd || '').trim().slice(0, 2500) } : null)
+        .filter(row => row && row.dt && row.dd)
+        .slice(0, 12);
+    } else {
+      const flatMap = [
+        ['核心发现', raw.findings || raw.summary || raw.conclusion],
+        ['证据局限', raw.limits],
+        ['推荐理由', raw.reason],
+        ['今日行动', raw.action || raw.practice],
+        ['值得思考', raw.question]
+      ].filter(([, v]) => typeof v === 'string' && v.trim());
+      if (flatMap.length) {
+        dl = flatMap.map(([dt, dd]) => ({ dt, dd: String(dd).trim().slice(0, 2500) }));
+      }
+    }
+  }
+
+  const paragraphs = (!sections && (!dl || !dl.length))
+    ? (Array.isArray(raw.paragraphs)
+        ? raw.paragraphs.map(p => String(p || '').trim()).filter(Boolean).slice(0, 20)
+        : (typeof raw.body === 'string' && raw.body.trim()
+            ? raw.body.trim().split(/\n{2,}/).map(p => p.trim()).filter(Boolean).slice(0, 20)
+            : []))
+    : [];
+
+  if (!sections && (!dl || !dl.length) && !paragraphs.length) {
+    return { error: `期号 ${edition} 缺少正文内容（需提供 sections、dl 或 body/paragraphs）` };
+  }
+
+  const now = Date.now();
+  return {
+    item: {
+      id: String(raw.id || `eb_${edition}_${randomId('').slice(0, 6)}`),
+      edition,
+      published,
+      category,
+      source,
+      title,
+      url,
+      access,
+      sourceNote,
+      authors,
+      metaLine,
+      alternates,
+      sections,
+      dl: dl && dl.length ? dl : null,
+      paragraphs: paragraphs.length ? paragraphs : null,
+      createdAt: Number(raw.createdAt) || now,
+      updatedAt: now
+    }
+  };
+}
+
+async function handleDailyBriefPublish(req, env) {
+  if (req.method !== 'POST') return jsonRes({ ok: false, error: 'Method Not Allowed' }, 405);
+
+  // Auth: either Bearer/X-Brief-Token matching KV config OR verified Super Admin session
+  const authHdr = req.headers.get('authorization') || '';
+  const bearer = authHdr.toLowerCase().startsWith('bearer ') ? authHdr.slice(7).trim() : '';
+  const suppliedToken = bearer || (req.headers.get('x-brief-token') || '').trim();
+
+  let authorized = false;
+  if (suppliedToken) {
+    const cfg = await readDailyBriefConfig(env);
+    if (cfg.token && timingSafeEqualBytes(enc.encode(suppliedToken), enc.encode(cfg.token))) {
+      authorized = true;
+    }
+  }
+  if (!authorized) {
+    const sess = await verifySession(req, env);
+    if (sess && sess.role === 'admin' && isSameOriginMutation(req)) {
+      authorized = true;
+    }
+  }
+  if (!authorized) {
+    return jsonRes({ ok: false, error: 'Unauthorized: 需要有效的每日简报推送密钥（Authorization: Bearer <token>）或管理员登录态' }, 401);
+  }
+
+  const payload = await req.json().catch(() => null);
+  if (!payload) return jsonRes({ ok: false, error: '请求体必须是合法 JSON' }, 400);
+
+  const overwrite = !!(payload && typeof payload === 'object' && !Array.isArray(payload) && payload.overwrite === true);
+  const rawList = Array.isArray(payload)
+    ? payload
+    : (Array.isArray(payload.items) ? payload.items : [payload]);
+
+  if (!rawList.length) return jsonRes({ ok: false, error: '未包含任何简报条目' }, 400);
+  if (rawList.length > 60) return jsonRes({ ok: false, error: '单次最多推送 60 篇简报' }, 400);
+
+  const normalized = [];
+  for (const r of rawList) {
+    const res = normalizeBriefArticle(r);
+    if (res.error) return jsonRes({ ok: false, error: res.error }, 400);
+    normalized.push(res.item);
+  }
+
+  const existing = await readDailyBriefItems(env);
+  let added = 0, updated = 0, skipped = 0;
+
+  for (const item of normalized) {
+    const idx = existing.findIndex(x =>
+      x.edition === item.edition || (item.url && x.url && x.url === item.url)
+    );
+    if (idx >= 0) {
+      if (overwrite || existing[idx].edition === item.edition) {
+        item.id = existing[idx].id;
+        item.createdAt = existing[idx].createdAt || item.createdAt;
+        existing[idx] = item;
+        updated++;
+      } else {
+        skipped++;
+      }
+    } else {
+      existing.push(item);
+      added++;
+    }
+  }
+
+  existing.sort((a, b) =>
+    String(b.edition || '').localeCompare(String(a.edition || '')) ||
+    String(b.published || '').localeCompare(String(a.published || ''))
+  );
+  const trimmed = existing.slice(0, 365);
+  await writeDailyBriefItems(env, trimmed);
+
+  return jsonRes({
+    ok: true,
+    added,
+    updated,
+    skipped,
+    total: trimmed.length,
+    latestEdition: trimmed.length ? trimmed[0].edition : ''
+  });
+}
+
 /* ==================== Optional AI Proxy ==================== */
 async function handleAiApi(req, url, env, sess) {
   const permitted = sess.role === 'admin' || sess.perms.ai === true;
@@ -1202,6 +1493,10 @@ export default {
 
     if (p === '/__health') {
       return jsonRes({ ok: true, runtime: 'cloudflare-workers', multiUser: true, ts: Date.now() });
+    }
+
+    if (p === '/__api/daily-brief/publish') {
+      return handleDailyBriefPublish(request, env);
     }
 
     if (p === '/cloud-config.js') {
@@ -1376,6 +1671,16 @@ export default {
         hasAiPerm: sess.hasAiPerm,
         aiConfigured: sess.aiConfigured,
         canAI: sess.canAI
+      });
+    }
+
+    if (p === '/__api/daily-brief') {
+      const items = await readDailyBriefItems(env);
+      return jsonRes({
+        ok: true,
+        count: items.length,
+        latestEdition: items.length ? items[0].edition : '',
+        items
       });
     }
 
