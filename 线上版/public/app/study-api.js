@@ -127,7 +127,8 @@
   /* 统一 AI 调用：严格校验权限；仅管理员或已开通 AI 权限账号可调用 */
   async function askAI(opts) {
     var boot = window.__CLOUD_BOOT__ || {};
-    if (boot.role && boot.role !== 'admin' && !boot.canAI) {
+    var hasAiPerm = !boot.role || boot.role === 'admin' || !!(boot.perms && boot.perms.ai) || !!boot.hasAiPerm || !!boot.canAI;
+    if (!hasAiPerm) {
       throw new Error('AI 伴学功能需管理员授权开通（请联系管理员在后台开启你的 AI 权限）。');
     }
     var question = String(opts.question || '').trim();
@@ -193,7 +194,7 @@
       return await window.cloudLLM.stream(msgs, { onDelta: onDelta });
     }
 
-    throw new Error('AI 通道尚未就绪：请在「AI 设置」填入个人密钥，或确认云端 SDK 已加载。');
+    throw new Error('AI 伴学权限已开启，但管理员尚未在后台配置大模型 API 密钥（填入后刷新即可对话）。');
   }
 
   function parseGradeBlock(text) {

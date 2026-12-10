@@ -11,6 +11,7 @@ const VALID_HL_COLORS = new Set(['yellow', 'green', 'blue', 'pink', 'gold', 'ros
 const COOKIE_NAME = 'liora_cf_sid';
 const SESSION_TTL_SEC = 60 * 60 * 24 * 30;
 const REGISTRY_KEY = 'users:registry';
+const AI_CONFIG_KEY = 'config:ai';
 const ADMIN_UID = 'admin';
 
 const DEFAULT_STUDENT_PERMS = {
@@ -193,6 +194,48 @@ async function writeUsersRegistry(env, list) {
   await env.STUDY_KV.put(REGISTRY_KEY, JSON.stringify(list));
 }
 
+function maskApiKey(key) {
+  const s = String(key || '').trim();
+  if (!s) return '';
+  if (s.length <= 8) return '****';
+  return s.slice(0, 4) + '••••' + s.slice(-4);
+}
+
+async function readAiConfig(env) {
+  let kvCfg = null;
+  if (env.STUDY_KV) {
+    try { kvCfg = await env.STUDY_KV.get(AI_CONFIG_KEY, 'json'); } catch {}
+  }
+  if (kvCfg && typeof kvCfg === 'object' && kvCfg.apiKey && kvCfg.baseUrl) {
+    return {
+      configured: true,
+      source: 'kv',
+      provider: String(kvCfg.provider || 'custom'),
+      baseUrl: String(kvCfg.baseUrl).trim().replace(/\/+$/, ''),
+      model: String(kvCfg.model || 'deepseek-chat').trim(),
+      apiKey: String(kvCfg.apiKey).trim()
+    };
+  }
+  if (env.AI_API_KEY && env.AI_BASE_URL) {
+    return {
+      configured: true,
+      source: 'env',
+      provider: 'env',
+      baseUrl: String(env.AI_BASE_URL).trim().replace(/\/+$/, ''),
+      model: String(env.AI_MODEL || 'gpt-4o-mini').trim(),
+      apiKey: String(env.AI_API_KEY).trim()
+    };
+  }
+  return {
+    configured: false,
+    source: 'none',
+    provider: (kvCfg && kvCfg.provider) ? String(kvCfg.provider) : 'deepseek',
+    baseUrl: (kvCfg && kvCfg.baseUrl) ? String(kvCfg.baseUrl).trim().replace(/\/+$/, '') : '',
+    model: (kvCfg && kvCfg.model) ? String(kvCfg.model).trim() : '',
+    apiKey: ''
+  };
+}
+
 async function verifySession(req, env) {
   if (!env.SESSION_SECRET) return null;
   const cookies = parseCookies(req);
@@ -214,6 +257,7 @@ async function verifySession(req, env) {
   }
   if (!obj || !obj.u || Number(obj.exp) < Math.floor(Date.now() / 1000)) return null;
 
+  const aiCfg = await readAiConfig(env);
   const adminName = String(env.AUTH_USER || 'Liora').trim();
   if (obj.r === 'admin' || obj.uid === ADMIN_UID || (!obj.uid && obj.u.toLowerCase() === adminName.toLowerCase())) {
     return {
@@ -222,7 +266,9 @@ async function verifySession(req, env) {
       role: 'admin',
       status: 'active',
       perms: { ...ADMIN_PERMS },
-      canAI: !!(env.AI_API_KEY && env.AI_BASE_URL)
+      hasAiPerm: true,
+      aiConfigured: aiCfg.configured,
+      canAI: aiCfg.configured
     };
   }
 
@@ -239,7 +285,9 @@ async function verifySession(req, env) {
     role: 'student',
     status: rec.status,
     perms,
-    canAI: !!(perms.ai && env.AI_API_KEY && env.AI_BASE_URL)
+    hasAiPerm: perms.ai === true,
+    aiConfigured: aiCfg.configured,
+    canAI: !!(perms.ai && aiCfg.configured)
   };
 }
 
@@ -803,6 +851,74 @@ async function handleAdminApi(req, url, env, sess) {
     return jsonRes({ ok: false, error: 'Forbidden: 仅超级管理员有权访问管理接口' }, 403);
   }
   const p = url.pathname;
+
+  // Admin AI channel configuration (stored server-side in KV, never returns raw key)
+  if (p === '/__api/admin/ai-config') {
+    if (req.method === 'GET') {
+      const cfg = await readAiConfig(env);
+      return jsonRes({
+        ok: true,
+        configured: cfg.configured,
+        source: cfg.source,
+        provider: cfg.provider,
+        baseUrl: cfg.baseUrl,
+        model: cfg.model,
+        keyPreview: maskApiKey(cfg.apiKey)
+      });
+    }
+    if (req.method === 'POST') {
+      if (!isSameOriginMutation(req)) return jsonRes({ ok: false, error: 'Forbidden origin' }, 403);
+      const body = await req.json().catch(() => ({}));
+      if (body.action === 'clear') {
+        if (env.STUDY_KV) await env.STUDY_KV.delete(AI_CONFIG_KEY);
+        return jsonRes({ ok: true, cleared: true });
+      }
+      const prev = await readAiConfig(env);
+      const baseUrl = String(body.baseUrl || '').trim().replace(/\/+$/, '');
+      const model = String(body.model || '').trim().slice(0, 120);
+      const provider = String(body.provider || 'custom').trim().slice(0, 40);
+      const rawKey = String(body.apiKey || '').trim();
+      const apiKey = rawKey || (prev.source === 'kv' ? prev.apiKey : '');
+      if (!/^https?:\/\/.+/i.test(baseUrl)) {
+        return jsonRes({ ok: false, error: 'Base URL 必须以 http:// 或 https:// 开头' }, 400);
+      }
+      if (!model) return jsonRes({ ok: false, error: '请填写模型名称（如 deepseek-chat / qwen-plus / gpt-4o-mini）' }, 400);
+      if (!apiKey) return jsonRes({ ok: false, error: '请填入 API Key' }, 400);
+      if (env.STUDY_KV) {
+        await env.STUDY_KV.put(AI_CONFIG_KEY, JSON.stringify({
+          provider, baseUrl, model, apiKey, updatedAt: Date.now()
+        }));
+      }
+      return jsonRes({ ok: true, configured: true, provider, baseUrl, model, keyPreview: maskApiKey(apiKey) });
+    }
+    return jsonRes({ ok: false, error: 'Method Not Allowed' }, 405);
+  }
+
+  if (p === '/__api/admin/ai-test' && req.method === 'POST') {
+    if (!isSameOriginMutation(req)) return jsonRes({ ok: false, error: 'Forbidden origin' }, 403);
+    const cfg = await readAiConfig(env);
+    if (!cfg.configured) return jsonRes({ ok: false, error: '尚未配置 AI 通道密钥，请先保存配置' }, 400);
+    try {
+      const upstream = await fetch(cfg.baseUrl + '/chat/completions', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${cfg.apiKey}` },
+        body: JSON.stringify({
+          model: cfg.model,
+          messages: [{ role: 'user', content: '请只回复两个字：可用' }],
+          max_tokens: 16,
+          stream: false
+        })
+      });
+      const txt = await upstream.text();
+      if (!upstream.ok) return jsonRes({ ok: false, error: `上游返回 HTTP ${upstream.status}: ${txt.slice(0, 180)}` }, 502);
+      const j = JSON.parse(txt);
+      const reply = j?.choices?.[0]?.message?.content || '已连通';
+      return jsonRes({ ok: true, model: cfg.model, reply: String(reply).trim().slice(0, 80) });
+    } catch (e) {
+      return jsonRes({ ok: false, error: '连接测试失败：' + (e && e.message || String(e)) }, 502);
+    }
+  }
+
   const users = await readUsersRegistry(env);
 
   // GET /__api/admin/users — list all registered users with live progress summary
@@ -985,12 +1101,24 @@ async function handleAdminApi(req, url, env, sess) {
 
 /* ==================== Optional AI Proxy ==================== */
 async function handleAiApi(req, url, env, sess) {
-  const ready = !!(env.AI_API_KEY && env.AI_BASE_URL && (sess.role === 'admin' || sess.perms.ai));
+  const permitted = sess.role === 'admin' || sess.perms.ai === true;
+  const cfg = await readAiConfig(env);
+  const ready = !!(permitted && cfg.configured);
   if (url.pathname === '/api/ai-info' || url.pathname === '/__api/ai/ping') {
-    return jsonRes({ ok: true, ready, configured: !!(env.AI_API_KEY && env.AI_BASE_URL), model: ready ? (env.AI_MODEL || 'default') : '' });
+    return jsonRes({
+      ok: true,
+      permitted,
+      configured: cfg.configured,
+      ready,
+      provider: ready ? cfg.provider : '',
+      model: ready ? cfg.model : ''
+    });
   }
-  if (!ready) {
-    return jsonRes({ ok: false, error: 'AI 伴学未开通或尚未配置密钥' }, 403);
+  if (!permitted) {
+    return jsonRes({ ok: false, error: '当前账号未开通 AI 伴学权限，请联系管理员在后台开启' }, 403);
+  }
+  if (!cfg.configured) {
+    return jsonRes({ ok: false, error: '管理员尚未在后台配置大模型 API 密钥，配置后即可直接对话' }, 503);
   }
   if (!isSameOriginMutation(req)) return jsonRes({ ok: false, error: 'Forbidden origin' }, 403);
   let body = {};
@@ -1006,13 +1134,26 @@ async function handleAiApi(req, url, env, sess) {
     { role: 'user', content: String(body.question || '').trim() }
   ];
 
-  const upstream = await fetch(String(env.AI_BASE_URL).replace(/\/+$/, '') + '/chat/completions', {
+  const wantStream = body.stream !== false;
+  const payload = { model: cfg.model, messages, stream: wantStream };
+  if (Number.isFinite(Number(body.temperature))) payload.temperature = Number(body.temperature);
+  if (Number.isFinite(Number(body.maxTokens))) payload.max_tokens = Math.min(4096, Math.max(16, Number(body.maxTokens)));
+
+  const upstream = await fetch(cfg.baseUrl + '/chat/completions', {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${env.AI_API_KEY}` },
-    body: JSON.stringify({ model: env.AI_MODEL || 'gpt-4o-mini', messages, stream: true })
+    headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${cfg.apiKey}` },
+    body: JSON.stringify(payload)
   });
-  if (!upstream.ok || !upstream.body) {
+  if (!upstream.ok) {
     return jsonRes({ ok: false, error: `上游 AI 服务返回 HTTP ${upstream.status}` }, 502);
+  }
+  if (!wantStream) {
+    const j = await upstream.json().catch(() => ({}));
+    const text = j?.choices?.[0]?.message?.content || '';
+    return jsonRes({ ok: true, content: text, model: cfg.model });
+  }
+  if (!upstream.body) {
+    return jsonRes({ ok: false, error: '上游 AI 服务未返回流式响应' }, 502);
   }
   return new Response(upstream.body, {
     status: 200,
@@ -1187,6 +1328,8 @@ export default {
         role: sess.role,
         perms: sess.perms,
         personalMode: true,
+        hasAiPerm: sess.hasAiPerm,
+        aiConfigured: sess.aiConfigured,
         canAI: sess.canAI
       });
     }
@@ -1335,13 +1478,15 @@ export default {
           role: sess.role,
           perms: sess.perms,
           personalMode: true,
+          hasAiPerm: sess.hasAiPerm,
+          aiConfigured: sess.aiConfigured,
           canAI: sess.canAI,
           updatedAt: st.updatedAt,
           data: st.data
         };
         inject = `<script>window.__CLOUD_BOOT__=${JSON.stringify(boot).replace(/</g, '\\u003c')};window.__CLOUD_USER__=${JSON.stringify(sess.user)};window.__CLOUD_ROLE__=${JSON.stringify(sess.role)};</script>`;
       } else {
-        inject = `<script>window.__CLOUD_BOOT__=${JSON.stringify({ uid: sess.uid, user: sess.user, role: sess.role, perms: sess.perms, canAI: sess.canAI })};window.__CLOUD_USER__=${JSON.stringify(sess.user)};window.__CLOUD_ROLE__=${JSON.stringify(sess.role)};window.__CAN_AI__=${sess.canAI};</script>`;
+        inject = `<script>window.__CLOUD_BOOT__=${JSON.stringify({ uid: sess.uid, user: sess.user, role: sess.role, perms: sess.perms, hasAiPerm: sess.hasAiPerm, aiConfigured: sess.aiConfigured, canAI: sess.canAI })};window.__CLOUD_USER__=${JSON.stringify(sess.user)};window.__CLOUD_ROLE__=${JSON.stringify(sess.role)};window.__CAN_AI__=${sess.hasAiPerm};</script>`;
       }
       const patched = html.includes('</head>') ? html.replace('</head>', inject + '\n</head>') : (inject + html);
       const headers = new Headers(assetRes.headers);

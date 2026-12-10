@@ -8,8 +8,8 @@
 (function () {
   'use strict';
   var boot = window.__CLOUD_BOOT__ || {};
-  var isOwner = boot.ai === true;
-  var canAI = isOwner || boot.canAI === true;
+  var isOwner = boot.ai === true || boot.role === 'admin';
+  var canAI = isOwner || boot.canAI === true || boot.hasAiPerm === true || !!(boot.perms && boot.perms.ai);
 
   if (!canAI) {
     var st = document.createElement('style');

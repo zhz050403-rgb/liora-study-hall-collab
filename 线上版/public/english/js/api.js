@@ -12,11 +12,28 @@ const LLM = {
    */
   async chat(messages, opts) {
     opts = opts || {};
-    if (!window.cloudLLM) throw new Error('NO_CLOUD');
-    return await window.cloudLLM.chat(messages, {
-      temperature: opts.temperature != null ? opts.temperature : 0.7,
-      maxTokens: opts.maxTokens
+    if (window.cloudLLM && typeof window.cloudLLM.chat === 'function') {
+      return await window.cloudLLM.chat(messages, {
+        temperature: opts.temperature != null ? opts.temperature : 0.7,
+        maxTokens: opts.maxTokens
+      });
+    }
+    var r = await fetch('/__api/ai/chat', {
+      method: 'POST',
+      credentials: 'same-origin',
+      headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+      body: JSON.stringify({
+        messages: messages,
+        stream: false,
+        temperature: opts.temperature != null ? opts.temperature : 0.7,
+        maxTokens: opts.maxTokens
+      })
     });
+    var j = await r.json().catch(function () { return {}; });
+    if (!r.ok || j.ok === false) {
+      throw new Error(j.error || ('HTTP_' + r.status));
+    }
+    return j.content || '';
   },
 
   /* 测试连接 */

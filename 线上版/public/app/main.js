@@ -133,7 +133,14 @@
     document.body.appendChild(pomoDrawer);
 
     /* Drawer B: 统一 AI 伴学 */
-    var aiRestricted = !!(boot.role && boot.role !== 'admin' && !boot.canAI);
+    var hasAiPerm = !boot.role || boot.role === 'admin' || !!(boot.perms && boot.perms.ai) || !!boot.hasAiPerm || !!boot.canAI;
+    var aiRestricted = !hasAiPerm;
+    var dockAiBtn = document.getElementById('lhDockAI');
+    if (dockAiBtn) {
+      dockAiBtn.textContent = aiRestricted ? '🔒 AI 伴学' : '🤖 AI 伴学';
+      dockAiBtn.title = aiRestricted ? 'AI 伴学需管理员授权开通' : '打开统一 AI 伴学与批改助手';
+      if (aiRestricted) dockAiBtn.style.opacity = '0.78';
+    }
     var aiDrawer = document.createElement('div');
     aiDrawer.className = 'lh-drawer';
     aiDrawer.innerHTML =
@@ -154,7 +161,7 @@
         '</div></div>' +
         '<textarea id="lhAiInput" class="lh-textarea" style="min-height:54px"' + (aiRestricted ? ' disabled placeholder="AI 伴学权限未开通，请联系管理员开启…"' : ' placeholder="输入问题或粘贴作业内容（Ctrl/Cmd+Enter 发送）…"') + '></textarea>' +
         '<div style="margin-top:8px;display:flex;justify-content:space-between;align-items:center">' +
-          (boot.role === 'admin' ? '<a href="ai-console.html" style="font-size:12px;color:var(--muted)">⚙️ 配置个人 API 密钥</a>' : '<span style="font-size:12px;color:var(--muted)">' + (aiRestricted ? '仅限已授权账号' : '已由管理员授权开通') + '</span>') +
+          (boot.role === 'admin' ? '<a href="#/admin" data-close style="font-size:12px;color:var(--muted)">⚙️ 去管理员后台配置 AI 密钥</a>' : '<span style="font-size:12px;color:var(--muted)">' + (aiRestricted ? '仅限已授权账号' : '✅ 已由管理员授权开通') + '</span>') +
           '<button class="lh-btn lh-btn-primary" id="lhAiSend"' + (aiRestricted ? ' disabled' : '') + '>发送</button>' +
         '</div>' +
       '</div>';
@@ -273,9 +280,15 @@
           .then(function (j) {
             var el = document.getElementById('lhAiStatus');
             if (!el) return;
-            if (j && j.ready) el.innerHTML = '🟢 服务端个人 AI 已就绪（' + esc(j.model || j.provider) + '）';
-            else if (window.cloudLLM && (!boot.role || boot.role === 'admin' || boot.canAI)) el.innerHTML = '🟡 当前走云端默认 AI；如需个人密钥可点下方「⚙️ 配置个人 API 密钥」';
-            else el.innerHTML = '⚪ 服务端尚未配置 AI 密钥';
+            if (j && j.ready) {
+              el.innerHTML = '🟢 AI 伴学已就绪（' + esc(j.model || j.provider || '云端通道') + '）';
+            } else if (window.cloudLLM && hasAiPerm) {
+              el.innerHTML = '🟡 当前走云端默认 AI；管理员也可在后台配置专用密钥';
+            } else if (boot.role === 'admin') {
+              el.innerHTML = '🟡 AI 权限已开启，但尚未填入服务端 API 密钥 → <a href="#/admin" style="color:var(--navy-800);font-weight:700">去管理员后台 10 秒配置</a>';
+            } else {
+              el.innerHTML = '🟢 管理员已为你开通「AI 伴学」权限！目前站点尚未配置大模型 API 密钥，待管理员填入后即可对话。';
+            }
           }).catch(function () {});
       }
     });

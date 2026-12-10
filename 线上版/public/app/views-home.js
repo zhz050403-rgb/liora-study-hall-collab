@@ -145,6 +145,9 @@
               (last ? '<a class="ed-btn ed-btn-gold" href="' + esc(last.hash) + '">▶ 继续上次：' + esc(last.title.slice(0, 20)) + '</a>'
                     : '<a class="ed-btn ed-btn-gold" href="#/c/accounting/term1/1">▶ 开始学习第 1 课</a>') +
               '<a class="ed-btn" style="background:rgba(255,255,255,.14);color:#fff;border-color:rgba(255,255,255,.32)" href="#/handbooks">📚 全科通关手册</a>' +
+              ((!window.__CLOUD_BOOT__ || !window.__CLOUD_BOOT__.role || window.__CLOUD_BOOT__.role === 'admin' || (window.__CLOUD_BOOT__.perms && window.__CLOUD_BOOT__.perms.ai) || window.__CLOUD_BOOT__.hasAiPerm)
+                ? '<button type="button" id="edHomeOpenAI" class="ed-btn" style="background:rgba(219,188,115,.22);color:#fff;border-color:rgba(235,208,148,.55)">🤖 打开 AI 伴学</button>'
+                : '') +
               '<a class="ed-btn" style="background:rgba(255,255,255,.14);color:#fff;border-color:rgba(255,255,255,.32)" href="guide.html">📖 怎么学最提分</a>' +
             '</div>' +
           '</div>' +
@@ -226,6 +229,12 @@
       async function persistDaily() {
         await api.saveFocus({ action: 'set_daily', items: daily }).catch(function () {});
       }
+
+      var openAiBtn = document.getElementById('edHomeOpenAI');
+      if (openAiBtn) openAiBtn.addEventListener('click', function () {
+        var dockBtn = document.getElementById('lhDockAI');
+        if (dockBtn) dockBtn.click();
+      });
 
       app.querySelectorAll('[data-prepsel]').forEach(function (sel) {
         sel.addEventListener('change', function () {

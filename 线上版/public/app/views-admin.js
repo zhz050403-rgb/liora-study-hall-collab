@@ -247,11 +247,16 @@
     }
 
     app.innerHTML = '<div class="ed-container"><div class="ed-card">正在加载全部账号与学习进度…</div></div>';
-    var data;
+    var data, aiCfg = { configured: false, provider: 'deepseek', baseUrl: '', model: '', keyPreview: '' };
     var courseTotals = await getCourseTotals();
     var totalCoreWeeks = courseTotals.reduce(function (acc, c) { return acc + c.total; }, 0) || 107;
     try {
-      data = await adminFetch('/__api/admin/users', { method: 'GET' });
+      var pair = await Promise.all([
+        adminFetch('/__api/admin/users', { method: 'GET' }),
+        adminFetch('/__api/admin/ai-config', { method: 'GET' }).catch(function () { return aiCfg; })
+      ]);
+      data = pair[0];
+      aiCfg = pair[1] || aiCfg;
     } catch (e) {
       app.innerHTML = '<div class="ed-container"><div class="ed-card">' +
         '<h1 style="font-size:20px;margin:0 0 8px">🛡️ 管理员总控台</h1>' +
@@ -331,6 +336,42 @@
       '</div>';
     }).join('') : '<div class="ed-card" style="text-align:center;color:var(--muted);padding:28px">目前还没有其他学员账号。你可以直接点右上角 <b>「➕ 创建新账号」</b> 即开即用，或分享注册页 <a href="/__register" target="_blank">/__register</a>（无需邀请码与审核，注册后自动登录看全部课程与书库）。</div>';
 
+    var aiPanelHtml =
+      '<details class="ed-card" style="margin-bottom:18px;padding:0;overflow:hidden;border-left:4px solid ' + (aiCfg.configured ? 'var(--green)' : 'var(--gold)') + '">' +
+        '<summary style="cursor:pointer;list-style:none;padding:13px 16px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap">' +
+          '<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">' +
+            '<b style="font-size:15px;color:var(--navy-900)">🤖 全站 AI 伴学通道配置（可选 · 密钥仅存服务端 KV）</b>' +
+            (aiCfg.configured
+              ? '<span class="ed-badge ed-badge-green">🟢 已就绪 · ' + esc(aiCfg.model) + ' (' + esc(aiCfg.keyPreview) + ')</span>'
+              : '<span class="ed-badge ed-badge-gold">⚪ 暂未填入 API 密钥（点击展开随时配置）</span>') +
+          '</div>' +
+          '<span style="font-size:12px;color:var(--muted)">展开 / 收起 ▾</span>' +
+        '</summary>' +
+        '<div style="padding:14px 16px 16px;border-top:1px solid var(--line-2)">' +
+          '<div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px;align-items:center">' +
+            '<span style="font-size:12.5px;color:var(--muted)">快捷预设：</span>' +
+            '<button type="button" class="ed-btn ed-btn-sm" data-aipreset="deepseek">DeepSeek</button>' +
+            '<button type="button" class="ed-btn ed-btn-sm" data-aipreset="qwen">通义千问 DashScope</button>' +
+            '<button type="button" class="ed-btn ed-btn-sm" data-aipreset="siliconflow">硅基流动 SiliconFlow</button>' +
+            '<button type="button" class="ed-btn ed-btn-sm" data-aipreset="openai">OpenAI</button>' +
+          '</div>' +
+          '<div style="display:grid;grid-template-columns:1.3fr 1fr 1fr;gap:10px;margin-bottom:10px">' +
+            '<div><label style="display:block;font-size:12px;font-weight:700;color:var(--navy-900);margin-bottom:4px">Base URL（兼容 OpenAI /v1）</label>' +
+              '<input id="edAiBaseUrl" class="lh-input" style="width:100%;height:36px" value="' + esc(aiCfg.baseUrl || '') + '" placeholder="https://api.deepseek.com/v1"></div>' +
+            '<div><label style="display:block;font-size:12px;font-weight:700;color:var(--navy-900);margin-bottom:4px">模型名称 Model</label>' +
+              '<input id="edAiModel" class="lh-input" style="width:100%;height:36px" value="' + esc(aiCfg.model || '') + '" placeholder="deepseek-chat"></div>' +
+            '<div><label style="display:block;font-size:12px;font-weight:700;color:var(--navy-900);margin-bottom:4px">API Key' + (aiCfg.keyPreview ? '（已存 ' + esc(aiCfg.keyPreview) + '，留空保持不变）' : '') + '</label>' +
+              '<input id="edAiKey" type="password" autocomplete="off" class="lh-input" style="width:100%;height:36px" placeholder="sk-..."></div>' +
+          '</div>' +
+          '<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">' +
+            '<button type="button" class="ed-btn ed-btn-sm ed-btn-primary" id="edAiSaveBtn">💾 保存 AI 配置</button>' +
+            '<button type="button" class="ed-btn ed-btn-sm" id="edAiTestBtn">🔌 测试连接</button>' +
+            (aiCfg.configured ? '<button type="button" class="ed-btn ed-btn-sm" style="color:var(--red);border-color:#ebb8b2" id="edAiClearBtn">🗑 清空停用</button>' : '') +
+            '<span id="edAiCfgMsg" style="font-size:12.5px;color:var(--muted)"></span>' +
+          '</div>' +
+        '</div>' +
+      '</details>';
+
     app.innerHTML = '<div class="ed-container">' +
       '<div class="ed-page-head" style="margin-bottom:14px">' +
         '<h1>🛡️ 管理员总控台 · 学员账号与权限管理</h1>' +
@@ -341,8 +382,9 @@
         '</div>' +
       '</div>' +
       '<div style="margin-bottom:14px;padding:10px 14px;border-radius:10px;background:#f4f7fb;border:1px solid var(--line);font-size:13px;color:var(--ink-2)">' +
-        '💡 <b>当前权限策略：</b>自助注册（无需邀请码/审核）与后台新建账号默认自动开通<b>全部课程中心 + 读书书架 + 英语工作台 + 高光标注</b>；<b>AI 伴学</b>与<b>课外拓展</b>默认关闭，可随时点击下方「⚙️ 调权限」按人开启。' +
+        '💡 <b>当前权限策略：</b>自助注册（无需邀请码/审核）与后台新建账号默认自动开通<b>全部课程中心 + 读书书架 + 英语工作台 + 高光标注</b>；<b>AI 伴学</b>与<b>课外拓展</b>默认关闭，可随时点击下方「⚙️ 调权限」按人开启（调整后让对方刷新页面立即生效）。' +
       '</div>' +
+      aiPanelHtml +
       '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin-bottom:18px">' +
         '<div class="ed-card"><div style="font-size:12px;color:var(--muted)">总学员账号</div><b style="font-size:24px;color:var(--navy-900)">' + counts.total + '</b></div>' +
         '<div class="ed-card"><div style="font-size:12px;color:var(--muted)">● 正常学习中</div><b style="font-size:24px;color:var(--green)">' + counts.active + '</b></div>' +
@@ -358,6 +400,70 @@
       openCreateAccountModal(app, api);
     });
     document.getElementById('edAdminRefresh').addEventListener('click', function () { renderAdmin(app); });
+
+    /* 全站 AI 通道配置（可选） */
+    var AI_PRESETS = {
+      deepseek: { baseUrl: 'https://api.deepseek.com/v1', model: 'deepseek-chat' },
+      qwen: { baseUrl: 'https://dashscope.aliyuncs.com/compatible-mode/v1', model: 'qwen-plus' },
+      siliconflow: { baseUrl: 'https://api.siliconflow.cn/v1', model: 'Qwen/Qwen2.5-72B-Instruct' },
+      openai: { baseUrl: 'https://api.openai.com/v1', model: 'gpt-4o-mini' }
+    };
+    var selectedProvider = aiCfg.provider || 'custom';
+    app.querySelectorAll('[data-aipreset]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var k = btn.getAttribute('data-aipreset');
+        var pr = AI_PRESETS[k];
+        if (!pr) return;
+        selectedProvider = k;
+        var bEl = document.getElementById('edAiBaseUrl');
+        var mEl = document.getElementById('edAiModel');
+        if (bEl) bEl.value = pr.baseUrl;
+        if (mEl) mEl.value = pr.model;
+      });
+    });
+    var aiSaveBtn = document.getElementById('edAiSaveBtn');
+    if (aiSaveBtn) aiSaveBtn.addEventListener('click', async function () {
+      var msg = document.getElementById('edAiCfgMsg');
+      aiSaveBtn.disabled = true;
+      try {
+        await adminFetch('/__api/admin/ai-config', {
+          method: 'POST',
+          body: JSON.stringify({
+            provider: selectedProvider,
+            baseUrl: (document.getElementById('edAiBaseUrl').value || '').trim(),
+            model: (document.getElementById('edAiModel').value || '').trim(),
+            apiKey: (document.getElementById('edAiKey').value || '').trim()
+          })
+        });
+        api.toast('AI 伴学通道已保存，授权学员刷新后即可对话');
+        renderAdmin(app);
+      } catch (ex) {
+        if (msg) msg.textContent = '❌ ' + ex.message;
+        aiSaveBtn.disabled = false;
+      }
+    });
+    var aiTestBtn = document.getElementById('edAiTestBtn');
+    if (aiTestBtn) aiTestBtn.addEventListener('click', async function () {
+      var msg = document.getElementById('edAiCfgMsg');
+      aiTestBtn.disabled = true;
+      if (msg) msg.textContent = '正在测试连接…';
+      try {
+        var r = await adminFetch('/__api/admin/ai-test', { method: 'POST', body: '{}' });
+        if (msg) msg.textContent = '✅ 连通成功（' + r.model + '）：' + r.reply;
+      } catch (ex) {
+        if (msg) msg.textContent = '❌ ' + ex.message;
+      }
+      aiTestBtn.disabled = false;
+    });
+    var aiClearBtn = document.getElementById('edAiClearBtn');
+    if (aiClearBtn) aiClearBtn.addEventListener('click', async function () {
+      if (!window.confirm('确定清空并停用全站 AI API 密钥吗？')) return;
+      try {
+        await adminFetch('/__api/admin/ai-config', { method: 'POST', body: JSON.stringify({ action: 'clear' }) });
+        api.toast('已清空 AI 密钥配置');
+        renderAdmin(app);
+      } catch (ex) { api.toast(ex.message); }
+    });
 
     /* 同意通过（历史待审核） */
     app.querySelectorAll('[data-approve]').forEach(function (btn) {
@@ -437,7 +543,7 @@
           try {
             await adminFetch('/__api/admin/users/' + encodeURIComponent(uid) + '/perms', { method: 'POST', body: JSON.stringify({ perms: nextPerms }) });
             modal.close();
-            api.toast('已更新「' + u.username + '」的访问权限');
+            api.toast('已更新「' + u.username + '」的访问权限（对方刷新页面后立即生效）');
             renderAdmin(app);
           } catch (ex) { api.toast(ex.message); }
         });
