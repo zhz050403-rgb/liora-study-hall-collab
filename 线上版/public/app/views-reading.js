@@ -301,6 +301,9 @@
         window.LioraStudyApi.toast(now ? '已标记读完本章' : '已取消标记');
         draw();
       });
+      if (window.LioraLayout && typeof window.LioraLayout.enhance === 'function') {
+        window.LioraLayout.enhance(app);
+      }
       if (window.LioraHighlighter && typeof window.LioraHighlighter.refresh === 'function') {
         window.LioraHighlighter.refresh();
       }

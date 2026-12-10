@@ -226,6 +226,10 @@
     /* 专注模式 & 字体三档（标准克制：14.5 / 15.5 / 17.5px） */
     var focusBtn = document.getElementById('lhDockFocus');
     focusBtn.addEventListener('click', function () {
+      if (document.body.classList.contains('ed-has-study') && window.LioraLayout) {
+        window.LioraLayout.toggleImmersive();
+        return;
+      }
       var on = document.body.classList.toggle('ed-focus');
       focusBtn.classList.toggle('active', on);
       window.LioraStudyApi.toast(on ? '已开启专注阅读模式' : '已退出专注模式');
@@ -322,6 +326,263 @@
     });
   }
 
+  /* ---------- 3.5 双栏学习室：左侧目录隐藏 / 拖拽调宽 / 一键沉浸全屏阅读 ---------- */
+  var LioraLayout = (function () {
+    var WIDTH_KEY = 'liora-sidebar-width-v1';
+    var COLLAPSE_KEY = 'liora-sidebar-collapsed-v1';
+    var DEFAULT_W = 260;
+    var MIN_W = 180;
+    var MAX_W = 440;
+    var keyWired = false;
+
+    function loadWidth() {
+      var v = Number(localStorage.getItem(WIDTH_KEY) || 0);
+      if (!Number.isFinite(v) || v < MIN_W || v > MAX_W) return DEFAULT_W;
+      return Math.round(v);
+    }
+
+    function applyWidth(px, persist) {
+      var w = Math.max(MIN_W, Math.min(MAX_W, Math.round(px)));
+      document.documentElement.style.setProperty('--ed-sidebar-w', w + 'px');
+      if (persist) {
+        try { localStorage.setItem(WIDTH_KEY, String(w)); } catch (e) {}
+      }
+      return w;
+    }
+
+    function isCollapsed() { return document.body.classList.contains('ed-sidebar-collapsed'); }
+    function isImmersive() { return document.body.classList.contains('ed-immersive'); }
+
+    function syncButtons() {
+      var col = isCollapsed();
+      var imm = isImmersive();
+      var peek = document.body.classList.contains('ed-imm-peek');
+      document.querySelectorAll('[data-layout-toggle-sb]').forEach(function (b) {
+        if (imm) {
+          b.textContent = peek ? '◧ 收起目录' : '◨ 展开目录';
+          b.classList.toggle('ed-btn-primary', peek);
+        } else {
+          b.textContent = col ? '◨ 显示目录' : '◧ 隐藏目录';
+          b.classList.toggle('ed-btn-primary', col);
+        }
+      });
+      document.querySelectorAll('[data-layout-toggle-imm]').forEach(function (b) {
+        b.textContent = imm ? '✕ 退出全屏' : '⛶ 沉浸全屏';
+        b.classList.toggle('ed-btn-gold', imm);
+      });
+      var peekBtn = document.getElementById('edImmPeekBtn');
+      if (peekBtn) peekBtn.textContent = peek ? '◧ 收起目录' : '◨ 展开目录';
+      var dockFocus = document.getElementById('lhDockFocus');
+      if (dockFocus && document.body.classList.contains('ed-has-study')) {
+        dockFocus.classList.toggle('active', imm);
+      }
+    }
+
+    function setCollapsed(next, silent) {
+      document.body.classList.toggle('ed-sidebar-collapsed', !!next);
+      try { localStorage.setItem(COLLAPSE_KEY, next ? '1' : '0'); } catch (e) {}
+      syncButtons();
+      if (!silent && window.LioraStudyApi) {
+        window.LioraStudyApi.toast(next ? '已隐藏左侧目录（点左侧「◨ 目录」或按 [ 随时恢复）' : '已展开左侧目录');
+      }
+    }
+
+    function setImmersive(next, silent) {
+      document.body.classList.toggle('ed-immersive', !!next);
+      if (!next) document.body.classList.remove('ed-imm-peek');
+      syncButtons();
+      if (!silent && window.LioraStudyApi) {
+        window.LioraStudyApi.toast(next ? '已进入全屏沉浸阅读（按 Esc 或点右上角退出）' : '已退出沉浸全屏');
+      }
+    }
+
+    function ensureFloatingChrome() {
+      if (!document.getElementById('edSidebarEdgeTab')) {
+        var tab = document.createElement('button');
+        tab.id = 'edSidebarEdgeTab';
+        tab.type = 'button';
+        tab.className = 'ed-sidebar-edge-tab';
+        tab.title = '展开左侧课程目录（快捷键 [）';
+        tab.textContent = '◨ 目录';
+        tab.addEventListener('click', function () { setCollapsed(false); });
+        document.body.appendChild(tab);
+      }
+      if (!document.getElementById('edImmBar')) {
+        var bar = document.createElement('div');
+        bar.id = 'edImmBar';
+        bar.className = 'ed-imm-bar';
+        bar.innerHTML =
+          '<button type="button" id="edImmPeekBtn" title="在全屏模式下临时滑出目录切换周次">◨ 展开目录</button>' +
+          '<button type="button" id="edImmExitBtn" class="ed-imm-exit" title="退出全屏沉浸阅读（快捷键 Esc）">✕ 退出全屏</button>';
+        document.body.appendChild(bar);
+        document.getElementById('edImmPeekBtn').addEventListener('click', function () {
+          document.body.classList.toggle('ed-imm-peek');
+          syncButtons();
+        });
+        document.getElementById('edImmExitBtn').addEventListener('click', function () {
+          setImmersive(false);
+        });
+      }
+      if (!keyWired) {
+        keyWired = true;
+        applyWidth(loadWidth(), false);
+        try {
+          if (localStorage.getItem(COLLAPSE_KEY) === '1') {
+            document.body.classList.add('ed-sidebar-collapsed');
+          }
+        } catch (e) {}
+        document.addEventListener('keydown', function (ev) {
+          var tag = (ev.target && ev.target.tagName || '').toLowerCase();
+          var editable = tag === 'input' || tag === 'textarea' || tag === 'select' || (ev.target && ev.target.isContentEditable);
+          if (ev.key === 'Escape' && isImmersive()) {
+            if (document.getElementById('edLightbox') || document.getElementById('edAdminModal')) return;
+            if (document.body.classList.contains('ed-imm-peek')) {
+              document.body.classList.remove('ed-imm-peek');
+              syncButtons();
+            } else {
+              setImmersive(false);
+            }
+          } else if (ev.key === '[' && !ev.metaKey && !ev.ctrlKey && !ev.altKey && !editable && document.body.classList.contains('ed-has-study')) {
+            if (isImmersive()) {
+              document.body.classList.toggle('ed-imm-peek');
+              syncButtons();
+            } else {
+              setCollapsed(!isCollapsed());
+            }
+          }
+        });
+      }
+    }
+
+    function wireResizer(layout) {
+      if (layout.querySelector('.ed-sidebar-resizer')) return;
+      var handle = document.createElement('div');
+      handle.className = 'ed-sidebar-resizer';
+      handle.title = '左右拖动调整目录宽度 · 双击恢复默认宽度';
+      layout.appendChild(handle);
+
+      handle.addEventListener('dblclick', function (ev) {
+        ev.preventDefault();
+        applyWidth(DEFAULT_W, true);
+        if (window.LioraStudyApi) window.LioraStudyApi.toast('目录宽度已恢复默认 (260px)');
+      });
+
+      handle.addEventListener('pointerdown', function (ev) {
+        if (ev.button !== 0) return;
+        ev.preventDefault();
+        var startX = ev.clientX;
+        var sb = layout.querySelector('.ed-sidebar');
+        var startW = sb ? sb.getBoundingClientRect().width : loadWidth();
+        handle.classList.add('dragging');
+        document.body.classList.add('ed-resizing');
+        var lastW = startW;
+
+        function onMove(e) {
+          lastW = applyWidth(startW + (e.clientX - startX), false);
+        }
+        function onUp() {
+          handle.classList.remove('dragging');
+          document.body.classList.remove('ed-resizing');
+          applyWidth(lastW, true);
+          window.removeEventListener('pointermove', onMove);
+          window.removeEventListener('pointerup', onUp);
+          window.removeEventListener('pointercancel', onUp);
+        }
+        window.addEventListener('pointermove', onMove);
+        window.addEventListener('pointerup', onUp);
+        window.addEventListener('pointercancel', onUp);
+      });
+    }
+
+    function enhance(root) {
+      ensureFloatingChrome();
+      var scope = root || document.getElementById('app') || document;
+      var layout = scope.querySelector('.ed-study-layout');
+      if (!layout) {
+        document.body.classList.remove('ed-has-study', 'ed-immersive', 'ed-imm-peek');
+        syncButtons();
+        return;
+      }
+      document.body.classList.add('ed-has-study');
+      wireResizer(layout);
+
+      /* 1) 在左侧目录顶部注入「◧ 收起」小按钮 */
+      var sbTitle = layout.querySelector('.ed-sidebar-title');
+      if (sbTitle && !sbTitle.querySelector('.ed-sb-mini-btn')) {
+        var mini = document.createElement('button');
+        mini.type = 'button';
+        mini.className = 'ed-sb-mini-btn';
+        mini.title = '隐藏左侧目录（也可拖动右侧竖线调宽 · 快捷键 [）';
+        mini.textContent = '◧ 收起';
+        mini.addEventListener('click', function () {
+          if (isImmersive()) {
+            document.body.classList.remove('ed-imm-peek');
+            syncButtons();
+          } else {
+            setCollapsed(true);
+          }
+        });
+        sbTitle.appendChild(mini);
+      }
+
+      /* 2) 在主栏标题操作区注入「◧ 隐藏目录」与「⛶ 沉浸全屏」按钮 */
+      var head = layout.querySelector('.ed-main-col .ed-page-head');
+      if (head && !head.querySelector('[data-layout-toggle-imm]')) {
+        var actions = head.querySelector(':scope > div');
+        if (!actions) {
+          actions = document.createElement('div');
+          actions.style.cssText = 'display:flex;gap:8px;flex-wrap:wrap;align-items:center';
+          head.appendChild(actions);
+        }
+        var btnSb = document.createElement('button');
+        btnSb.type = 'button';
+        btnSb.className = 'ed-btn ed-btn-sm';
+        btnSb.setAttribute('data-layout-toggle-sb', '1');
+        btnSb.title = '隐藏或展开左侧目录（快捷键 [；也可拖拽目录右边缘自由调宽）';
+        btnSb.addEventListener('click', function () {
+          if (isImmersive()) {
+            document.body.classList.toggle('ed-imm-peek');
+            syncButtons();
+          } else {
+            setCollapsed(!isCollapsed());
+          }
+        });
+
+        var btnImm = document.createElement('button');
+        btnImm.type = 'button';
+        btnImm.className = 'ed-btn ed-btn-sm';
+        btnImm.setAttribute('data-layout-toggle-imm', '1');
+        btnImm.title = '隐藏顶栏与目录，全屏放大沉浸阅读（按 Esc 退出）';
+        btnImm.addEventListener('click', function () { setImmersive(!isImmersive()); });
+
+        actions.insertBefore(btnImm, actions.firstChild);
+        actions.insertBefore(btnSb, actions.firstChild);
+      }
+
+      /* 沉浸模式下点目录切换周次/章节后，自动收起浮层目录 */
+      layout.querySelectorAll('.ed-sidebar [data-goto]').forEach(function (el) {
+        if (el.dataset.immCloseWired) return;
+        el.dataset.immCloseWired = '1';
+        el.addEventListener('click', function () {
+          if (document.body.classList.contains('ed-imm-peek')) {
+            document.body.classList.remove('ed-imm-peek');
+            syncButtons();
+          }
+        });
+      });
+
+      syncButtons();
+    }
+
+    return {
+      enhance: enhance,
+      toggleSidebar: function () { setCollapsed(!isCollapsed()); },
+      toggleImmersive: function () { setImmersive(!isImmersive()); },
+      setImmersive: setImmersive
+    };
+  })();
+  window.LioraLayout = LioraLayout;
+
   /* ---------- 4. 路由总分发 ---------- */
   function highlightNav(hash) {
     var target = '#/';
@@ -367,6 +628,10 @@
       else if (p0 === 'admin' && window.LioraViewsAdmin) await window.LioraViewsAdmin.renderAdmin(app);
       else await window.LioraViewsHome.renderHome(app);
 
+      /* 增强双栏学习室：目录收起 / 拖拽调宽 / 沉浸全屏 */
+      if (window.LioraLayout && typeof window.LioraLayout.enhance === 'function') {
+        window.LioraLayout.enhance(app);
+      }
       /* 每次页面渲染完成后，自动回显本账号在该页画过的 4 色永久高光 */
       if (window.LioraHighlighter && typeof window.LioraHighlighter.refresh === 'function') {
         window.LioraHighlighter.refresh();

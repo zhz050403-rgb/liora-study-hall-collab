@@ -813,14 +813,31 @@
   /* ---------------- 样式（bv- 前缀，独立页与课程页共用） ---------------- */
   var CSS = [
     '.bv-card{background:#fff;border:1px solid var(--line-2,#dde4ee);border-radius:12px;',
-      'padding:16px;margin:0 0 16px;box-shadow:0 2px 10px rgba(18,46,82,.05)}',
+      'padding:0;margin:0 0 12px;box-shadow:0 2px 10px rgba(18,46,82,.04);overflow:hidden;',
+      'transition:border-color .16s,box-shadow .16s}',
+    '.bv-card[open]{border-color:var(--line,#cdd8e6);box-shadow:0 4px 16px rgba(18,46,82,.08);margin-bottom:16px}',
     '.bv-card.bv-focus{outline:2px solid var(--gold,#c9a55c);outline-offset:3px;scroll-margin-top:76px}',
-    '.bv-card-h{display:flex;align-items:flex-start;gap:12px;flex-wrap:wrap;margin-bottom:14px}',
+    '.bv-card-h{display:flex;align-items:center;gap:11px;flex-wrap:wrap;padding:13px 16px;',
+      'cursor:pointer;list-style:none;user-select:none;transition:background .14s}',
+    '.bv-card-h::-webkit-details-marker{display:none}',
+    '.bv-card-h:hover{background:#f7fafd}',
+    '.bv-card[open] > .bv-card-h{background:#f7fafd;border-bottom:1px solid var(--line-2,#e8eff7)}',
+    '.bv-acc-arrow{flex:none;display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;',
+      'border-radius:6px;background:var(--navy-050,#edf3fa);color:var(--navy-800,#1c4375);',
+      'font-size:12px;font-weight:700;transition:transform .16s ease}',
+    '.bv-card[open] > .bv-card-h .bv-acc-arrow{transform:rotate(90deg);background:var(--navy-900,#122e52);color:#fff}',
+    '.bv-card-body{padding:14px 16px 16px}',
+    '.bv-map-pill{display:inline-block;margin-left:8px;padding:1px 8px;border-radius:999px;',
+      'background:#fff7e6;border:1px solid #f0d28a;color:#7a5310;font-size:11px;font-weight:700;vertical-align:middle}',
+    '.bv-fold-btns{display:inline-flex;gap:6px;align-items:center;margin-left:auto}',
+    '.bv-fold-btn{border:1px solid var(--line,#d8e4f2);background:#fff;color:var(--navy-800,#1c4375);',
+      'border-radius:999px;padding:6px 13px;font:700 12.5px var(--sans);cursor:pointer}',
+    '.bv-fold-btn:hover{background:#edf3fa;border-color:var(--navy-700,#2a5689)}',
     '.bv-u{flex:none;display:inline-block;background:var(--navy-900,#122e52);color:#fff;',
-      'font:700 13px/1 var(--sans);letter-spacing:.5px;padding:8px 10px;border-radius:8px}',
+      'font:700 12.5px/1 var(--sans);letter-spacing:.5px;padding:7px 9px;border-radius:8px}',
     '.bv-names{flex:1;min-width:180px}',
-    '.bv-names h3{margin:0;font:700 18px/1.4 var(--serif);color:var(--ink,#1b3557)}',
-    '.bv-names p{margin:2px 0 0;font-size:13px;color:var(--muted,#5c6f88);line-height:1.5}',
+    '.bv-names h3{margin:0;font:700 16.5px/1.4 var(--serif);color:var(--ink,#1b3557)}',
+    '.bv-names p{margin:2px 0 0;font-size:12.5px;color:var(--muted,#5c6f88);line-height:1.5}',
     '.bv-playboth{flex:none;border:1px solid var(--gold,#c9a55c);background:#fbf5e8;',
       'color:#7d5a1c;border-radius:999px;padding:7px 13px;font:700 12.5px var(--sans);cursor:pointer}',
     '.bv-playboth:hover{background:#f4e7c9}',
@@ -937,9 +954,10 @@
       'border-left:4px solid var(--navy-700,#2a5689);font-size:13.5px;line-height:1.8;',
       'color:var(--ink-2,#465e7b)}',
     '.bv-rows-note b{color:var(--navy-900,#122e52)}',
-    '.bv-card[data-topic] .bv-names h3{font-size:16.5px;line-height:1.5}',
+    '.bv-card[data-topic] .bv-names h3{font-size:16px;line-height:1.45}',
     '.bv-card[data-topic] .bv-names p{font-size:12px}',
-    '.bv-card[data-topic]{padding:14px 15px;margin-bottom:13px}',
+    '.bv-card[data-topic]{padding:0;margin-bottom:10px}',
+    '.bv-card[data-topic][open]{margin-bottom:14px}',
     '@media(max-width:640px){.bv-card[data-topic] .bv-names{min-width:100%}}',
     /* ---- bv10：系列页（分集待核对）/ 待补充 / 章节建议 ---- */
     '.bv-src-pending{background:#fff3e0;color:#9a6a16;border:1px solid #f0d28a}',
@@ -1054,20 +1072,23 @@
     var subText = bothSides
       ? (esc(u.term || '') + ' · 中英双语 B 站均可直接播放')
       : (esc(u.term || '') + ' · B 站精选中文精讲（已隐藏不可访问的海外外链）');
-    return '<article class="bv-card" data-unit="' + esc(u.u) + '" data-course="' + esc(key) + '"' +
+    return '<details class="bv-card bv-acc" data-unit="' + esc(u.u) + '" data-course="' + esc(key) + '"' +
         ' data-topic="' + esc(r.t) + '" data-search="' + esc(search) + '">' +
-      '<div class="bv-card-h">' +
+      '<summary class="bv-card-h">' +
+        '<span class="bv-acc-arrow" aria-hidden="true">▸</span>' +
         '<span class="bv-u">' + esc(u.u) + '</span>' +
         '<div class="bv-names"><h3>' + esc(r.t) + '</h3>' +
-          '<p>' + subText + '</p></div>' +
+          '<p>' + subText + (meta.wk ? '<span class="bv-map-pill">📍 ' + esc(meta.wk) + '</span>' : '') + '</p></div>' +
         '<button class="bv-playboth" type="button">' + (bothSides ? '▶ 中英一起播' : '▶ 播放本讲') + '</button>' +
+      '</summary>' +
+      '<div class="bv-card-body">' +
+        (meta.map ? '<div class="bv-map" style="margin-top:0;margin-bottom:12px">📍 对应 ' + esc(meta.map) + '</div>' : '') +
+        '<div class="bv-pair' + (bothSides ? '' : ' bv-single') + '">' +
+          (cnList.length ? sideHtml(cnList, 'cn', '中文讲解') : '') +
+          (enList.length ? sideHtml(enList, 'en', 'English（B 站原声）') : '') +
+        '</div>' +
       '</div>' +
-      (meta.map ? '<div class="bv-map">📍 对应 ' + esc(meta.map) + '</div>' : '') +
-      '<div class="bv-pair' + (bothSides ? '' : ' bv-single') + '">' +
-        (cnList.length ? sideHtml(cnList, 'cn', '中文讲解') : '') +
-        (enList.length ? sideHtml(enList, 'en', 'English（B 站原声）') : '') +
-      '</div>' +
-      '</article>';
+      '</details>';
   }
 
   function cardHtml(u, key) {
@@ -1081,20 +1102,24 @@
     var meta = unitMeta(u, key);
     var search = [u.u, u.cn, u.en, meta.wk, meta.lec].concat(all.map(function (v) { return v.title; }))
       .join(' ').toLowerCase();
-    return '<article class="bv-card" data-unit="' + esc(u.u) + '" data-course="' + esc(key) +
+    return '<details class="bv-card bv-acc" data-unit="' + esc(u.u) + '" data-course="' + esc(key) +
         '" data-search="' + esc(search) + '">' +
-      '<div class="bv-card-h">' +
+      '<summary class="bv-card-h">' +
+        '<span class="bv-acc-arrow" aria-hidden="true">▸</span>' +
         '<span class="bv-u">' + esc(u.u) + '</span>' +
         '<div class="bv-names"><h3>' + esc(u.cn) + '</h3><p>' + esc(u.en) +
-          (u.term ? ' · ' + esc(u.term) : '') + '</p></div>' +
+          (u.term ? ' · ' + esc(u.term) : '') +
+          (meta.wk ? '<span class="bv-map-pill">📍 ' + esc(meta.wk) + '</span>' : '') + '</p></div>' +
         '<button class="bv-playboth" type="button">▶ 播放本单元</button>' +
+      '</summary>' +
+      '<div class="bv-card-body">' +
+        (meta.map ? '<div class="bv-map" style="margin-top:0;margin-bottom:12px">📍 对应 ' + esc(meta.map) + '</div>' : '') +
+        '<div class="bv-pair' + (bothSides ? '' : ' bv-single') + '">' +
+          (cnList.length ? sideHtml(cnList, 'cn', '中文讲解') : '') +
+          (enList.length ? sideHtml(enList, 'en', 'English') : '') +
+        '</div>' +
       '</div>' +
-      (meta.map ? '<div class="bv-map">📍 对应 ' + esc(meta.map) + '</div>' : '') +
-      '<div class="bv-pair' + (bothSides ? '' : ' bv-single') + '">' +
-        (cnList.length ? sideHtml(cnList, 'cn', '中文讲解') : '') +
-        (enList.length ? sideHtml(enList, 'en', 'English') : '') +
-      '</div>' +
-      '</article>';
+      '</details>';
   }
 
   /* 数学表按 Term 1 / Term 2 分组；经济学按上下两段表分组并显示知识点行数 */
@@ -1167,15 +1192,20 @@
     }
     var both = up(t, '.bv-playboth');
     if (both) {
+      ev.preventDefault();
+      ev.stopPropagation();
       var card = up(both, '.bv-card');
-      if (card && card.getAttribute('data-unit')) {
-        var bw = up(both, '.bv-inline');
-        var bk = card.getAttribute('data-course') ||
-                 (bw ? bw.getAttribute('data-course') : '') ||
-                 courseOfHash() || CURRENT_COURSE;
-        bvSaveUnit(bk, card.getAttribute('data-unit'));
+      if (card) {
+        if (card.tagName === 'DETAILS') card.open = true;
+        if (card.getAttribute('data-unit')) {
+          var bw = up(both, '.bv-inline');
+          var bk = card.getAttribute('data-course') ||
+                   (bw ? bw.getAttribute('data-course') : '') ||
+                   courseOfHash() || CURRENT_COURSE;
+          bvSaveUnit(bk, card.getAttribute('data-unit'));
+        }
+        Array.prototype.forEach.call(card.querySelectorAll('.bv-stage'), loadStage);
       }
-      if (card) Array.prototype.forEach.call(card.querySelectorAll('.bv-stage'), loadStage);
       return;
     }
     var tab = up(t, '.bv-tab');
@@ -1352,17 +1382,35 @@
       '<div class="bv-tabs">' + tabs + '</div>' +
       '<div class="bv-tools">' +
         '<input class="bv-search" id="bvSearch" type="search" placeholder="搜 Unit / 周次 / 课件号 / 知识点，例如 W7、L19、U5、机会成本、Monopoly">' +
-        '<span class="bv-count" id="bvCount">' + countText + '</span>' +
+        '<span class="bv-count" id="bvCount">' + countText + ' · 默认折叠，点单课展开</span>' +
+        '<span class="bv-fold-btns">' +
+          '<button type="button" class="bv-fold-btn" id="bvExpandAll">展开全部</button>' +
+          '<button type="button" class="bv-fold-btn" id="bvCollapseAll">全部折叠</button>' +
+        '</span>' +
       '</div>' +
       rowsNote + mapTableHtml(key) + legendHtml(key) + '<div id="bvList">' + list + '</div>' + fallback;
 
-    /* 自动跳到上次看的 Unit（或链接里指定的 &unit=），并高亮它 */
+    var btnExp = document.getElementById('bvExpandAll');
+    if (btnExp) btnExp.addEventListener('click', function () {
+      Array.prototype.forEach.call(document.querySelectorAll('#bvList details.bv-card'), function (c) {
+        if (c.style.display !== 'none') c.open = true;
+      });
+    });
+    var btnCol = document.getElementById('bvCollapseAll');
+    if (btnCol) btnCol.addEventListener('click', function () {
+      Array.prototype.forEach.call(document.querySelectorAll('#bvList details.bv-card'), function (c) {
+        c.open = false;
+      });
+    });
+
+    /* 自动跳到上次看的 Unit（或链接里指定的 &unit=），高亮并展开这一课 */
     var focusU = unitOfQuery() || bvLoadUnit(key);
     if (focusU) {
       var fc = document.querySelector('#bvList .bv-card[data-unit="' + focusU + '"]');
       if (fc) {
         bvSaveUnit(key, focusU);
         fc.classList.add('bv-focus');
+        if (fc.tagName === 'DETAILS') fc.open = true;
         setTimeout(function () {
           try { fc.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
           catch (e) { fc.scrollIntoView(); }
@@ -1375,21 +1423,24 @@
       var q = (input.value || '').trim().toLowerCase();
       /* 只输入 Unit 编号时精确匹配，避免 U1 误命中 U10 / U11 */
       var unitQ = /^u\d{1,2}$/.test(q) ? q.toUpperCase() : '';
-      var shown = 0;
+      var matchedCards = [];
       Array.prototype.forEach.call(document.querySelectorAll('#bvList .bv-card'), function (c) {
         var ok = unitQ
           ? (c.getAttribute('data-unit') === unitQ)
           : (!q || (c.getAttribute('data-search') || '').indexOf(q) >= 0);
         c.style.display = ok ? '' : 'none';
-        if (ok) shown++;
+        if (ok) matchedCards.push(c);
       });
+      if (q && matchedCards.length > 0 && matchedCards.length <= 3) {
+        matchedCards.forEach(function (c) { if (c.tagName === 'DETAILS') c.open = true; });
+      }
       Array.prototype.forEach.call(document.querySelectorAll('#bvList .bv-term-h'), function (h) {
         h.style.display = q ? 'none' : '';
       });
       var cnt = document.getElementById('bvCount');
       if (cnt) cnt.textContent = q
-        ? ('找到 ' + shown + (d.rowsMode ? ' 条知识点' : ' 个 Unit'))
-        : countText;
+        ? ('找到 ' + matchedCards.length + (d.rowsMode ? ' 条知识点' : ' 个 Unit'))
+        : (countText + ' · 默认折叠，点单课展开');
     });
   }
 

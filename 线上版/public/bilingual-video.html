@@ -8,7 +8,7 @@
   <title>中英对照讲解视频 · Liora 的学习小屋</title>
   <link rel="icon" href="favicon.ico?v=20261106-crest1" sizes="any">
   <link rel="stylesheet" href="styles/theme.css?v=20261122-v4">
-  <link rel="stylesheet" href="styles/editorial.css?v=20261126-v17">
+  <link rel="stylesheet" href="styles/editorial.css?v=20261210-v22">
   <link rel="stylesheet" href="styles/study-hub.css?v=20261122-v4">
   <style>
     .v-wrap{max-width:1240px;margin:0 auto;padding:20px 24px 80px}
@@ -26,7 +26,7 @@
       <nav class="ed-nav" id="edMainNav" aria-label="主导航">
         <a href="index.html#/">首页</a>
         <a href="index.html#/courses">课程中心</a>
-        <a href="index.html#/handbooks">五科手册</a>
+        <a href="index.html#/handbooks">全科手册</a>
         <a href="index.html#/mistakes">错题刷题</a>
         <a href="index.html#/annotations">高光集</a>
         <a href="index.html#/reading" data-nav="reading">读书</a>
@@ -64,7 +64,7 @@
     <section id="lh-extra-videos" style="margin-top:28px"></section>
   </main>
 
-  <script src="blocks/bilingual-video.js?v=20261123-v12"></script>
+  <script src="blocks/bilingual-video.js?v=20261210-v22"></script>
   <script>
   (function(){
     fetch('/data-chunks/videos-extra.json?v=20261123-v12',{credentials:'same-origin'})
@@ -76,9 +76,13 @@
         var html='<h2 style="font-family:var(--serif);color:var(--navy-900);border-bottom:2px solid var(--navy-900);padding-bottom:8px;margin-bottom:16px">💻 计算机应用 &amp; 🎓 学术英语 · B 站专题视频导航</h2>';
         ['computing','english'].forEach(function(k){
           var c=data[k]; if(!c)return;
-          html+='<div class="ed-card" style="border-left:4px solid var(--gold);margin-bottom:16px">'
-            +'<h3 style="margin:0 0 6px;font-family:var(--serif);color:var(--navy-900)">'+c.cn+' <span style="font-size:13px;color:var(--muted);font-weight:400">'+c.en+'</span></h3>'
-            +'<p style="margin:0 0 12px;font-size:13.5px;color:var(--ink-2)">'+c.desc+'</p>'
+          html+='<details class="ed-card" style="border-left:4px solid var(--gold);margin-bottom:14px;padding:0;overflow:hidden">'
+            +'<summary style="cursor:pointer;list-style:none;padding:14px 18px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap">'
+              +'<div><b style="font-family:var(--serif);font-size:16.5px;color:var(--navy-900)">▸ '+c.cn+'</b> <span style="font-size:13px;color:var(--muted);font-weight:400">'+c.en+'</span></div>'
+              +'<span class="ed-badge ed-badge-gold">'+(c.units?c.units.length:0)+' 个专题 · 点击展开</span>'
+            +'</summary>'
+            +'<div style="padding:0 18px 16px;border-top:1px solid var(--line-2)">'
+            +'<p style="margin:12px 0;font-size:13.5px;color:var(--ink-2)">'+c.desc+'</p>'
             +'<div style="display:flex;flex-direction:column;gap:8px">'
             +c.units.map(function(u){
               return '<div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;padding:10px 12px;background:var(--navy-050);border-radius:10px">'
@@ -88,7 +92,7 @@
                 +(u.en && u.en.url ? '<a target="_blank" rel="noopener" href="'+u.en.url+'" class="ed-btn ed-btn-sm ed-btn-gold">🌐 '+u.en.label+' ↗</a>' : '')
                 +'</div></div>';
             }).join('')
-            +'</div></div>';
+            +'</div></div></details>';
         });
         el.innerHTML=html;
       }).catch(function(){});

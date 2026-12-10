@@ -684,6 +684,9 @@
             draw();
           }
         });
+        if (window.LioraLayout && typeof window.LioraLayout.enhance === 'function') {
+          window.LioraLayout.enhance(app);
+        }
         return;
       }
 
@@ -1375,6 +1378,11 @@
       var totalVis = wireVisuals(app, document.getElementById('sec-figs'));
       var badgeEl = document.getElementById('edFigCountBadge');
       if (badgeEl) badgeEl.textContent = String(totalVis);
+
+      /* 增强双栏目录折叠 / 拖拽调宽 / 沉浸全屏 */
+      if (window.LioraLayout && typeof window.LioraLayout.enhance === 'function') {
+        window.LioraLayout.enhance(app);
+      }
 
       /* 重新着色本页所有已保存的 4 色高光 */
       if (window.LioraHighlighter && typeof window.LioraHighlighter.refresh === 'function') {
