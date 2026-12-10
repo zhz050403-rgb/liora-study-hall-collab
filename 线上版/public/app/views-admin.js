@@ -375,64 +375,66 @@
         '</div>' +
       '</details>';
 
-    var briefOrigin = location.origin || 'https://study.jiaweidong.com';
-    var briefEndpoint = briefOrigin + '/__api/daily-brief/publish';
-    var briefCurlCmd = briefCfg.token
-      ? ('curl -X POST "' + briefEndpoint + '" \\\n  -H "Content-Type: application/json" \\\n  -H "Authorization: Bearer ' + briefCfg.token + '" \\\n  --data-binary "@2026-12-10.json"')
-      : '请先点击下方「🔑 生成推送密钥」按钮';
+    var ag = briefCfg.autoGen || { configured: false, enabled: true, model: 'deepseek-flash', keyPreview: '', schedule: '每天北京时间 07:00', lastRun: null };
+    var lastRunHtml = ag.lastRun
+      ? ('最近运行：<b>' + esc(fmtTime(ag.lastRun.at)) + '</b>（' + (ag.lastRun.trigger === 'cron' ? '自动定时' : '手动触发') + '）· ' +
+         (ag.lastRun.ok
+           ? ('✅ 成功生成 ' + esc(ag.lastRun.edition || '') + '《' + esc((ag.lastRun.title || '').slice(0, 32)) + '》' +
+              (ag.lastRun.promptTokens ? ' · tokens: ' + ag.lastRun.promptTokens + '/' + ag.lastRun.completionTokens : ''))
+           : ('❌ ' + esc(ag.lastRun.error || '失败'))))
+      : '尚无运行记录，点击下方「⚡ 立即生成今日简报」即可立刻试跑一期。';
+
     var briefListHtml = (briefCfg.items && briefCfg.items.length)
       ? briefCfg.items.slice(0, 20).map(function (it) {
           return '<div style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:7px 10px;border-radius:8px;background:#fff;border:1px solid var(--line-2);margin-top:6px;font-size:12.5px">' +
             '<div style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' +
               '<b style="color:var(--navy-900)">' + esc(it.edition) + '</b> · ' +
               '<span style="color:var(--muted)">[' + esc(it.category) + ']</span> ' +
-              esc(it.title) +
+              esc(it.titleCn || it.title) +
+              (it.url ? ' <a href="' + esc(it.url) + '" target="_blank" rel="noopener noreferrer" style="color:var(--navy-700);margin-left:4px">原文↗</a>' : '') +
             '</div>' +
             '<button type="button" class="ed-btn ed-btn-sm" style="color:var(--red);border-color:#ebb8b2;flex-shrink:0" data-brief-del="' + esc(it.id) + '" data-brief-ed="' + esc(it.edition) + '">删除</button>' +
           '</div>';
         }).join('')
-      : '<div style="font-size:12.5px;color:var(--muted);padding:6px 0">云端 KV 暂无动态新期（页面仍自动保留 2026-11-16 及之前的 14 篇历史存档）。</div>';
+      : '<div style="font-size:12.5px;color:var(--muted);padding:6px 0">云端 KV 暂无动态新期（页面自动保留 2026-11-16 及之前的 14 篇历史存档）。</div>';
 
     var briefPanelHtml =
-      '<details class="ed-card" style="margin-bottom:18px;padding:0;overflow:hidden;border-left:4px solid ' + (briefCfg.hasToken ? 'var(--navy-700)' : 'var(--gold)') + '">' +
+      '<details class="ed-card" style="margin-bottom:18px;padding:0;overflow:hidden;border-left:4px solid ' + (ag.configured ? 'var(--green)' : 'var(--gold)') + '">' +
         '<summary style="cursor:pointer;list-style:none;padding:13px 16px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap">' +
           '<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">' +
-            '<b style="font-size:15px;color:var(--navy-900)">📰 每日简报自动推送通道（对接另一台电脑脚本 / 手动发布）</b>' +
-            (briefCfg.count
-              ? '<span class="ed-badge ed-badge-green">🟢 云端动态已收 ' + briefCfg.count + ' 篇 · 最新 ' + esc(briefCfg.latestEdition) + '</span>'
-              : (briefCfg.hasToken
-                ? '<span class="ed-badge" style="background:#eef5fc;color:var(--navy-800)">🔑 推送密钥已就绪 · 待首篇推送</span>'
-                : '<span class="ed-badge ed-badge-gold">⚪ 点击展开生成推送密钥</span>')) +
+            '<b style="font-size:15px;color:var(--navy-900)">📰 每日简报 · 云端自动生成（DeepSeek）与存档管理</b>' +
+            (ag.configured
+              ? '<span class="ed-badge ed-badge-green">🟢 云端定时已就绪 · ' + esc(ag.model) + ' · ' + (briefCfg.count ? ('最新 ' + esc(briefCfg.latestEdition)) : '待生成首期') + '</span>'
+              : '<span class="ed-badge ed-badge-gold">⚪ 暂未配置每日简报专用 Key</span>') +
           '</div>' +
           '<span style="font-size:12px;color:var(--muted)">展开 / 收起 ▾</span>' +
         '</summary>' +
         '<div style="padding:14px 16px 16px;border-top:1px solid var(--line-2);background:#fbfcfe">' +
-          '<div style="font-size:12.5px;color:var(--ink-2);line-height:1.65;margin-bottom:10px">' +
-            '另一台电脑的定时脚本生成 <code>YYYY-MM-DD.json</code> 后，只要向下方接口发送一次 HTTP POST，<b>1 秒直接上线到</b> <a href="daily-brief.html" target="_blank">每日简报页</a>，无需再改 HTML 或重新部署。' +
+          '<div style="padding:10px 12px;border-radius:9px;background:#eef5fc;border:1px solid #d0e1f4;font-size:12.5px;color:var(--ink-2);line-height:1.65;margin-bottom:12px">' +
+            '⏰ <b>自动调度：</b>' + esc(ag.schedule) + ' · 仅拉取近 14 天真实公开英文学术/财经原文，自动去重，由 <code>' + esc(ag.model) + '</code> 精写上线（<b>与全站 AI 伴学完全隔离</b>）。<br>' +
+            '📋 ' + lastRunHtml +
           '</div>' +
-          '<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px">' +
-            '<code style="padding:5px 9px;border-radius:7px;background:#eef3fa;font-size:12px;color:var(--navy-900)">POST ' + esc(briefEndpoint) + '</code>' +
-            '<button type="button" class="ed-btn ed-btn-sm ed-btn-primary" id="edBriefRotateBtn">' + (briefCfg.hasToken ? '🔄 重置推送密钥' : '🔑 生成推送密钥') + '</button>' +
-            (briefCfg.token ? '<button type="button" class="ed-btn ed-btn-sm" id="edBriefCopyTok">📋 复制密钥</button>' : '') +
-            (briefCfg.token ? '<button type="button" class="ed-btn ed-btn-sm" id="edBriefCopyCmd">📋 复制推送命令</button>' : '') +
-            '<a class="ed-btn ed-btn-sm" href="daily-brief.html" target="_blank">📰 打开每日简报</a>' +
+          '<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px">' +
+            '<button type="button" class="ed-btn ed-btn-sm ed-btn-primary" id="edBriefGenNow">⚡ 立即生成今日简报</button>' +
+            '<button type="button" class="ed-btn ed-btn-sm" id="edBriefGenForce">🔄 重新生成今日一期</button>' +
+            '<a class="ed-btn ed-btn-sm ed-btn-gold" href="daily-brief.html" target="_blank">📰 打开每日简报</a>' +
+            '<span id="edBriefGenMsg" style="font-size:12.5px;color:var(--muted)"></span>' +
           '</div>' +
-          (briefCfg.token
-            ? '<div style="margin-bottom:12px">' +
-                '<div style="font-size:12px;color:var(--muted);margin-bottom:4px">推送命令示例（兼容单篇 JSON、多篇 JSON 数组及 <code>generate.cjs</code> 7 段深度格式）：</div>' +
-                '<pre id="edBriefCmdPre" style="margin:0;padding:10px 12px;border-radius:8px;background:#0f2744;color:#e7effa;font-size:12px;overflow-x:auto;line-height:1.5">' + esc(briefCurlCmd) + '</pre>' +
-              '</div>'
-            : '') +
-          '<div style="margin-top:10px;padding-top:10px;border-top:1px dashed var(--line)">' +
-            '<label style="display:block;font-size:12.5px;font-weight:700;color:var(--navy-900);margin-bottom:5px">📥 网页直接粘贴 JSON 发布（支持单篇对象或 <code>[...]</code> 批量补发）</label>' +
-            '<textarea id="edBriefJsonInput" class="lh-textarea" style="min-height:86px;width:100%;font-family:monospace;font-size:12px" placeholder=\'{"edition":"2026-12-10","published":"2026-12-08","category":"商业","source":"Nature","title":"...","url":"https://...","access":"开放获取","sourceNote":"...","sections":{"conclusion":["..."],"background":["..."],"method":["..."],"findings":["..."],"limits":["..."],"application":["..."],"practice":["..."]}}\'></textarea>' +
-            '<div style="display:flex;gap:8px;align-items:center;margin-top:8px;flex-wrap:wrap">' +
-              '<button type="button" class="ed-btn ed-btn-sm ed-btn-gold" id="edBriefPublishBtn">🚀 立即发布到每日简报</button>' +
-              '<span id="edBriefPubMsg" style="font-size:12.5px;color:var(--muted)"></span>' +
+          '<div style="display:grid;grid-template-columns:1.4fr 1fr auto;gap:8px;align-items:end;padding:10px 12px;border-radius:9px;background:#fff;border:1px solid var(--line-2);margin-bottom:12px">' +
+            '<div><label style="display:block;font-size:12px;font-weight:700;color:var(--navy-900);margin-bottom:4px">每日简报专用 DeepSeek API Key' + (ag.keyPreview ? '（当前 ' + esc(ag.keyPreview) + '，留空保持不变）' : '') + '</label>' +
+              '<input id="edBriefDsKey" type="password" autocomplete="off" class="lh-input" style="width:100%;height:34px" placeholder="sk-..."></div>' +
+            '<div><label style="display:block;font-size:12px;font-weight:700;color:var(--navy-900);margin-bottom:4px">模型选择</label>' +
+              '<select id="edBriefDsModel" class="lh-input" style="width:100%;height:34px">' +
+                '<option value="deepseek-flash"' + (ag.model === 'deepseek-flash' ? ' selected' : '') + '>deepseek-flash（推荐 · 约 ¥0.01/天）</option>' +
+                '<option value="deepseek-v4-pro"' + (ag.model === 'deepseek-v4-pro' ? ' selected' : '') + '>deepseek-v4-pro（旗舰 · 约 ¥0.06/天）</option>' +
+              '</select></div>' +
+            '<div style="display:flex;gap:6px">' +
+              '<button type="button" class="ed-btn ed-btn-sm ed-btn-primary" id="edBriefDsSave">💾 保存</button>' +
+              (ag.configured ? '<button type="button" class="ed-btn ed-btn-sm" style="color:var(--red);border-color:#ebb8b2" id="edBriefDsClear">停用</button>' : '') +
             '</div>' +
           '</div>' +
-          '<div style="margin-top:12px;padding-top:10px;border-top:1px dashed var(--line)">' +
-            '<div style="font-size:12.5px;font-weight:700;color:var(--navy-900);margin-bottom:4px">已通过云端推送的简报（最近 20 篇）</div>' +
+          '<div style="margin-top:10px;padding-top:10px;border-top:1px dashed var(--line)">' +
+            '<div style="font-size:12.5px;font-weight:700;color:var(--navy-900);margin-bottom:4px">已自动生成 / 云端发布的简报（最近 20 篇）</div>' +
             briefListHtml +
           '</div>' +
         '</div>' +
@@ -532,43 +534,68 @@
       } catch (ex) { api.toast(ex.message); }
     });
 
-    /* 每日简报自动推送通道交互 */
-    var bRotateBtn = document.getElementById('edBriefRotateBtn');
-    if (bRotateBtn) bRotateBtn.addEventListener('click', async function () {
-      if (briefCfg.hasToken && !window.confirm('重置后旧密钥将立即失效，需同步更新另一台电脑上的密钥。确定重置吗？')) return;
-      bRotateBtn.disabled = true;
+    /* 每日简报云端 DeepSeek 自动生成与存档交互 */
+    async function triggerBriefGen(force) {
+      var msg = document.getElementById('edBriefGenMsg');
+      var b1 = document.getElementById('edBriefGenNow');
+      var b2 = document.getElementById('edBriefGenForce');
+      if (b1) b1.disabled = true;
+      if (b2) b2.disabled = true;
+      if (msg) msg.textContent = '正在抓取近 14 天真实英文原文并用 DeepSeek 撰写简报（约 10–25 秒）…';
       try {
-        await adminFetch('/__api/admin/daily-brief-config', { method: 'POST', body: '{}' });
-        api.toast('每日简报推送密钥已更新');
-        renderAdmin(app);
-      } catch (ex) { api.toast(ex.message); bRotateBtn.disabled = false; }
-    });
-    var bCopyTok = document.getElementById('edBriefCopyTok');
-    if (bCopyTok && briefCfg.token) bCopyTok.addEventListener('click', function () {
-      if (navigator.clipboard) navigator.clipboard.writeText(briefCfg.token).then(function () { api.toast('已复制推送密钥'); });
-    });
-    var bCopyCmd = document.getElementById('edBriefCopyCmd');
-    if (bCopyCmd && briefCfg.token) bCopyCmd.addEventListener('click', function () {
-      if (navigator.clipboard) navigator.clipboard.writeText(briefCurlCmd).then(function () { api.toast('已复制推送命令'); });
-    });
-    var bPubBtn = document.getElementById('edBriefPublishBtn');
-    if (bPubBtn) bPubBtn.addEventListener('click', async function () {
-      var inp = document.getElementById('edBriefJsonInput');
-      var msg = document.getElementById('edBriefPubMsg');
-      var rawTxt = (inp && inp.value || '').trim();
-      if (!rawTxt) { if (msg) msg.textContent = '❌ 请先粘贴简报 JSON'; return; }
-      var parsed;
-      try { parsed = JSON.parse(rawTxt); } catch (e) { if (msg) msg.textContent = '❌ JSON 格式错误：' + e.message; return; }
-      bPubBtn.disabled = true;
-      if (msg) msg.textContent = '正在发布到云端…';
-      try {
-        var r = await adminFetch('/__api/daily-brief/publish', { method: 'POST', body: JSON.stringify(parsed) });
-        api.toast('发布成功：新增 ' + r.added + ' 篇，更新 ' + r.updated + ' 篇');
+        var r = await adminFetch('/__api/admin/daily-brief/generate', {
+          method: 'POST',
+          body: JSON.stringify({ force: !!force })
+        });
+        if (r.skipped) {
+          if (msg) msg.textContent = 'ℹ️ ' + (r.message || '今日简报已存在');
+          if (b1) b1.disabled = false;
+          if (b2) b2.disabled = false;
+          return;
+        }
+        api.toast('今日简报已生成上线：' + (r.item && (r.item.titleCn || r.item.title) || r.edition));
         renderAdmin(app);
       } catch (ex) {
         if (msg) msg.textContent = '❌ ' + ex.message;
-        bPubBtn.disabled = false;
+        if (b1) b1.disabled = false;
+        if (b2) b2.disabled = false;
       }
+    }
+    var bGenNow = document.getElementById('edBriefGenNow');
+    if (bGenNow) bGenNow.addEventListener('click', function () { triggerBriefGen(false); });
+    var bGenForce = document.getElementById('edBriefGenForce');
+    if (bGenForce) bGenForce.addEventListener('click', function () {
+      if (!window.confirm('将用另一篇近 14 天最新原文重新覆盖今天这一期简报，确定继续吗？')) return;
+      triggerBriefGen(true);
+    });
+    var bDsSave = document.getElementById('edBriefDsSave');
+    if (bDsSave) bDsSave.addEventListener('click', async function () {
+      bDsSave.disabled = true;
+      try {
+        await adminFetch('/__api/admin/daily-brief-config', {
+          method: 'POST',
+          body: JSON.stringify({
+            action: 'set-deepseek',
+            apiKey: (document.getElementById('edBriefDsKey').value || '').trim(),
+            model: (document.getElementById('edBriefDsModel').value || 'deepseek-flash').trim(),
+            enabled: true
+          })
+        });
+        api.toast('每日简报 DeepSeek 配置已保存');
+        renderAdmin(app);
+      } catch (ex) { api.toast(ex.message); bDsSave.disabled = false; }
+    });
+    var bDsClear = document.getElementById('edBriefDsClear');
+    if (bDsClear) bDsClear.addEventListener('click', async function () {
+      if (!window.confirm('确定停用并清除每日简报专用的 DeepSeek API Key 吗？')) return;
+      try {
+        await adminFetch('/__api/admin/daily-brief-config', {
+          method: 'POST',
+          body: JSON.stringify({ action: 'clear-deepseek' })
+        });
+        api.toast('已停用每日简报自动生成');
+        renderAdmin(app);
+      } catch (ex) { api.toast(ex.message); }
     });
     app.querySelectorAll('[data-brief-del]').forEach(function (btn) {
       btn.addEventListener('click', async function () {

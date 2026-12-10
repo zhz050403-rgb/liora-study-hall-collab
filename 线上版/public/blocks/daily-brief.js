@@ -340,19 +340,40 @@
     applySearch();
   });
 
-  var SECTION_LABELS = [
-    ['conclusion', '核心结论'],
-    ['background', '研究背景 / 事件背景'],
-    ['method', '研究方法与关键数据'],
-    ['findings', '详细发现与分析'],
-    ['limits', '证据局限与不同解释'],
-    ['application', '实际应用'],
-    ['practice', '思考与实践']
-  ];
+  function makeExternalLink(href, text, cls) {
+    var a = document.createElement('a');
+    a.href = href;
+    a.target = '_blank';
+    a.rel = 'noopener noreferrer';
+    if (cls) a.className = cls;
+    a.textContent = text;
+    return a;
+  }
+
+  function buildStepBlock(num, label, paragraphs) {
+    var sec = document.createElement('div');
+    sec.className = 'rc-step-block';
+    var head = document.createElement('div');
+    head.className = 'rc-step-head';
+    var badge = document.createElement('span');
+    badge.className = 'rc-step-num';
+    badge.textContent = num;
+    var h3 = document.createElement('h3');
+    h3.textContent = label;
+    head.appendChild(badge);
+    head.appendChild(h3);
+    sec.appendChild(head);
+    paragraphs.forEach(function (txt) {
+      var p = document.createElement('p');
+      p.textContent = String(txt);
+      sec.appendChild(p);
+    });
+    return sec;
+  }
 
   function buildKvCard(item) {
     var detail = document.createElement('details');
-    detail.className = 'reading-card';
+    detail.className = 'reading-card rc-editorial';
     if (item.edition) detail.setAttribute('data-edition', item.edition);
     if (item.id) detail.setAttribute('data-kv-id', item.id);
 
@@ -373,20 +394,36 @@
       t.textContent = item.published;
       meta.appendChild(t);
     }
-    var titleSpan = document.createElement('span');
-    titleSpan.className = 'rc-title';
-    titleSpan.textContent = item.title || '每日简报';
+
+    var titleWrap = document.createElement('span');
+    titleWrap.className = 'rc-title';
+    if (item.titleCn) {
+      var cn = document.createElement('span');
+      cn.className = 'rc-title-cn';
+      cn.textContent = item.titleCn;
+      var en = document.createElement('span');
+      en.className = 'rc-title-en';
+      en.textContent = item.title || '';
+      titleWrap.appendChild(cn);
+      titleWrap.appendChild(en);
+    } else {
+      titleWrap.textContent = item.title || '每日简报';
+    }
+
     var hint = document.createElement('span');
     hint.className = 'rc-hint';
     hint.textContent = '展开';
     summary.appendChild(no);
     summary.appendChild(meta);
-    summary.appendChild(titleSpan);
+    summary.appendChild(titleWrap);
     summary.appendChild(hint);
 
     var body = document.createElement('div');
-    body.className = 'rc-body';
+    body.className = 'rc-body rc-editorial-body';
 
+    /* 1. 顶部元信息与直达原文按钮栏 */
+    var topbar = document.createElement('div');
+    topbar.className = 'rc-topbar';
     var metaParts = [];
     if (item.metaLine) {
       metaParts.push(item.metaLine);
@@ -395,32 +432,100 @@
         var mParts = item.edition.split('-');
         if (mParts.length === 3) metaParts.push(Number(mParts[1]) + ' 月 ' + Number(mParts[2]) + ' 日简报');
       }
-      if (item.authors) metaParts.push(item.authors);
+      if (item.authors) metaParts.push('作者：' + item.authors);
       if (item.access) metaParts.push(item.access);
-      if (item.sourceNote) metaParts.push('原文核对：' + item.sourceNote);
+      if (item.sourceNote) metaParts.push(item.sourceNote);
     }
-    if (metaParts.length) {
-      var mp = document.createElement('p');
-      mp.textContent = metaParts.join(' · ');
-      body.appendChild(mp);
+    var metaSpan = document.createElement('span');
+    metaSpan.className = 'rc-topbar-meta';
+    metaSpan.textContent = metaParts.join(' · ');
+    topbar.appendChild(metaSpan);
+    if (item.url && /^https:\/\//i.test(item.url)) {
+      topbar.appendChild(makeExternalLink(item.url, '🔗 阅读原文 ↗', 'rc-source-btn'));
     }
+    body.appendChild(topbar);
 
     if (item.sections && typeof item.sections === 'object') {
-      SECTION_LABELS.forEach(function (pair) {
-        var arr = item.sections[pair[0]];
-        if (!Array.isArray(arr) || !arr.length) return;
-        var sec = document.createElement('div');
-        sec.className = 'rc-section';
-        var h3 = document.createElement('h3');
-        h3.textContent = pair[1];
-        sec.appendChild(h3);
-        arr.forEach(function (txt) {
+      var sec = item.sections;
+      /* 2. 核心结论高亮框 (TL;DR) */
+      if (Array.isArray(sec.conclusion) && sec.conclusion.length) {
+        var tldr = document.createElement('div');
+        tldr.className = 'rc-tldr';
+        var tk = document.createElement('div');
+        tk.className = 'rc-tldr-kicker';
+        tk.textContent = '✦ 一句话核心结论';
+        tldr.appendChild(tk);
+        sec.conclusion.forEach(function (txt) {
           var p = document.createElement('p');
           p.textContent = String(txt);
-          sec.appendChild(p);
+          tldr.appendChild(p);
         });
-        body.appendChild(sec);
-      });
+        body.appendChild(tldr);
+      }
+
+      /* 3. 三段递进主叙事：背景 -> 方法数据 -> 详细发现 */
+      var narrative = document.createElement('div');
+      narrative.className = 'rc-narrative';
+      if (Array.isArray(sec.background) && sec.background.length) {
+        narrative.appendChild(buildStepBlock('01', '研究与现实背景', sec.background));
+      }
+      if (Array.isArray(sec.method) && sec.method.length) {
+        narrative.appendChild(buildStepBlock('02', '研究方法与关键数据', sec.method));
+      }
+      if (Array.isArray(sec.findings) && sec.findings.length) {
+        narrative.appendChild(buildStepBlock('03', '详细发现与机制分析', sec.findings));
+      }
+      if (narrative.childNodes.length) body.appendChild(narrative);
+
+      /* 4. 双栏对照：证据局限 vs 实际应用 */
+      var hasLim = Array.isArray(sec.limits) && sec.limits.length;
+      var hasApp = Array.isArray(sec.application) && sec.application.length;
+      if (hasLim || hasApp) {
+        var grid = document.createElement('div');
+        grid.className = 'rc-dual-grid';
+        if (hasLim) {
+          var limBox = document.createElement('div');
+          limBox.className = 'rc-box rc-card-warn';
+          var lh = document.createElement('h3');
+          lh.textContent = '⚠️ 证据局限与不同解释';
+          limBox.appendChild(lh);
+          sec.limits.forEach(function (txt) {
+            var p = document.createElement('p');
+            p.textContent = String(txt);
+            limBox.appendChild(p);
+          });
+          grid.appendChild(limBox);
+        }
+        if (hasApp) {
+          var appBox = document.createElement('div');
+          appBox.className = 'rc-box rc-card-apply';
+          var ah = document.createElement('h3');
+          ah.textContent = '🎯 实际应用（商科 / 英语衔接）';
+          appBox.appendChild(ah);
+          sec.application.forEach(function (txt) {
+            var p = document.createElement('p');
+            p.textContent = String(txt);
+            appBox.appendChild(p);
+          });
+          grid.appendChild(appBox);
+        }
+        body.appendChild(grid);
+      }
+
+      /* 5. 15 分钟行动练习盒 */
+      if (Array.isArray(sec.practice) && sec.practice.length) {
+        var prac = document.createElement('div');
+        prac.className = 'rc-practice-box';
+        var ph = document.createElement('h3');
+        ph.textContent = '⏱️ 15 分钟思考与实践';
+        prac.appendChild(ph);
+        sec.practice.forEach(function (txt) {
+          var p = document.createElement('p');
+          p.textContent = String(txt);
+          prac.appendChild(p);
+        });
+        body.appendChild(prac);
+      }
     } else if (Array.isArray(item.dl) && item.dl.length) {
       var dl = document.createElement('dl');
       item.dl.forEach(function (row) {
@@ -441,33 +546,32 @@
       });
     }
 
+    /* 底部原文跳转栏 */
     if (item.url && /^https:\/\//i.test(item.url)) {
-      var linkWrap = document.createElement('div');
-      linkWrap.className = 'rc-links';
-      var a = document.createElement('a');
-      a.href = item.url;
-      a.target = '_blank';
-      a.rel = 'noopener noreferrer';
-      a.textContent = '阅读原文 →';
-      linkWrap.appendChild(a);
+      var foot = document.createElement('div');
+      foot.className = 'rc-footer-bar';
+      foot.appendChild(makeExternalLink(item.url, '🔗 跳转阅读英文原文完整版 ↗', 'rc-source-btn rc-source-btn-primary'));
       if (Array.isArray(item.alternates)) {
         item.alternates.forEach(function (alt) {
           if (!alt || !alt.url || !/^https:\/\//i.test(alt.url) || !alt.label) return;
-          linkWrap.appendChild(document.createTextNode(' · '));
-          var aa = document.createElement('a');
-          aa.href = alt.url;
-          aa.target = '_blank';
-          aa.rel = 'noopener noreferrer';
-          aa.textContent = alt.label;
-          linkWrap.appendChild(aa);
+          foot.appendChild(makeExternalLink(alt.url, alt.label + ' ↗', 'rc-source-btn'));
         });
       }
-      body.appendChild(linkWrap);
+      body.appendChild(foot);
     }
 
     detail.appendChild(summary);
     detail.appendChild(body);
     return detail;
+  }
+
+  function enhanceStaticLinks() {
+    if (!root) return;
+    Array.prototype.forEach.call(root.querySelectorAll('.reading-card:not(.rc-editorial) .rc-body > a[href^="https://"]'), function (a) {
+      a.target = '_blank';
+      a.rel = 'noopener noreferrer';
+      a.classList.add('rc-source-btn');
+    });
   }
 
   function loadDynamicBriefs() {
@@ -491,12 +595,20 @@
         if (changed) {
           bindCards();
           applySearch();
+          /* 默认展开最新一期，打开页面即可直接顺畅阅读 */
+          var firstCard = root.querySelector('.reading-card:not([hidden])');
+          if (firstCard && !root.querySelector('.reading-card[open]')) {
+            firstCard.open = true;
+            syncHints();
+            syncFoldLabel();
+          }
         }
       })
       .catch(function () {});
   }
 
   normalize(root);
+  enhanceStaticLinks();
   bindCards();
   applySearch();
   bindNav();

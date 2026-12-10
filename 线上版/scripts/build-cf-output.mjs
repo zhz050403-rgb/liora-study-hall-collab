@@ -32,10 +32,11 @@ function parseArgs(argv) {
 
 async function main() {
   const args = parseArgs(process.argv.slice(2));
-  const kvId = args['kv-id'] || process.env.CF_STUDY_KV_ID || '';
+  const kvId = args['kv-id'] || process.env.CF_STUDY_KV_ID || '65e3a9a7f93f4a6b8367606804f874da';
   const accountId = args['account-id'] || process.env.CLOUDFLARE_ACCOUNT_ID || undefined;
   const workerName = args.name || 'liora-study-hall';
   const customDomain = args.domain || process.env.CF_CUSTOM_DOMAIN || 'study.jiaweidong.com';
+  const cronSchedule = args.cron || process.env.CF_BRIEF_CRON || '0 23 * * *';
 
   // Clean output directory
   await fsp.rm(OUT_V0, { recursive: true, force: true });
@@ -81,6 +82,7 @@ async function main() {
     compatibilityFlags: [],
     workersDev: true,
     ...(customDomain ? { domains: customDomain.split(',').map(s => s.trim()).filter(Boolean) } : {}),
+    ...(cronSchedule ? { triggers: [{ type: 'scheduled', schedule: cronSchedule }] } : {}),
     previewUrls: false,
     observability: {
       enabled: true,

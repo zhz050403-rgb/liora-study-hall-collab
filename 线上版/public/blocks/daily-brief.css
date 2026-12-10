@@ -282,25 +282,203 @@
   .rc-edition,.reading-card .rc-date{font-size:12px}
 }
 
-/* 深度七段式简报章节排版（对接 generate.cjs / 云端 KV 动态发布） */
-.rc-section{
-  margin:14px 0;
-  padding:10px 14px;
-  border-left:3px solid #c9a55c;
-  background:rgba(23,56,96,0.03);
-  border-radius:0 6px 6px 0;
+/* ============================================================
+   2026-12-10 · 深度杂志式四层阅读排版（易扫读、顺畅叙事、双栏思辨、直达原文）
+   ============================================================ */
+.rc-title-cn{
+  display:block;
+  font-size:17px;
+  font-weight:700;
+  color:#0f2744;
+  line-height:1.45;
+  margin-bottom:3px;
 }
-.rc-section h3{
+.rc-title-en{
+  display:block;
+  font-size:13px;
+  font-weight:400;
+  color:#60748a;
+  line-height:1.45;
+}
+.rc-editorial-body{
+  max-width:780px;
+  padding-top:14px;
+}
+.rc-topbar{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
+  flex-wrap:wrap;
+  padding:9px 12px;
+  border-radius:10px;
+  background:#f4f7fb;
+  border:1px solid #dde6f0;
+  margin-bottom:16px;
+}
+.rc-topbar-meta{
+  font-size:12.5px;
+  color:#51657a;
+  line-height:1.5;
+}
+.rc-source-btn{
+  display:inline-flex;
+  align-items:center;
+  gap:5px;
+  padding:6px 13px;
+  border-radius:999px;
+  background:#fff;
+  border:1px solid #b8cae0;
+  color:#0f2744 !important;
+  font-size:12.5px;
+  font-weight:700;
+  text-decoration:none !important;
+  white-space:nowrap;
+  transition:background .15s,border-color .15s,transform .15s;
+}
+.rc-source-btn:hover{
+  background:#eef4fc;
+  border-color:#0f2744;
+}
+.rc-source-btn-primary{
+  background:#0f2744;
+  border-color:#0f2744;
+  color:#fff !important;
+  padding:8px 16px;
+  font-size:13.5px;
+}
+.rc-source-btn-primary:hover{
+  background:#1a3c66;
+  border-color:#1a3c66;
+}
+.rc-tldr{
+  padding:14px 18px;
+  border-radius:12px;
+  background:linear-gradient(135deg,#fffcf3 0%,#fdf6e4 100%);
+  border:1px solid #e7d19b;
+  border-left:4px solid #c99b3b;
+  margin-bottom:18px;
+}
+.rc-tldr-kicker{
+  font-size:12px;
+  font-weight:800;
+  letter-spacing:.04em;
+  color:#8a6110;
+  margin-bottom:6px;
+}
+.rc-tldr p{
+  margin:0;
+  font-size:15.5px;
+  font-weight:600;
+  color:#1c2d42;
+  line-height:1.75;
+}
+.rc-narrative{
+  display:flex;
+  flex-direction:column;
+  gap:14px;
+  margin-bottom:18px;
+}
+.rc-step-block{
+  padding:12px 16px;
+  border-radius:10px;
+  background:#fff;
+  border:1px solid #e6edf5;
+}
+.rc-step-head{
+  display:flex;
+  align-items:center;
+  gap:8px;
+  margin-bottom:7px;
+}
+.rc-step-num{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  width:24px;
+  height:24px;
+  border-radius:6px;
+  background:#0f2744;
+  color:#f4d483;
+  font-size:11.5px;
+  font-weight:800;
+  font-variant-numeric:tabular-nums;
+  flex-shrink:0;
+}
+.rc-step-head h3{
+  margin:0;
+  font-size:14.5px;
+  font-weight:700;
+  color:#0f2744;
+}
+.rc-step-block p{
+  margin:6px 0 0;
+  font-size:15px;
+  color:#223447;
+  line-height:1.85;
+}
+.rc-dual-grid{
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:12px;
+  margin-bottom:16px;
+}
+.rc-box{
+  padding:13px 15px;
+  border-radius:11px;
+}
+.rc-box h3{
+  margin:0 0 7px;
+  font-size:14px;
+  font-weight:700;
+}
+.rc-box p{
+  margin:5px 0 0;
+  font-size:14px;
+  line-height:1.78;
+}
+.rc-card-warn{
+  background:#fffaf4;
+  border:1px solid #efd5b5;
+}
+.rc-card-warn h3{color:#9a5210}
+.rc-card-warn p{color:#3c2f21}
+.rc-card-apply{
+  background:#f2f9f5;
+  border:1px solid #c2e1cf;
+}
+.rc-card-apply h3{color:#155e3b}
+.rc-card-apply p{color:#1d3a2c}
+.rc-practice-box{
+  padding:14px 16px;
+  border-radius:11px;
+  background:#f1f5fc;
+  border:1px solid #c9d9ee;
+  border-left:4px solid #2b5a92;
+  margin-bottom:16px;
+}
+.rc-practice-box h3{
   margin:0 0 6px;
   font-size:14.5px;
   font-weight:700;
-  color:#173860;
+  color:#153b6b;
 }
-.rc-section p{
-  margin:6px 0;
-  line-height:1.75;
+.rc-practice-box p{
+  margin:5px 0 0;
+  font-size:14.5px;
+  color:#1d324a;
+  line-height:1.8;
 }
-.rc-links{
-  margin-top:12px;
-  font-size:14px;
+.rc-footer-bar{
+  display:flex;
+  align-items:center;
+  gap:10px;
+  flex-wrap:wrap;
+  padding-top:10px;
+  border-top:1px dashed #d7e2ee;
+}
+@media(max-width:680px){
+  .rc-dual-grid{grid-template-columns:1fr}
+  .rc-title-cn{font-size:15.5px}
+  .rc-tldr p,.rc-step-block p{font-size:14.5px}
 }

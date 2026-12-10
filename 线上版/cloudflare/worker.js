@@ -953,18 +953,27 @@ async function handleAdminApi(req, url, env, sess) {
     }
   }
 
-  // Admin Daily Brief push token & KV archive management
+  // Admin Daily Brief push token, DeepSeek cloud auto-gen config & KV archive management
   if (p === '/__api/admin/daily-brief-config') {
     if (req.method === 'GET') {
       const cfg = await readDailyBriefConfig(env);
       const items = await readDailyBriefItems(env);
       const latestEdition = items.length ? items[0].edition : '';
+      const dsKey = cfg.deepseekApiKey || String(env.DEEPSEEK_BRIEF_API_KEY || '').trim();
       return jsonRes({
         ok: true,
         hasToken: !!cfg.token,
         token: cfg.token || '',
         tokenPreview: maskApiKey(cfg.token || ''),
         updatedAt: cfg.updatedAt || 0,
+        autoGen: {
+          configured: !!dsKey,
+          enabled: cfg.autoEnabled !== false,
+          model: cfg.deepseekModel || 'deepseek-flash',
+          keyPreview: maskApiKey(dsKey),
+          schedule: '每天北京时间 07:00（DeepSeek 5 折空闲时段）',
+          lastRun: cfg.lastRun || null
+        },
         count: items.length,
         latestEdition,
         items: items.map(it => ({
@@ -974,6 +983,7 @@ async function handleAdminApi(req, url, env, sess) {
           category: it.category,
           source: it.source,
           title: it.title,
+          titleCn: it.titleCn || '',
           url: it.url,
           updatedAt: it.updatedAt
         }))
@@ -981,6 +991,38 @@ async function handleAdminApi(req, url, env, sess) {
     }
     if (req.method === 'POST') {
       if (!isSameOriginMutation(req)) return jsonRes({ ok: false, error: 'Forbidden origin' }, 403);
+      const body = await req.json().catch(() => ({}));
+      const action = String(body.action || 'rotate');
+      if (action === 'set-deepseek') {
+        const cur = await readDailyBriefConfig(env);
+        const newKey = String(body.apiKey || '').trim();
+        const model = ['deepseek-flash', 'deepseek-v4-pro'].includes(String(body.model || '').trim())
+          ? String(body.model).trim()
+          : (cur.deepseekModel || 'deepseek-flash');
+        const nextCfg = {
+          ...cur,
+          deepseekApiKey: newKey || cur.deepseekApiKey || '',
+          deepseekModel: model,
+          autoEnabled: body.enabled !== false,
+          updatedAt: Date.now()
+        };
+        if (!nextCfg.deepseekApiKey && !String(env.DEEPSEEK_BRIEF_API_KEY || '').trim()) {
+          return jsonRes({ ok: false, error: '请填写 DeepSeek API Key' }, 400);
+        }
+        await writeDailyBriefConfig(env, nextCfg);
+        return jsonRes({
+          ok: true,
+          configured: true,
+          model: nextCfg.deepseekModel,
+          enabled: nextCfg.autoEnabled,
+          keyPreview: maskApiKey(nextCfg.deepseekApiKey)
+        });
+      }
+      if (action === 'clear-deepseek') {
+        const cur = await readDailyBriefConfig(env);
+        await writeDailyBriefConfig(env, { ...cur, deepseekApiKey: '', autoEnabled: false, updatedAt: Date.now() });
+        return jsonRes({ ok: true, cleared: true });
+      }
       const cfg = await rotateDailyBriefToken(env);
       return jsonRes({
         ok: true,
@@ -991,6 +1033,13 @@ async function handleAdminApi(req, url, env, sess) {
       });
     }
     return jsonRes({ ok: false, error: 'Method Not Allowed' }, 405);
+  }
+
+  if (p === '/__api/admin/daily-brief/generate' && req.method === 'POST') {
+    if (!isSameOriginMutation(req)) return jsonRes({ ok: false, error: 'Forbidden origin' }, 403);
+    const body = await req.json().catch(() => ({}));
+    const res = await runAutoDailyBrief(env, { trigger: 'manual', force: !!body.force });
+    return jsonRes(res, res.ok ? 200 : 500);
   }
 
   if (p.startsWith('/__api/admin/daily-brief/') && req.method === 'DELETE') {
@@ -1199,20 +1248,34 @@ async function writeDailyBriefItems(env, items) {
 }
 
 async function readDailyBriefConfig(env) {
-  if (!env.STUDY_KV) return { token: '', updatedAt: 0 };
+  const empty = { token: '', deepseekApiKey: '', deepseekModel: 'deepseek-flash', autoEnabled: true, lastRun: null, updatedAt: 0 };
+  if (!env.STUDY_KV) return empty;
   const raw = await env.STUDY_KV.get(DAILY_BRIEF_CONFIG_KEY, 'json');
-  if (raw && typeof raw === 'object' && raw.token) {
-    return { token: String(raw.token), updatedAt: Number(raw.updatedAt) || 0 };
+  if (raw && typeof raw === 'object') {
+    return {
+      token: String(raw.token || ''),
+      deepseekApiKey: String(raw.deepseekApiKey || ''),
+      deepseekModel: String(raw.deepseekModel || 'deepseek-flash'),
+      autoEnabled: raw.autoEnabled !== false,
+      lastRun: raw.lastRun || null,
+      updatedAt: Number(raw.updatedAt) || 0
+    };
   }
-  return { token: '', updatedAt: 0 };
+  return empty;
+}
+
+async function writeDailyBriefConfig(env, cfg) {
+  if (!env.STUDY_KV) return;
+  await env.STUDY_KV.put(DAILY_BRIEF_CONFIG_KEY, JSON.stringify(cfg));
 }
 
 async function rotateDailyBriefToken(env) {
+  const cur = await readDailyBriefConfig(env);
   const bytes = new Uint8Array(24);
   crypto.getRandomValues(bytes);
   const token = 'db_' + hexFromBuf(bytes);
-  const cfg = { token, updatedAt: Date.now() };
-  if (env.STUDY_KV) await env.STUDY_KV.put(DAILY_BRIEF_CONFIG_KEY, JSON.stringify(cfg));
+  const cfg = { ...cur, token, updatedAt: Date.now() };
+  await writeDailyBriefConfig(env, cfg);
   return cfg;
 }
 
@@ -1247,6 +1310,7 @@ function normalizeBriefArticle(raw) {
   const published = validIsoDate(raw.published || raw.publishedAt || edition) || edition;
   const title = String(raw.title || '').trim().slice(0, 320);
   if (!title) return { error: `期号 ${edition} 缺少标题 title` };
+  const titleCn = String(raw.titleCn || '').trim().slice(0, 120);
   const category = String(raw.category || '精选').trim().slice(0, 40) || '精选';
   const source = String(raw.source || '国际期刊').trim().slice(0, 120) || '国际期刊';
   const url = raw.url ? sanitizeBriefUrl(raw.url) : '';
@@ -1325,6 +1389,7 @@ function normalizeBriefArticle(raw) {
       category,
       source,
       title,
+      titleCn,
       url,
       access,
       sourceNote,
@@ -1420,6 +1485,366 @@ async function handleDailyBriefPublish(req, env) {
     total: trimmed.length,
     latestEdition: trimmed.length ? trimmed[0].edition : ''
   });
+}
+
+/* ==================== Cloud Auto Daily Brief (Real <=14d Feeds + DeepSeek) ==================== */
+const STATIC_HISTORICAL_URLS = new Set([
+  'https://blogs.worldbank.org/en/developmenttalk/how-markets-react-when-hidden-debt-comes-to-light',
+  'https://blogs.worldbank.org/en/opendata/depleted-inventories-leave-oil-markets-exposed-to-further-supply',
+  'https://documents.worldbank.org/en/publication/documents-reports/documentdetail/099221109222632720',
+  'https://ideas.repec.org/p/wbk/wbrwps/11462.html',
+  'https://openai.com/index/accelerating-engineering-for-the-physical-world',
+  'https://www.anthropic.com/news/ai-for-science-expands-foundations-research-institutions',
+  'https://www.anthropic.com/research/agents-judgment-calls',
+  'https://www.edutopia.org/article/making-student-reflection-more-meaningful',
+  'https://www.nature.com/articles/s41598-026-75696-6',
+  'https://www.nature.com/articles/s41598-026-79755-w',
+  'https://www.nature.com/articles/s41599-026-09584-9',
+  'https://www.nature.com/articles/s42003-026-11186-9',
+  'https://www.nature.com/articles/s44271-026-00550-4',
+  'https://www.nature.com/articles/s44271-026-00551-3',
+  'https://www.unesco.org/en/articles/international-community-calls-increased-and-sustainable-financing-education',
+  'https://www.worldbank.org/en/news/press-release/2026/11/06/world-bank-group-helps-improve-pre-primary-and-primary-education-in-bangladesh'
+]);
+
+function beijingTodayIso() {
+  return new Date(Date.now() + 8 * 3600000).toISOString().slice(0, 10);
+}
+
+function diffIsoDays(newerIso, olderIso) {
+  const a = Date.parse(newerIso + 'T00:00:00Z');
+  const b = Date.parse(olderIso + 'T00:00:00Z');
+  if (!Number.isFinite(a) || !Number.isFinite(b)) return 999;
+  return Math.round((a - b) / 86400000);
+}
+
+function decodeXmlEntities(s) {
+  return String(s || '')
+    .replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, '$1')
+    .replace(/&lt;/g, '<')
+    .replace(/&gt;/g, '>')
+    .replace(/&quot;/g, '"')
+    .replace(/&#39;|&apos;/g, "'")
+    .replace(/&nbsp;/g, ' ')
+    .replace(/&#(\d+);/g, (_, n) => { try { return String.fromCodePoint(Number(n)); } catch { return ''; } })
+    .replace(/&amp;/g, '&');
+}
+
+function stripTagsClean(s) {
+  return decodeXmlEntities(s)
+    .replace(/<script[\s\S]*?<\/script>/gi, ' ')
+    .replace(/<style[\s\S]*?<\/style>/gi, ' ')
+    .replace(/<[^>]+>/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+async function fetchTextTimeout(url, ms = 9000) {
+  const ac = new AbortController();
+  const tid = setTimeout(() => ac.abort(), ms);
+  try {
+    const res = await fetch(url, {
+      signal: ac.signal,
+      headers: { 'User-Agent': 'LioraStudyHall/2.0 (UNSW Foundation Daily Brief)' }
+    });
+    if (!res.ok) return '';
+    return await res.text();
+  } catch {
+    return '';
+  } finally {
+    clearTimeout(tid);
+  }
+}
+
+async function fetchConversationAtom(feedUrl, sourceLabel, hintCategory, sourceKind) {
+  const xml = await fetchTextTimeout(feedUrl, 9000);
+  if (!xml) return [];
+  const out = [];
+  for (const m of xml.matchAll(/<entry\b[^>]*>([\s\S]*?)<\/entry>/gi)) {
+    const e = m[1];
+    const title = stripTagsClean((e.match(/<title[^>]*>([\s\S]*?)<\/title>/i) || [])[1] || '');
+    const linkM = e.match(/<link[^>]+rel="alternate"[^>]+href="([^"]+)"/i) || e.match(/<link[^>]+href="([^"]+)"/i);
+    const rawUrl = linkM ? decodeXmlEntities(linkM[1]).trim() : '';
+    const url = sanitizeBriefUrl(rawUrl.replace(/^http:\/\//i, 'https://'));
+    const dtRaw = ((e.match(/<published>([^<]+)<\/published>/i) || e.match(/<updated>([^<]+)<\/updated>/i)) || [])[1] || '';
+    const published = validIsoDate(dtRaw.slice(0, 10));
+    const authors = [...e.matchAll(/<author[^>]*>[\s\S]*?<name>([\s\S]*?)<\/name>[\s\S]*?<\/author>/gi)]
+      .map(x => stripTagsClean(x[1])).filter(Boolean).slice(0, 4).join('、');
+    const bodyRaw = ((e.match(/<content[^>]*>([\s\S]*?)<\/content>/i) || e.match(/<summary[^>]*>([\s\S]*?)<\/summary>/i)) || [])[1] || '';
+    const excerpt = stripTagsClean(bodyRaw).slice(0, 3200);
+    if (title && url && published && excerpt.length >= 240) {
+      out.push({
+        sourceKind,
+        source: sourceLabel,
+        hintCategory,
+        title,
+        url,
+        published,
+        authors,
+        access: '开放获取',
+        excerpt
+      });
+    }
+  }
+  return out;
+}
+
+async function fetchArxivCandidates() {
+  const apiUrl = 'https://export.arxiv.org/api/query?search_query=cat:econ.GN+OR+cat:q-fin.EC+OR+cat:q-fin.GN+OR+cat:cs.CY&sortBy=submittedDate&sortOrder=descending&max_results=16';
+  const xml = await fetchTextTimeout(apiUrl, 10000);
+  if (!xml) return [];
+  const out = [];
+  for (const m of xml.matchAll(/<entry\b[^>]*>([\s\S]*?)<\/entry>/gi)) {
+    const e = m[1];
+    const title = stripTagsClean((e.match(/<title[^>]*>([\s\S]*?)<\/title>/i) || [])[1] || '');
+    const idRaw = stripTagsClean((e.match(/<id>([\s\S]*?)<\/id>/i) || [])[1] || '');
+    const url = sanitizeBriefUrl(idRaw.replace(/^http:\/\//i, 'https://'));
+    const dtRaw = ((e.match(/<published>([^<]+)<\/published>/i) || [])[1] || '').slice(0, 10);
+    const published = validIsoDate(dtRaw);
+    const authors = [...e.matchAll(/<author[^>]*>[\s\S]*?<name>([\s\S]*?)<\/name>[\s\S]*?<\/author>/gi)]
+      .map(x => stripTagsClean(x[1])).filter(Boolean).slice(0, 4).join('、');
+    const summary = stripTagsClean((e.match(/<summary[^>]*>([\s\S]*?)<\/summary>/i) || [])[1] || '').slice(0, 2600);
+    const catM = e.match(/<arxiv:primary_category[^>]+term="([^"]+)"/i) || e.match(/<category[^>]+term="([^"]+)"/i);
+    const catTerm = catM ? catM[1] : 'econ.GN';
+    const hintCategory = catTerm.startsWith('cs.') ? '人工智能' : (catTerm.startsWith('q-fin') ? '商业金融' : '经济学');
+    if (title && url && published && summary.length >= 280) {
+      out.push({
+        sourceKind: 'paper',
+        source: `arXiv (${catTerm})`,
+        hintCategory,
+        title,
+        url,
+        published,
+        authors,
+        access: '开放获取',
+        excerpt: summary
+      });
+    }
+  }
+  return out;
+}
+
+async function pickFreshCandidate(editionDate, existingItems) {
+  const usedUrls = new Set([...STATIC_HISTORICAL_URLS]);
+  const usedTitles = new Set();
+  for (const it of existingItems) {
+    if (it.url) {
+      const clean = sanitizeBriefUrl(it.url);
+      if (clean) usedUrls.add(clean);
+    }
+    if (it.title) usedTitles.add(String(it.title).trim().toLowerCase());
+  }
+
+  const [convBiz, convTech, arxivList, convAll] = await Promise.all([
+    fetchConversationAtom('https://theconversation.com/au/business/articles.atom', 'The Conversation AU', '商业金融', 'commentary'),
+    fetchConversationAtom('https://theconversation.com/au/technology/articles.atom', 'The Conversation AU', '人工智能', 'commentary'),
+    fetchArxivCandidates(),
+    fetchConversationAtom('https://theconversation.com/au/articles.atom', 'The Conversation AU', '公共政策', 'commentary')
+  ]);
+
+  const rawPool = [...convBiz, ...arxivList, ...convTech, ...convAll];
+  const seenInPool = new Set();
+  const fresh = [];
+  for (const c of rawPool) {
+    const age = diffIsoDays(editionDate, c.published);
+    if (age < 0 || age > 13) continue; // 严格近 14 个自然日（含当天，0..13）
+    const tl = c.title.trim().toLowerCase();
+    if (usedUrls.has(c.url) || usedTitles.has(tl) || seenInPool.has(c.url)) continue;
+    seenInPool.add(c.url);
+    fresh.push({ ...c, age });
+  }
+  if (!fresh.length) return null;
+
+  // 按最近 2 期的来源类型与分类做智能轮换，避免连续同质化
+  const recentSources = existingItems.slice(0, 2).map(x => String(x.source || ''));
+  const recentCats = new Set(existingItems.slice(0, 2).map(x => String(x.category || '')));
+  const preferPaper = recentSources.length > 0 && !recentSources[0].startsWith('arXiv');
+
+  fresh.sort((a, b) => {
+    const sa = (preferPaper && a.sourceKind === 'paper' ? 25 : 0)
+      + (!preferPaper && a.sourceKind === 'commentary' ? 20 : 0)
+      + (!recentCats.has(a.hintCategory) ? 15 : 0)
+      + Math.min(20, Math.floor(a.excerpt.length / 120))
+      - a.age * 1.5;
+    const sb = (preferPaper && b.sourceKind === 'paper' ? 25 : 0)
+      + (!preferPaper && b.sourceKind === 'commentary' ? 20 : 0)
+      + (!recentCats.has(b.hintCategory) ? 15 : 0)
+      + Math.min(20, Math.floor(b.excerpt.length / 120))
+      - b.age * 1.5;
+    return sb - sa;
+  });
+
+  return fresh[0];
+}
+
+async function generateBriefWithDeepSeek(apiKey, model, candidate, editionDate) {
+  const sysPrompt = `你是 UNSW Sydney 商科预科生（主修会计、经济学、商业数学、商业计算机、学术英语）的资深国际期刊主编。
+请严格基于用户提供的【真实英文原文信息与摘要/节选】，撰写一篇结构清晰、读起来顺畅、克制且有思辨深度的中文每日简报，输出合法 JSON 对象。
+
+【铁律（必须 100% 遵守）】
+1. 绝对忠于事实：只能使用提供材料中明确出现的事实、样本、数据、年份和机制；严禁编造任何原文未出现的数字、样本量或结论！如果提供的节选未给出完整方法或样本量，必须在 limits 中坦诚注明“本文依据公开摘要/节选整理，具体样本细节需核对原文”。
+2. 语言自然克制：不要官腔、不要广告腔、不要“综上所述/值得注意的是/赋能/抓手”等 AI 套话；每段 2–3 句，短句为主，让读者一眼看懂、读起来轻松顺滑。
+3. 字数控制：sections 七个栏目合起来约 750–1,000 个汉字，信息密度高、不注水。
+4. 只输出纯 JSON，不要 markdown 代码块或额外解释。
+
+【必须输出的 JSON 结构】
+{
+  "titleCn": "14–26字中文核心标题（直击研究发现，不要标题党）",
+  "category": "仅选一个最贴切分类：经济学 / 商业金融 / 人工智能 / 社会心理 / 公共政策 / 个人成长",
+  "sourceNote": "1句话注明核对依据，例如：原文公开摘要与发布信息核对（YYYY-MM-DD）",
+  "sections": {
+    "conclusion": ["1段（2-3句）：一句话先讲核心结论，再补充关键条件或边界。"],
+    "background": ["1段：这件事为什么在当下重要？它解决或挑战了什么现实问题？"],
+    "method": ["1段：作者用了什么研究方法、模型、案例或数据来源？（如仅见摘要请如实说明）"],
+    "findings": ["第1段：最关键的机制或发现（说清因果/推理链）。", "第2段：补充一层反直觉细节或不同情景下的变化。"],
+    "limits": ["1段：这条证据有哪些局限、适用前提或其他可能解释？"],
+    "application": ["1段：对 UNSW 商科（经济/会计/商业思维）或学术英语写作（论证结构、批判性视角）有什么直接启发？"],
+    "practice": ["1段：给读者一个 15 分钟内能落地的具体小练习（写清步骤 + 产出物 + 检验标准；金融话题只做纸上推演）。"]
+  }
+}`;
+
+  const userPrompt = `简报期号（北京时间）：${editionDate}
+原文发表日期：${candidate.published}
+来源期刊/媒体：${candidate.source}
+作者：${candidate.authors || '见原文'}
+英文原标题：${candidate.title}
+原文链接：${candidate.url}
+原文真实摘要/节选：
+${candidate.excerpt}`;
+
+  const payload = {
+    model: model || 'deepseek-flash',
+    messages: [
+      { role: 'system', content: sysPrompt },
+      { role: 'user', content: userPrompt }
+    ],
+    response_format: { type: 'json_object' },
+    temperature: 0.45,
+    max_tokens: 2400
+  };
+
+  let lastErr = '';
+  for (let attempt = 0; attempt < 2; attempt++) {
+    const res = await fetch('https://api.deepseek.com/chat/completions', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${apiKey}`
+      },
+      body: JSON.stringify(payload)
+    });
+    const text = await res.text();
+    if (!res.ok) {
+      lastErr = `DeepSeek HTTP ${res.status}: ${text.slice(0, 220)}`;
+      if (res.status === 401 || res.status === 402 || res.status === 403) break; // 密钥/余额问题绝不重试
+      continue;
+    }
+    let outer;
+    try { outer = JSON.parse(text); } catch { lastErr = 'DeepSeek 返回非 JSON'; continue; }
+    const content = outer?.choices?.[0]?.message?.content || '';
+    const cleaned = content.replace(/^```json\s*/i, '').replace(/^```\s*/i, '').replace(/\s*```$/i, '').trim();
+    let parsed;
+    try { parsed = JSON.parse(cleaned); } catch { lastErr = '模型内容 JSON 解析失败'; continue; }
+    const norm = normalizeBriefArticle({
+      edition: editionDate,
+      published: candidate.published,
+      category: parsed.category || candidate.hintCategory,
+      source: candidate.source,
+      title: candidate.title,
+      titleCn: parsed.titleCn || '',
+      authors: candidate.authors || '',
+      url: candidate.url,
+      access: candidate.access || '开放获取',
+      sourceNote: parsed.sourceNote || `原文公开摘要核对（${candidate.published}）`,
+      sections: parsed.sections
+    });
+    if (norm.error) {
+      lastErr = norm.error;
+      continue;
+    }
+    return {
+      ok: true,
+      item: norm.item,
+      usage: outer.usage || {}
+    };
+  }
+  return { ok: false, error: lastErr || 'DeepSeek 生成失败' };
+}
+
+async function runAutoDailyBrief(env, opts = {}) {
+  const trigger = opts.trigger || 'cron';
+  const force = !!opts.force;
+  const editionDate = beijingTodayIso();
+  const cfg = await readDailyBriefConfig(env);
+  const apiKey = cfg.deepseekApiKey || String(env.DEEPSEEK_BRIEF_API_KEY || '').trim();
+  const model = cfg.deepseekModel || 'deepseek-flash';
+
+  const recordRun = async (info) => {
+    const latestCfg = await readDailyBriefConfig(env);
+    await writeDailyBriefConfig(env, {
+      ...latestCfg,
+      lastRun: { at: Date.now(), trigger, edition: editionDate, model, ...info }
+    });
+  };
+
+  if (!apiKey) {
+    const err = '尚未配置每日简报专用 DeepSeek API Key';
+    await recordRun({ ok: false, error: err });
+    return { ok: false, error: err };
+  }
+  if (trigger === 'cron' && cfg.autoEnabled === false) {
+    return { ok: true, skipped: true, reason: '自动生成已暂停' };
+  }
+
+  const existing = await readDailyBriefItems(env);
+  if (!force && existing.some(x => x.edition === editionDate)) {
+    return { ok: true, skipped: true, edition: editionDate, message: `今日（${editionDate}）简报已存在，跳过重复生成` };
+  }
+
+  const candidate = await pickFreshCandidate(editionDate, existing);
+  if (!candidate) {
+    const err = '近 14 天公开学术/财经源中暂未找到未收录的新候选文章';
+    await recordRun({ ok: false, error: err });
+    return { ok: false, error: err };
+  }
+
+  const gen = await generateBriefWithDeepSeek(apiKey, model, candidate, editionDate);
+  if (!gen.ok) {
+    await recordRun({ ok: false, error: gen.error, candidateUrl: candidate.url });
+    return { ok: false, error: gen.error };
+  }
+
+  const idx = existing.findIndex(x => x.edition === editionDate);
+  if (idx >= 0) {
+    gen.item.id = existing[idx].id;
+    gen.item.createdAt = existing[idx].createdAt || gen.item.createdAt;
+    existing[idx] = gen.item;
+  } else {
+    existing.push(gen.item);
+  }
+  existing.sort((a, b) =>
+    String(b.edition || '').localeCompare(String(a.edition || '')) ||
+    String(b.published || '').localeCompare(String(a.published || ''))
+  );
+  await writeDailyBriefItems(env, existing.slice(0, 365));
+
+  const usage = gen.usage || {};
+  await recordRun({
+    ok: true,
+    title: gen.item.titleCn || gen.item.title,
+    url: gen.item.url,
+    published: gen.item.published,
+    source: gen.item.source,
+    promptTokens: Number(usage.prompt_tokens) || 0,
+    completionTokens: Number(usage.completion_tokens) || 0
+  });
+
+  return {
+    ok: true,
+    edition: editionDate,
+    item: gen.item,
+    usage
+  };
 }
 
 /* ==================== Optional AI Proxy ==================== */
@@ -1847,5 +2272,9 @@ export default {
     }
 
     return assetRes;
+  },
+
+  async scheduled(controller, env, ctx) {
+    ctx.waitUntil(runAutoDailyBrief(env, { trigger: 'cron', force: false }));
   }
 };
