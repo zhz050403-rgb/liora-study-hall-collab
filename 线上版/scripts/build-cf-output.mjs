@@ -35,6 +35,7 @@ async function main() {
   const kvId = args['kv-id'] || process.env.CF_STUDY_KV_ID || '';
   const accountId = args['account-id'] || process.env.CLOUDFLARE_ACCOUNT_ID || undefined;
   const workerName = args.name || 'liora-study-hall';
+  const customDomain = args.domain || process.env.CF_CUSTOM_DOMAIN || 'study.jiaweidong.com';
 
   // Clean output directory
   await fsp.rm(OUT_V0, { recursive: true, force: true });
@@ -79,6 +80,7 @@ async function main() {
     compatibilityDate: '2026-11-23',
     compatibilityFlags: [],
     workersDev: true,
+    ...(customDomain ? { domains: customDomain.split(',').map(s => s.trim()).filter(Boolean) } : {}),
     previewUrls: false,
     observability: {
       enabled: true,

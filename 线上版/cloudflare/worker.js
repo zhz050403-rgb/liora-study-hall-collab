@@ -1488,7 +1488,8 @@ export default {
       } else {
         inject = `<script>window.__CLOUD_BOOT__=${JSON.stringify({ uid: sess.uid, user: sess.user, role: sess.role, perms: sess.perms, hasAiPerm: sess.hasAiPerm, aiConfigured: sess.aiConfigured, canAI: sess.canAI })};window.__CLOUD_USER__=${JSON.stringify(sess.user)};window.__CLOUD_ROLE__=${JSON.stringify(sess.role)};window.__CAN_AI__=${sess.hasAiPerm};</script>`;
       }
-      const patched = html.includes('</head>') ? html.replace('</head>', inject + '\n</head>') : (inject + html);
+      const cleanHtml = html.replace(/<script[^>]*cdn\.jsdelivr\.net\/npm\/@tencent-ai\/workbuddy-cloud-sdk[^>]*><\/script>\s*/gi, '');
+      const patched = cleanHtml.includes('</head>') ? cleanHtml.replace('</head>', inject + '\n</head>') : (inject + cleanHtml);
       const headers = new Headers(assetRes.headers);
       headers.set('Cache-Control', 'no-store');
       headers.delete('content-length');
