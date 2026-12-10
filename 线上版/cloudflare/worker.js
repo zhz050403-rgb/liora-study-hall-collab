@@ -1210,7 +1210,7 @@ async function readDailyBriefConfig(env) {
 async function rotateDailyBriefToken(env) {
   const bytes = new Uint8Array(24);
   crypto.getRandomValues(bytes);
-  const token = 'db_' + hexFromBytes(bytes);
+  const token = 'db_' + hexFromBuf(bytes);
   const cfg = { token, updatedAt: Date.now() };
   if (env.STUDY_KV) await env.STUDY_KV.put(DAILY_BRIEF_CONFIG_KEY, JSON.stringify(cfg));
   return cfg;
