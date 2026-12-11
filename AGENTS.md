@@ -1,4 +1,13 @@
-# 学习小屋项目规则
+# ⚠️ 当前唯一权威入口（2026-12-10 起生效）
+
+**请优先阅读仓库根目录的 [`HANDOFF-CURRENT.md`](./HANDOFF-CURRENT.md)。**
+
+- 本站已于 2026-11 月底全面迁移至 **Cloudflare Workers**（正式主域名 `https://study.jiaweidong.com`，KV `STUDY_KV`，定时任务 `0 23 * * *`），并支持 **Mac + Windows 双端 Antigravity 协作开发**。
+- 下方 2026-11 月的 WorkBuddy 路径（`C:\Users\Liora\...`、`liora-study-hall.app.workbuddy.host`）以及 `docs/LIORA-ACC-T1W1-P2-001/` 中的 `PRODUCTION_WRITE DENIED / RELEASE HOLD` 均为**已作废历史归档**，请以 `HANDOFF-CURRENT.md` 为准。
+
+---
+
+# 学习小屋项目规则（历史 WorkBuddy 时期归档，仅作背景参考）
 
 所有为本项目生成、复制或导出的文件都必须放在 `C:\Users\Liora\Desktop\新南2026\网站` 或其子目录内。此规则适用于代码、图片、截图、压缩包、备份、构建产物和中间文件。
 

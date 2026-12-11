@@ -10,7 +10,10 @@
 线上版/checks/backups/
 线上版/notes/review/
 线上版/.workbuddy/
+线上版/.cloudflare/
 线上版/build/
+.env
+.env.*
 *.log
 *.lock
 *.bak

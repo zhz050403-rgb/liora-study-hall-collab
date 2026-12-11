@@ -1,4 +1,13 @@
-# Liora 的学习小屋 · 正式项目（唯一编辑入口）
+# ⚠️ 当前唯一权威入口（2026-12-10 起生效）
+
+**请优先阅读仓库根目录的 [`../HANDOFF-CURRENT.md`](../HANDOFF-CURRENT.md)。**
+
+- 正式生产环境现运行在 **Cloudflare Workers**（`https://study.jiaweidong.com`，服务端入口 `线上版/cloudflare/worker.js`，前端 `线上版/public/`，打包脚本 `node scripts/build-cf-output.mjs`，发布命令 `cf deploy --prebuilt`）。
+- 下方 2026-11 月的 WorkBuddy 应用配置与历史门禁均已归档作废，不再作为发布约束。
+
+---
+
+# Liora 的学习小屋 · 正式项目（历史 WorkBuddy 时期归档，仅作参考）
 
 此目录是唯一正式维护入口，也是**所有 AI（WorkBuddy / Codex / ChatGPT / 其他）共同编辑的唯一地方**。
 站点：https://liora-study-hall.app.workbuddy.host/?sharecode=L4NKT6REQ6
