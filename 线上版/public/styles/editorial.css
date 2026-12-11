@@ -682,9 +682,8 @@ body.ed-immersive .ed-main-col {
   min-height: calc(100vh - 48px);
 }
 body.ed-immersive .ed-main-col .ed-prose {
-  max-width: 1040px !important;
-  margin-left: auto;
-  margin-right: auto;
+  max-width: none !important;
+  width: 100%;
 }
 /* 沉浸全屏下临时滑出左侧目录（不退出全屏即可换周/换章） */
 body.ed-immersive.ed-imm-peek .ed-sidebar {
@@ -1786,6 +1785,95 @@ mark.ed-find-hit.active {
   box-shadow: 0 0 0 2px rgba(245, 158, 11, 0.45);
 }
 
+/* 本课 PPT / 知识点一键定位地图 */
+.ed-ppt-map {
+  margin: 0 0 16px;
+  background: #fff;
+  border: 1.5px solid #c9dbf0;
+  border-left: 4px solid var(--navy-800);
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: var(--shadow-xs);
+}
+.ed-ppt-map > summary {
+  cursor: pointer;
+  list-style: none;
+  padding: 10px 14px;
+  background: linear-gradient(180deg, #fafcff 0%, #f1f6fc 100%);
+  font-size: 13px;
+  color: var(--navy-900);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.ed-ppt-map > summary::-webkit-details-marker { display: none; }
+.ed-ppt-map-status {
+  font-size: 12px;
+  font-weight: 700;
+  color: #9a5b08;
+}
+.ed-ppt-map-chips {
+  padding: 10px 12px 12px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  border-top: 1px solid var(--line-2);
+}
+.ed-ppt-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 10px;
+  border-radius: 999px;
+  background: #f6f9fd;
+  border: 1px solid #d5e2f0;
+  color: var(--navy-900);
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+  text-align: left;
+  transition: background 0.14s, border-color 0.14s, opacity 0.14s, transform 0.12s;
+}
+.ed-ppt-chip:hover {
+  background: #e9f2fc;
+  border-color: var(--navy-700);
+  transform: translateY(-1px);
+}
+.ed-ppt-chip.ed-ppt-kind-must {
+  background: #fff8f3;
+  border-color: #ecc4ad;
+  color: #8f261c;
+}
+.ed-ppt-chip.hit {
+  background: #fef3c7 !important;
+  border-color: #d97706 !important;
+  color: #78350f !important;
+  box-shadow: 0 0 0 2px rgba(245, 158, 11, 0.28);
+}
+.ed-ppt-chip.dim {
+  opacity: 0.3;
+}
+.ed-ppt-tag {
+  font-size: 11px;
+  font-weight: 700;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: rgba(15, 39, 68, 0.08);
+  color: var(--navy-800);
+  white-space: nowrap;
+}
+.ed-ppt-chip.ed-ppt-kind-must .ed-ppt-tag {
+  background: rgba(180, 50, 42, 0.12);
+  color: #9b221a;
+}
+details.ed-bi-notes-sec,
+details.ed-topic-acc,
+details.bi-concept-acc {
+  scroll-margin-top: 86px;
+}
+
 /* ==================== 5c. ADHD 友好舒缓逐卡阅读模式（大行距 + 低压折叠 + 一次只看一卡 + 微进度） ==================== */
 .ed-main-col.ed-adhd {
   background: #fdfcf8;
@@ -1795,21 +1883,29 @@ mark.ed-find-hit.active {
 .ed-main-col.ed-adhd .ed-prose,
 .ed-main-col.ed-adhd .ed-prose p,
 .ed-main-col.ed-adhd .ed-prose li {
-  line-height: 2.02;
-  max-width: 68ch;
+  line-height: 1.95;
+  max-width: none;
+  width: 100%;
 }
 .ed-main-col.ed-adhd .ed-prose p {
-  margin-bottom: 16px;
+  margin-bottom: 14px;
 }
 .ed-main-col.ed-adhd .ed-prose li {
-  margin-bottom: 10px;
+  margin-bottom: 8px;
 }
 .ed-main-col.ed-adhd .bi-en,
 .ed-main-col.ed-adhd .bi-zh {
-  line-height: 1.98;
-  letter-spacing: 0.02em;
-  max-width: 68ch;
-  padding: 6px 8px;
+  line-height: 1.9;
+  letter-spacing: 0.015em;
+  max-width: none;
+  width: 100%;
+  box-sizing: border-box;
+}
+.ed-main-col.ed-adhd .bi-en {
+  padding: 9px 14px;
+}
+.ed-main-col.ed-adhd .bi-zh {
+  padding: 4px 14px;
 }
 .ed-main-col.ed-adhd .bi-pair {
   gap: 8px;

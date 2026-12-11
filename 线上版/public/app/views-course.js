@@ -291,28 +291,73 @@
     return escaped;
   }
 
-  /* 渲染「核心概念中英逐行精讲」可折叠逐卡阅读区（ADHD 友好：默认全部收起，点一条看一条，支持微进度勾选与分点逐条展开） */
+  /* 按 PPT / 讲义章节顺序重排核心概念（保留 origIdx 确保已完成打卡记录零丢失；必考拓展卡自动归到讲义后方） */
+  function orderConceptsByPpt(concepts, week, pptOrderOn) {
+    var list = (concepts || []).map(function (c, i) { return { item: c, origIdx: i }; });
+    if (!pptOrderOn || list.length <= 1) return list;
+    var topics = Array.isArray(week && week.topics) ? week.topics.map(function (t) { return String(t || '').toLowerCase(); }) : [];
+    var notesPlain = String((week && week.notesHtml) || '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').toLowerCase();
+    var graphicPlain = String((week && week.graphicHtml) || '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').toLowerCase();
+
+    function scoreConcept(entry) {
+      var c = entry.item || {};
+      if (c.mustKnow) return 900000 + entry.origIdx;
+      var term = String(c.term || '').toLowerCase();
+      var parts = term
+        .replace(/[（）()：:·—\-]/g, ' ')
+        .split(/\s+/)
+        .filter(function (w) { return w.length >= 3 || /[\u4e00-\u9fa5]{2,}/.test(w); })
+        .filter(function (w) { return !/^(the|and|for|with|from|into|vs|of|in|to|on)$/.test(w); });
+      for (var ti = 0; ti < topics.length; ti++) {
+        var tp = topics[ti];
+        if (!tp) continue;
+        for (var pi = 0; pi < parts.length; pi++) {
+          if (tp.indexOf(parts[pi]) !== -1) return ti * 1000 + entry.origIdx;
+        }
+      }
+      var bestPos = 800000;
+      for (var k = 0; k < parts.length; k++) {
+        var pos = notesPlain.indexOf(parts[k]);
+        if (pos >= 0 && pos < bestPos) bestPos = pos;
+      }
+      if (bestPos < 800000) return 50000 + bestPos;
+      for (var g = 0; g < parts.length; g++) {
+        var gpos = graphicPlain.indexOf(parts[g]);
+        if (gpos >= 0 && gpos < bestPos) bestPos = gpos;
+      }
+      if (bestPos < 800000) return 200000 + bestPos;
+      return 500000 + entry.origIdx;
+    }
+
+    return list.slice().sort(function (a, b) {
+      return scoreConcept(a) - scoreConcept(b) || (a.origIdx - b.origIdx);
+    });
+  }
+
+  /* 渲染「核心概念中英逐行精讲」可折叠逐卡阅读区（ADHD 友好：默认全部收起，点一条看一条，支持微进度勾选、分点展开与 PPT 顺序） */
   function renderBilingualConcepts(concepts, isCloze, isRecall, glossTerms, opts) {
     if (!concepts || !concepts.length) return '';
     opts = opts || {};
     var adhdOn = opts.adhdMode !== false;
     var singleFocus = opts.singleFocus !== false;
+    var pptOrderOn = opts.pptOrder !== false;
     var courseId = opts.courseId || '';
     var termId = opts.termId || '';
     var weekNum = opts.weekNum || 1;
+    var ordered = orderConceptsByPpt(concepts, opts.week, pptOrderOn);
     var doneCnt = 0;
     var mustKnowCnt = 0;
-    concepts.forEach(function (c, i) {
-      if (window.LioraStore && window.LioraStore.isTaskDone(courseId + ':' + termId + ':' + weekNum + ':bc' + i)) doneCnt++;
-      if (c && c.mustKnow) mustKnowCnt++;
+    ordered.forEach(function (entry) {
+      if (window.LioraStore && window.LioraStore.isTaskDone(courseId + ':' + termId + ':' + weekNum + ':bc' + entry.origIdx)) doneCnt++;
+      if (entry.item && entry.item.mustKnow) mustKnowCnt++;
     });
-    var pct = Math.round((doneCnt / concepts.length) * 100);
+    var pct = Math.round((doneCnt / ordered.length) * 100);
 
     return '<div class="bi-concept-wrap" id="edBiConcepts">' +
       '<div class="bi-concept-banner" style="flex-direction:column;align-items:stretch;gap:8px">' +
         '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">' +
-          '<h3 style="margin:0;display:flex;align-items:center;gap:8px;flex-wrap:wrap"><span>📌 核心概念与分点精讲 · Core Concepts（共 ' + concepts.length + ' 项）</span>' +
-            (mustKnowCnt > 0 ? '<span class="bi-mustknow-pill">🔥 含 ' + mustKnowCnt + ' 项讲义未细讲必考破题法</span>' : '') +
+          '<h3 style="margin:0;display:flex;align-items:center;gap:8px;flex-wrap:wrap"><span>📌 核心概念与考点补充 · Core Concepts（共 ' + ordered.length + ' 项）</span>' +
+            (mustKnowCnt > 0 ? '<span class="bi-mustknow-pill">🔥 含 ' + mustKnowCnt + ' 项讲义未细讲必考破题法' + (pptOrderOn ? '（已归至末尾）' : '') + '</span>' : '') +
           '</h3>' +
           '<div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center">' +
             '<label style="display:inline-flex;align-items:center;gap:4px;font-size:12px;color:var(--navy-800);cursor:pointer;font-weight:600"><input type="checkbox" id="edSingleFocusChk"' + (singleFocus ? ' checked' : '') + '> 🎯 一次只开一张</label>' +
@@ -321,18 +366,20 @@
           '</div>' +
         '</div>' +
         '<div class="bi-mini-prog">' +
-          '<span style="font-size:12px;color:var(--muted);white-space:nowrap">本节概念已搞懂 <b style="color:var(--green)">' + doneCnt + ' / ' + concepts.length + '</b></span>' +
+          '<span style="font-size:12px;color:var(--muted);white-space:nowrap">本节概念已搞懂 <b style="color:var(--green)">' + doneCnt + ' / ' + ordered.length + '</b></span>' +
           '<div class="bi-mini-bar"><i style="width:' + pct + '%"></i></div>' +
           '<span style="font-size:12px;color:var(--muted);white-space:nowrap">' + (adhdOn ? '点击任意标题逐条展开，不堆满屏幕' : '上行英文规范句 · 下行中文精解') + '</span>' +
         '</div>' +
       '</div>' +
       '<div class="bi-concept-list">' +
-        concepts.map(function (c, i) {
+        ordered.map(function (entry, dispIdx) {
+          var c = entry.item;
+          var origIdx = entry.origIdx;
           var isOfficial = /课件原话|真题|官方核心文本|Lecture Slides/.test(c.src || '');
           var isMustKnow = Boolean(c && c.mustKnow);
           var enHtml = (isCloze && !isRecall) ? makeClozeEn(c.en, c.term, glossTerms) : esc(c.en);
           var zhHtml = isCloze ? makeClozeZh(c.zh, c.term) : esc(c.zh);
-          var bcKey = courseId + ':' + termId + ':' + weekNum + ':bc' + i;
+          var bcKey = courseId + ':' + termId + ':' + weekNum + ':bc' + origIdx;
           var isDone = window.LioraStore && window.LioraStore.isTaskDone(bcKey);
           var hasBullets = Array.isArray(c.bullets) && c.bullets.length > 0;
           var svgBlock = c.svgHtml ? ('<div class="bi-svg-box">' + c.svgHtml + '</div>') : '';
@@ -357,11 +404,11 @@
           }
           /* ADHD 舒缓模式下默认全部收起，点一个看一个；切回标准模式才全部展开 */
           var openAttr = adhdOn ? '' : ' open';
-          return '<details class="bi-concept-card bi-concept-acc' + (isMustKnow ? ' bi-concept-mustknow' : '') + (isDone ? ' is-done' : '') + '" id="bi-item-' + i + '"' + openAttr + '>' +
+          return '<details class="bi-concept-card bi-concept-acc' + (isMustKnow ? ' bi-concept-mustknow' : '') + (isDone ? ' is-done' : '') + '" id="bi-item-' + origIdx + '"' + openAttr + '>' +
             '<summary>' +
               '<span class="bi-acc-left">' +
                 '<span class="bi-acc-arrow">▸</span>' +
-                '<span class="bi-concept-term">' + (i + 1) + '. ' + esc(c.term) + '</span>' +
+                '<span class="bi-concept-term">' + (dispIdx + 1) + '. ' + esc(c.term) + '</span>' +
               '</span>' +
               '<span style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">' +
                 (isMustKnow ? '<span class="bi-mustknow-pill">🔥 必考必会</span>' : '') +
@@ -592,9 +639,11 @@
     var activePrepInst = null;
     var adhdMode = true;
     var singleFocus = true;
+    var pptOrder = true;
     try {
       if (localStorage.getItem('liora-adhd-mode') === '0') adhdMode = false;
       if (localStorage.getItem('liora-single-focus') === '0') singleFocus = false;
+      if (localStorage.getItem('liora-ppt-order') === '0') pptOrder = false;
     } catch (e) {}
     var api = window.LioraStudyApi;
     var st = await api.loadStudy();
@@ -758,10 +807,10 @@
             /* 本周图解速览 */
             '<div id="sec-figs"></div>' +
 
-            /* 第 2 站：中英逐行核心概念 + 笔记与图解精讲（含恢复的 🧠 思维导图） */
+            /* 第 2 站：按 PPT / 讲义顺序呈现精讲、图解与核心概念（支持一键定位与切回必考优先） */
             '<div id="sec-notes" class="ed-stage-head" style="margin-top:6px">' +
-              '<h2>📖 核心概念（中英逐行）与图解笔记</h2>' +
-              '<span class="sub">英文规范句 → 中文精解 → 图解 → 思维导图，一条龙自然通读</span>' +
+              '<h2>📖 ' + (pptOrder ? '讲义同步精讲（按 PPT 顺序）与知识点速查' : '核心概念（必考优先）与图解笔记') + '</h2>' +
+              '<span class="sub">' + (pptOrder ? '按讲义/PPT 推进顺序排列，上方地图一点直达任意知识点' : '必考概念置顶，适合考前冲刺速刷') + '</span>' +
             '</div>' +
             '<div class="ed-guide-bar">' +
               '<div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center">' +
@@ -771,6 +820,7 @@
                 '<button class="ed-btn ed-btn-sm' + (biMode === 'recall' ? ' ed-btn-primary' : '') + '" data-bm="recall">🧠 看中文背英文</button>' +
               '</div>' +
               '<div style="display:flex;gap:6px;flex-wrap:wrap">' +
+                '<button class="ed-btn ed-btn-sm' + (pptOrder ? ' ed-btn-primary' : '') + '" id="edTogglePptOrder" title="切换「按 PPT/讲义章节顺序」或「必考概念置顶」">' + (pptOrder ? '📽️ 按 PPT 顺序' : '🔥 必考优先') + '</button>' +
                 '<button class="ed-btn ed-btn-sm' + (adhdMode ? ' ed-btn-gold' : '') + '" id="edToggleAdhd" title="大行距 + 默认全部折叠，一次只看一张卡片，减轻密集文字压迫感">' + (adhdMode ? '🧘 舒缓逐卡：开' : '🧘 舒缓逐卡：关') + '</button>' +
                 '<button class="ed-btn ed-btn-sm' + (noteMode === 'full' ? ' ed-btn-primary' : '') + '" data-nm="full">精读全文</button>' +
                 '<button class="ed-btn ed-btn-sm' + (noteMode === 'mindmap' ? ' ed-btn-primary' : '') + '" data-nm="mindmap">🧠 思维导图</button>' +
@@ -782,34 +832,41 @@
 
             '<div class="ed-inpage-search">' +
               '<span style="font-size:14px">🔍</span>' +
-              '<input id="edInPageSearch" type="search" placeholder="在本周笔记中快搜关键词（如 supply / non-price / determinant / 弹性…）" autocomplete="off">' +
+              '<input id="edInPageSearch" type="search" placeholder="搜任意知识点 / PPT 关键词（如 6.2 / diminishing / 成本 / MC… 实时过滤下方定位地图）" autocomplete="off">' +
               '<span id="edFindCount" style="font-size:12px;color:var(--muted);white-space:nowrap"></span>' +
               '<button type="button" class="ed-btn ed-btn-sm" id="edFindPrev" style="display:none">↑ 上一处</button>' +
               '<button type="button" class="ed-btn ed-btn-sm" id="edFindNext" style="display:none">↓ 下一处</button>' +
               '<button type="button" class="ed-btn ed-btn-sm" id="edFindClear" style="display:none">清除</button>' +
             '</div>' +
 
+            '<div id="edPptMapSlot"></div>' +
+
             '<div id="edModeSlot"></div>' +
 
-            renderBilingualConcepts(biConcepts, noteMode === 'cloze', biMode === 'recall', gloss, {
-              adhdMode: adhdMode,
-              singleFocus: singleFocus,
-              courseId: course.id,
-              termId: term.id,
-              weekNum: week.num
-            }) +
-
-            renderStructuredBilingualNotes(week.notesHtml, noteMode === 'cloze', biMode === 'recall', gloss, adhdMode) +
-
-            (weekAnns.length ? (
-              '<div style="margin-bottom:14px;padding:10px 14px;border-radius:10px;background:var(--navy-050);border:1px solid var(--line);font-size:13px">' +
-                '<b>🖍️ 我在本周记过的批注（' + weekAnns.length + ' 条）：</b>' +
-                weekAnns.slice(0, 3).map(function (a) {
-                  return '<div style="margin-top:4px">• ' + (a.quote ? '<em>「' + esc(a.quote.slice(0, 60)) + '」</em> ' : '') + esc(a.note || '') + '</div>';
-                }).join('') +
-              '</div>'
-            ) : '') +
-            '<div id="edNoteBody" class="ed-prose' + (noteMode === 'cloze' ? ' cloze-on' : '') + '">' + formatGraphicIntoAccordions(rawHtml, week.title, adhdMode) + '</div>' +
+            (function () {
+              var conceptsBlock = renderBilingualConcepts(biConcepts, noteMode === 'cloze', biMode === 'recall', gloss, {
+                adhdMode: adhdMode,
+                singleFocus: singleFocus,
+                pptOrder: pptOrder,
+                week: week,
+                courseId: course.id,
+                termId: term.id,
+                weekNum: week.num
+              });
+              var notesBlock = renderStructuredBilingualNotes(week.notesHtml, noteMode === 'cloze', biMode === 'recall', gloss, adhdMode);
+              var annsBlock = weekAnns.length ? (
+                '<div style="margin-bottom:14px;padding:10px 14px;border-radius:10px;background:var(--navy-050);border:1px solid var(--line);font-size:13px">' +
+                  '<b>🖍️ 我在本周记过的批注（' + weekAnns.length + ' 条）：</b>' +
+                  weekAnns.slice(0, 3).map(function (a) {
+                    return '<div style="margin-top:4px">• ' + (a.quote ? '<em>「' + esc(a.quote.slice(0, 60)) + '」</em> ' : '') + esc(a.note || '') + '</div>';
+                  }).join('') +
+                '</div>'
+              ) : '';
+              var graphicBlock = '<div id="edNoteBody" class="ed-prose' + (noteMode === 'cloze' ? ' cloze-on' : '') + '">' + formatGraphicIntoAccordions(rawHtml, week.title, adhdMode) + '</div>';
+              return pptOrder
+                ? (notesBlock + annsBlock + graphicBlock + conceptsBlock)
+                : (conceptsBlock + notesBlock + annsBlock + graphicBlock);
+            })() +
 
             /* 必考大题与中英对照标准答案 */
             renderExamQA(qaList) +
@@ -978,17 +1035,77 @@
       var modeSlot = document.getElementById('edModeSlot');
       if (noteBody) applyKatex(noteBody);
 
-      /* 跳转辅助 */
+      /* 跳转辅助（自动展开目标折叠卡并滚到标题顶部） */
       function jumpToId(targetId) {
         var t = document.getElementById(targetId);
         if (!t) return;
-        var det = t.closest('details');
+        if (t.tagName === 'DETAILS') t.open = true;
+        var det = t.parentElement ? t.parentElement.closest('details') : null;
         while (det) { det.open = true; det = det.parentElement ? det.parentElement.closest('details') : null; }
-        t.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        t.scrollIntoView({ behavior: 'smooth', block: 'start' });
         t.classList.remove('ed-fig-pulse');
         void t.offsetWidth;
         t.classList.add('ed-fig-pulse');
       }
+
+      /* 始终可见的「本课 PPT / 知识点一键定位地图」（按页面实际 PPT 顺序聚合所有讲义、Lecture 图解与概念） */
+      var pptMapEntries = [];
+      (function buildPptMap() {
+        var slot = document.getElementById('edPptMapSlot');
+        if (!slot) return;
+        function addFrom(selector, kind, tagText) {
+          app.querySelectorAll(selector).forEach(function (el) {
+            var id = el.id;
+            if (!id) return;
+            var sum = el.querySelector(':scope > summary');
+            var label = sum ? sum.textContent.replace(/\s+/g, ' ').trim() : (el.textContent || '').trim().slice(0, 40);
+            label = label
+              .replace(/^▸\s*/, '')
+              .replace(/(\d+\s*条\s*·\s*点开阅读|○\s*看懂了|✓\s*已搞懂|🔥\s*必考必会|📊\s*含矢量图解|\d+\s*步破题|✓\s*[^·]+$)/g, '')
+              .replace(/^§\d+\s*/, '')
+              .replace(/\s+/g, ' ')
+              .trim();
+            if (!label) return;
+            var isMust = el.classList.contains('bi-concept-mustknow');
+            var badge = isMust ? '🔥 必考' : (kind === 'graphic' && /Lecture/i.test(label) ? '📽️ Lecture' : tagText);
+            pptMapEntries.push({
+              id: id,
+              kind: isMust ? 'must' : kind,
+              badge: badge,
+              label: label.length > 42 ? (label.slice(0, 42) + '…') : label,
+              haystack: (label + ' ' + (el.textContent || '')).replace(/\s+/g, ' ').toLowerCase()
+            });
+          });
+        }
+        if (pptOrder) {
+          addFrom('#edBiNotes details.ed-bi-notes-sec', 'notes', '📽️ 讲义');
+          addFrom('#edNoteBody details.ed-topic-acc', 'graphic', '📊 课堂');
+          addFrom('#edBiConcepts details.bi-concept-acc', 'concept', '📌 概念');
+        } else {
+          addFrom('#edBiConcepts details.bi-concept-acc', 'concept', '📌 概念');
+          addFrom('#edBiNotes details.ed-bi-notes-sec', 'notes', '📽️ 讲义');
+          addFrom('#edNoteBody details.ed-topic-acc', 'graphic', '📊 课堂');
+        }
+        if (!pptMapEntries.length) return;
+        slot.innerHTML =
+          '<details class="ed-ppt-map" open>' +
+            '<summary>' +
+              '<span>🧭 <b>本课 PPT / 知识点一键定位地图</b>（共 ' + pptMapEntries.length + ' 项 · 按' + (pptOrder ? '讲义/PPT 顺序' : '必考优先') + ' · 点击任意一项自动展开直达）</span>' +
+              '<span id="edPptMapStatus" class="ed-ppt-map-status"></span>' +
+            '</summary>' +
+            '<div class="ed-ppt-map-chips" id="edPptMapChips">' +
+              pptMapEntries.map(function (m, idx) {
+                return '<button type="button" class="ed-ppt-chip ed-ppt-kind-' + esc(m.kind) + '" data-map-idx="' + idx + '" data-jump="' + esc(m.id) + '">' +
+                  '<span class="ed-ppt-tag">' + esc(m.badge) + '</span>' +
+                  '<span>' + esc(m.label) + '</span>' +
+                '</button>';
+              }).join('') +
+            '</div>' +
+          '</details>';
+        slot.querySelectorAll('[data-jump]').forEach(function (btn) {
+          btn.addEventListener('click', function () { jumpToId(btn.getAttribute('data-jump')); });
+        });
+      })();
 
       if (noteMode === 'mindmap' && modeSlot) {
         var mmHeads = noteBody ? extractHeadings(noteBody) : [];
@@ -1169,6 +1286,15 @@
       var tutBody = document.getElementById('edTutBody');
       if (tutBody) applyKatex(tutBody);
 
+      /* 按 PPT 顺序 vs 必考优先 一键切换 */
+      var pptBtn = document.getElementById('edTogglePptOrder');
+      if (pptBtn) pptBtn.addEventListener('click', function () {
+        pptOrder = !pptOrder;
+        try { localStorage.setItem('liora-ppt-order', pptOrder ? '1' : '0'); } catch (e) {}
+        api.toast(pptOrder ? '📽️ 已切换为「按 PPT / 讲义章节顺序」排列' : '🔥 已切换为「必考概念置顶」排列');
+        draw();
+      });
+
       /* ADHD 舒缓逐卡模式开关 + 一次只开一张手风琴 + 概念微进度勾选 + 全部展开/收起 */
       var adhdBtn = document.getElementById('edToggleAdhd');
       if (adhdBtn) adhdBtn.addEventListener('click', function () {
@@ -1293,11 +1419,36 @@
           if (cntEl) cntEl.textContent = '第 ' + (curHit + 1) + ' / ' + hits.length + ' 处';
         }
 
+        function updateMapFilter(q) {
+          var mapStatus = document.getElementById('edPptMapStatus');
+          var chips = app.querySelectorAll('#edPptMapChips .ed-ppt-chip');
+          if (!chips.length) return;
+          var s = String(q || '').trim().toLowerCase();
+          if (!s) {
+            chips.forEach(function (ch) { ch.classList.remove('hit', 'dim'); });
+            if (mapStatus) mapStatus.textContent = '';
+            return;
+          }
+          var toks = s.split(/[\s,，、/]+/).filter(Boolean);
+          var matched = 0;
+          chips.forEach(function (ch) {
+            var idx = Number(ch.getAttribute('data-map-idx'));
+            var ent = pptMapEntries[idx];
+            var ok = ent && toks.every(function (tk) { return ent.haystack.indexOf(tk) !== -1; });
+            ch.classList.toggle('hit', !!ok);
+            ch.classList.toggle('dim', !ok);
+            if (ok) matched++;
+          });
+          if (mapStatus) mapStatus.textContent = matched ? ('🎯 命中 ' + matched + ' 个知识点（已高亮）') : '未匹配到知识点';
+        }
+
         function runFind(qText) {
           clearHits();
           var q = String(qText || '').trim();
-          if (q.length < 2) return;
-          var toks = q.split(/[\s,，、/]+/).filter(function (x) { return x.length >= 2; });
+          updateMapFilter(q);
+          var hasZh = /[\u4e00-\u9fa5]/.test(q);
+          if (!q || (!hasZh && q.length < 2)) return;
+          var toks = q.split(/[\s,，、/]+/).filter(function (x) { return /[\u4e00-\u9fa5]/.test(x) ? x.length >= 1 : x.length >= 2; });
           if (!toks.length) toks = [q];
           var pat = new RegExp('(' + toks.map(escRe).join('|') + ')', 'gi');
           var scopes = [
@@ -1363,7 +1514,7 @@
         });
         if (prevBtn) prevBtn.addEventListener('click', function () { focusHit(curHit - 1); });
         if (nextBtn) nextBtn.addEventListener('click', function () { focusHit(curHit + 1); });
-        if (clrBtn) clrBtn.addEventListener('click', function () { inp.value = ''; clearHits(); });
+        if (clrBtn) clrBtn.addEventListener('click', function () { inp.value = ''; clearHits(); updateMapFilter(''); inp.focus(); });
 
         /* 若从顶部全站搜索带 ?q=... 跳转过来，自动填入并滚动高亮直达！ */
         var urlQ = new URLSearchParams(location.hash.split('?')[1] || '').get('q');
