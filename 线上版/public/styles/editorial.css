@@ -1650,51 +1650,238 @@ body.ed-immersive .ed-imm-bar { display: inline-flex; }
 }
 
 .ed-bi-notes-wrap {
-  margin: 0 0 18px;
+  margin: 0 0 20px;
   display: flex;
   flex-direction: column;
   gap: 12px;
 }
 .ed-bi-notes-sec {
-  background: #fff;
-  border: 1px solid var(--line);
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
   border-radius: 12px;
   overflow: hidden;
-  box-shadow: var(--shadow-xs);
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
 }
 .ed-bi-notes-sec > summary {
   cursor: pointer;
   list-style: none;
-  padding: 11px 16px;
-  background: linear-gradient(180deg, #fafcff, #f2f6fc);
-  border-bottom: 1px solid var(--line-2);
-  font-family: var(--serif);
-  font-size: 15px;
+  padding: 13px 20px;
+  background: #fafbfd;
+  border-bottom: 1px solid transparent;
+  font-family: -apple-system, "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+  font-size: 15.5px;
   font-weight: 700;
-  color: var(--navy-900);
+  color: #0f172a;
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 8px;
+  gap: 10px;
+  text-align: left;
+  transition: background 0.14s;
+}
+.ed-bi-notes-sec[open] > summary {
+  border-bottom-color: #e6ecf4;
+  background: #f8fafc;
+}
+.ed-bi-notes-sec > summary:hover {
+  background: #f3f7fc;
 }
 .ed-bi-notes-sec > summary::-webkit-details-marker { display: none; }
 .ed-bi-notes-sec > summary::before {
   content: "▾";
-  color: var(--gold-deep);
-  margin-right: 6px;
+  color: #64748b;
+  font-size: 13px;
+  flex-shrink: 0;
 }
 .ed-bi-notes-sec:not([open]) > summary::before { content: "▸"; }
+.ed-sec-sum-title {
+  flex: 1 1 auto;
+  min-width: 0;
+  text-align: left;
+  color: #0f172a;
+}
+.ed-sec-idx {
+  color: var(--navy-700);
+  font-weight: 700;
+  margin-right: 2px;
+}
 .ed-bi-notes-body {
-  padding: 12px 16px;
+  padding: 8px 24px 18px;
+  background: #ffffff;
+}
+
+/* 清晰层级大纲阅读排版（去套娃灰框、强加粗重点、跨 Windows/Mac 无碎国旗） */
+.ed-doc-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.ed-doc-item {
+  position: relative;
+  padding: 13px 0 13px 22px;
+  border-bottom: 1px solid #eef2f6;
+}
+.ed-doc-item:last-child {
+  border-bottom: none;
+  padding-bottom: 4px;
+}
+.ed-doc-item::before {
+  content: "";
+  position: absolute;
+  left: 3px;
+  top: 22px;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  border: 1.6px solid #475569;
+  background: #fff;
+}
+.ed-doc-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 6px;
+}
+.ed-doc-term {
+  font-size: 15.5px;
+  font-weight: 700;
+  color: #0f172a;
+  line-height: 1.5;
+}
+.ed-doc-ref {
+  font-size: 11.5px;
+  font-weight: 600;
+  color: #64748b;
+  background: #f1f5f9;
+  padding: 2px 8px;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+.ed-doc-lead {
+  font-size: 15px;
+  font-weight: 700;
+  color: #0f172a;
+}
+.ed-doc-body {
+  font-size: 15px;
+  color: #2c3a4b;
+  line-height: 1.82;
+}
+.ed-doc-body strong {
+  color: #0f172a;
+  font-weight: 700;
+}
+.ed-doc-item.ed-doc-callout {
+  margin: 8px 0;
+  padding: 11px 16px;
+  border-radius: 0 9px 9px 0;
+  border-bottom: none;
+  border-left: 3px solid #c99b3b;
+  background: #fdfbf5;
+}
+.ed-doc-item.ed-doc-callout::before {
+  display: none;
+}
+.ed-doc-callout-lbl {
+  color: #8a5b0c;
+  font-size: 14.5px;
+  font-weight: 700;
+}
+.ed-doc-sub {
+  list-style: none;
+  margin: 4px 0 0;
+  padding: 0;
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 7px;
 }
-.ed-bi-notes-body .bi-pair {
-  padding: 9px 12px;
-  border-radius: 9px;
-  background: var(--surface-2);
-  border: 1px solid var(--line-2);
+.ed-doc-sub > li {
+  position: relative;
+  padding: 2px 0 2px 20px !important;
+  background: transparent !important;
+  border: none !important;
+  border-radius: 6px;
+  font-size: 15px !important;
+  line-height: 1.8 !important;
+  width: 100%;
+  max-width: none !important;
+  box-sizing: border-box;
+}
+.ed-doc-sub > li::before {
+  content: "";
+  position: absolute;
+  left: 3px;
+  top: 12px;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  border: 1.4px solid #94a3b8;
+  background: #fff;
+}
+.ed-doc-sub > li.bi-en {
+  color: #111827;
+  font-weight: 450;
+}
+.ed-doc-sub > li.bi-zh {
+  color: #334155;
+}
+.bi-lang-tag {
+  display: inline-block;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  padding: 1px 6px;
+  margin-right: 5px;
+  border-radius: 5px;
+  vertical-align: 1px;
+}
+.bi-lang-tag.en {
+  background: #eef4fb;
+  color: #1e4273;
+  border: 1px solid #d4e2f3;
+}
+.bi-zh-lbl {
+  color: #0f172a;
+  font-weight: 700;
+}
+/* 保持「看中文背英文」遮罩模式在新大纲下依然清晰可用 */
+.ed-bi-recall .ed-doc-sub > li.bi-en {
+  background: var(--navy-900) !important;
+  color: transparent !important;
+  padding: 8px 14px !important;
+  border-left: 3px solid var(--gold) !important;
+}
+.ed-bi-recall .ed-doc-sub > li.bi-en .bi-lang-tag {
+  opacity: 0;
+}
+.ed-bi-recall .ed-doc-sub > li.bi-en::before {
+  content: "🧠 点击翻开英文原句核对";
+  position: absolute;
+  left: 14px;
+  top: 7px;
+  width: auto;
+  height: auto;
+  border: none;
+  border-radius: 0;
+  background: transparent;
+  color: #f6e7c1;
+  font-size: 12.5px;
+  font-weight: 600;
+}
+.ed-bi-recall .ed-doc-sub > li.bi-en.revealed {
+  background: #fdf7e7 !important;
+  color: #111827 !important;
+}
+.ed-bi-recall .ed-doc-sub > li.bi-en.revealed .bi-lang-tag {
+  opacity: 1;
+}
+.ed-bi-recall .ed-doc-sub > li.bi-en.revealed::before {
+  content: none;
+}
+.bi-acc-body {
+  padding: 14px 22px 18px !important;
+  background: #ffffff;
 }
 
 /* 可折叠图解与例题分节卡（告别 63KB 平铺文字墙） */

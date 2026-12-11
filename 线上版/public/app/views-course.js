@@ -393,10 +393,10 @@
                 return '<details class="bi-bullet-acc"' + (adhdOn ? '' : ' open') + '>' +
                   '<summary>' + esc(b.label) + '</summary>' +
                   '<div class="bi-bullet-body">' +
-                    '<div class="bi-pair">' +
-                      '<div class="bi-en">🇬🇧 ' + bEn + '</div>' +
-                      '<div class="bi-zh">🇨🇳 ' + bZh + '</div>' +
-                    '</div>' +
+                    '<ul class="ed-doc-sub">' +
+                      '<li class="bi-en"><span class="bi-lang-tag en">English</span> ' + bEn + '</li>' +
+                      '<li class="bi-zh"><strong class="bi-zh-lbl">中文解释：</strong>' + bZh + '</li>' +
+                    '</ul>' +
                   '</div>' +
                 '</details>';
               }).join('') +
@@ -419,10 +419,10 @@
               '</span>' +
             '</summary>' +
             '<div class="bi-acc-body">' +
-              '<div class="bi-pair">' +
-                '<div class="bi-en">🇬🇧 ' + enHtml + '</div>' +
-                '<div class="bi-zh">🇨🇳 ' + zhHtml + '</div>' +
-              '</div>' +
+              '<ul class="ed-doc-sub">' +
+                '<li class="bi-en"><span class="bi-lang-tag en">English</span> ' + enHtml + '</li>' +
+                '<li class="bi-zh"><strong class="bi-zh-lbl">中文解释：</strong>' + zhHtml + '</li>' +
+              '</ul>' +
               svgBlock +
               bulletsHtml +
             '</div>' +
@@ -432,30 +432,87 @@
     '</div>';
   }
 
-  /* 将 week.notesHtml 中的双语段落/要点拆分成严格「上行英文 .bi-en + 下行中文 .bi-zh」结构化卡片 */
-  function splitEnZhText(plainText) {
-    var s = String(plainText || '').replace(/\s+/g, ' ').trim();
-    if (!s) return { en: '', zh: '' };
-    var firstZh = s.search(/[\u4e00-\u9fa5]/);
-    if (firstZh < 0) return { en: s, zh: '' };
-    if (firstZh === 0) return { en: '', zh: s };
-    /* 往前寻找紧贴中文前的英文句末标点（. ! ?）作为最自然的双语分界点 */
-    var prefix = s.slice(0, firstZh);
-    var splitAt = -1;
-    var lastDot = Math.max(prefix.lastIndexOf('. '), prefix.lastIndexOf('? '), prefix.lastIndexOf('! '));
-    if (lastDot >= 12) {
-      splitAt = lastDot + 1;
-    } else if (prefix.trim().length >= 18) {
-      /* 若没有句号但前半段主要是英文，也在中文起点处切开 */
-      splitAt = firstZh;
-      /* 如果中文紧跟在 "（" 后面且前面有个短英文词（如 "<strong>law of demand</strong>（需求定律）"），退回到前一句末 */
-      var parenCut = prefix.lastIndexOf('(');
-      if (parenCut > 12 && prefix.length - parenCut < 24) splitAt = firstZh;
+  /* 安全保留节点内 <strong> 粗体强调（避免 textContent 把加粗重点全抹掉） */
+  function safeInlineStrongHtml(node) {
+    var out = '';
+    Array.prototype.slice.call(node.childNodes || []).forEach(function (ch) {
+      if (ch.nodeType === 3) {
+        out += esc(ch.nodeValue || '');
+      } else if (ch.nodeType === 1) {
+        var t = ch.tagName;
+        if (t === 'STRONG' || t === 'B') out += '<strong>' + safeInlineStrongHtml(ch) + '</strong>';
+        else if (t === 'CODE') out += '<code>' + esc(ch.textContent || '') + '</code>';
+        else if (t === 'EM' || t === 'I') out += '<em>' + safeInlineStrongHtml(ch) + '</em>';
+        else if (t === 'BR') out += ' ';
+        else out += safeInlineStrongHtml(ch);
+      }
+    });
+    return out.replace(/\s+/g, ' ').trim();
+  }
+
+  /* 严格按完整句界拆分英中双语，绝不在 "(" / "/" / 术语名中间硬截断 */
+  function parseRichNoteNode(node) {
+    var fullText = (node.textContent || '').replace(/\s+/g, ' ').trim();
+    if (!fullText || fullText.length <= 3) return null;
+
+    /* Pattern A: 官方定义 + <q> 英文原句 + <small> 幻灯片页码 */
+    var qEl = node.querySelector && node.querySelector('q');
+    if (qEl) {
+      var stEl = node.querySelector('strong, b');
+      var smEl = node.querySelector('small');
+      var termA = stEl ? (stEl.textContent || '').replace(/\s*[·\-—]\s*Definition\s*$/i, '').trim() : '';
+      var enA = (qEl.textContent || '').replace(/\s+/g, ' ').trim();
+      var refA = smEl ? (smEl.textContent || '').replace(/\s+/g, ' ').trim() : '';
+      return { kind: 'def', term: termA, ref: refA, en: enA, zh: '' };
     }
-    if (splitAt > 0) {
-      return { en: s.slice(0, splitAt).trim(), zh: s.slice(splitAt).trim() };
+
+    /* Pattern B: 英文整句 + <strong>术语</strong>（中文）：中文解释 */
+    var firstStrong = node.querySelector && node.querySelector('strong, b');
+    var firstZh = fullText.search(/[\u4e00-\u9fa5]/);
+    if (firstZh > 0) {
+      var beforeZh = fullText.slice(0, firstZh);
+      /* 仅当中文前存在完整的英文句子（以 . / ? / ! 结尾且长度 >= 24）才拆成英/中两层 */
+      var sentEnd = Math.max(beforeZh.lastIndexOf('. '), beforeZh.lastIndexOf('? '), beforeZh.lastIndexOf('! '));
+      if (sentEnd >= 24) {
+        var enPart = fullText.slice(0, sentEnd + 1).trim();
+        var restPart = fullText.slice(sentEnd + 1).trim();
+        /* 提取 restPart 开头的「术语（中文）：」作为清晰主标题 */
+        var colM = restPart.match(/^([^：:]{2,72})[：:]\s*([\s\S]+)$/);
+        if (colM && !/[。！？]/.test(colM[1])) {
+          return {
+            kind: 'bilingual',
+            term: colM[1].trim(),
+            en: enPart,
+            zh: colM[2].trim()
+          };
+        }
+        return { kind: 'bilingual', term: '', en: enPart, zh: restPart };
+      }
     }
-    return { en: '', zh: s };
+
+    /* Pattern C: 纯英文整句（无中文） */
+    if (firstZh < 0) {
+      var enCol = fullText.match(/^([^:]{2,56}):\s+([\s\S]+)$/);
+      if (enCol && !/[.?!]/.test(enCol[1])) {
+        return { kind: 'lead', lead: enCol[1].trim(), body: enCol[2].trim(), isEn: true };
+      }
+      return { kind: 'bilingual', term: '', en: fullText, zh: '' };
+    }
+
+    /* Pattern D: 「术语（中文）：解释」或「情境 / 例题 / 注意：正文」——绝不截断括号！ */
+    var colonM = fullText.match(/^([^：:]{2,64})[：:]\s*([\s\S]+)$/);
+    if (colonM && !/[。！？]/.test(colonM[1])) {
+      var leadTxt = colonM[1].trim();
+      var bodyTxt = colonM[2].trim();
+      var isCallout = /^(情境|例题|Lecture\s*例题|注意|易错|公式|提示|步骤|口诀|核心结论)/.test(leadTxt);
+      return { kind: isCallout ? 'callout' : 'lead', lead: leadTxt, body: bodyTxt, isEn: false };
+    }
+
+    /* Pattern E: 普通中文段落（保留原有 <strong> 强调） */
+    return {
+      kind: 'prose',
+      html: firstStrong ? safeInlineStrongHtml(node) : esc(fullText)
+    };
   }
 
   function renderStructuredBilingualNotes(notesHtml, isCloze, isRecall, glossTerms, adhdOn) {
@@ -473,17 +530,17 @@
         sections.push(cur);
       } else {
         if (!cur) {
-          cur = { title: '双语笔记要点 · Bilingual Notes', items: [] };
+          cur = { title: '讲义重点精讲 · Lecture Notes', items: [] };
           sections.push(cur);
         }
         if (tag === 'UL' || tag === 'OL') {
-          node.querySelectorAll('li').forEach(function (li) {
-            var txt = li.textContent.replace(/\s+/g, ' ').trim();
-            if (txt.length > 4) cur.items.push(splitEnZhText(txt));
+          node.querySelectorAll(':scope > li').forEach(function (li) {
+            var parsed = parseRichNoteNode(li);
+            if (parsed) cur.items.push(parsed);
           });
         } else {
-          var ptxt = node.textContent.replace(/\s+/g, ' ').trim();
-          if (ptxt.length > 4) cur.items.push(splitEnZhText(ptxt));
+          var parsedP = parseRichNoteNode(node);
+          if (parsedP) cur.items.push(parsedP);
         }
       }
     });
@@ -493,7 +550,7 @@
 
     return '<div class="ed-bi-notes-wrap" id="edBiNotes">' +
       '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">' +
-        '<h3 style="margin:0;font-family:var(--serif);font-size:16px;color:var(--navy-900)">🌐 本周双语结构化精讲 · Bilingual Notes（点击小节逐块展开）</h3>' +
+        '<h3 style="margin:0;font-family:var(--serif);font-size:16px;color:var(--navy-900)">📖 本周讲义同步精讲 · Lecture Notes（清晰大纲排版 · 点击小节展开）</h3>' +
         '<div style="display:flex;gap:6px">' +
           '<button type="button" class="ed-btn ed-btn-sm" id="edBnExpandAll">展开全部</button>' +
           '<button type="button" class="ed-btn ed-btn-sm" id="edBnCollapseAll">收起全部</button>' +
@@ -501,18 +558,55 @@
       '</div>' +
       sections.map(function (sec, si) {
         var rowsHtml = sec.items.map(function (it) {
-          var enOut = it.en ? ((isCloze && !isRecall) ? makeClozeEn(it.en, sec.title, glossTerms) : esc(it.en)) : '';
-          var zhOut = it.zh ? (isCloze ? makeClozeZh(it.zh, sec.title) : esc(it.zh)) : '';
-          return '<div class="bi-pair">' +
-            (enOut ? '<div class="bi-en">🇬🇧 ' + enOut + '</div>' : '') +
-            (zhOut ? '<div class="bi-zh">🇨🇳 ' + zhOut + '</div>' : '') +
-          '</div>';
+          if (it.kind === 'def') {
+            var defEn = (isCloze && !isRecall) ? makeClozeEn(it.en, it.term || sec.title, glossTerms) : esc(it.en);
+            return '<li class="ed-doc-item">' +
+              '<div class="ed-doc-head">' +
+                '<span class="ed-doc-term">' + esc(it.term || 'Definition') + '</span>' +
+                (it.ref ? '<span class="ed-doc-ref">' + esc(it.ref) + '</span>' : '') +
+              '</div>' +
+              '<ul class="ed-doc-sub">' +
+                '<li class="bi-en"><span class="bi-lang-tag en">English</span> ' + defEn + '</li>' +
+              '</ul>' +
+            '</li>';
+          }
+          if (it.kind === 'bilingual') {
+            var enOut = it.en ? ((isCloze && !isRecall) ? makeClozeEn(it.en, it.term || sec.title, glossTerms) : esc(it.en)) : '';
+            var zhOut = it.zh ? (isCloze ? makeClozeZh(it.zh, it.term || sec.title) : esc(it.zh)) : '';
+            return '<li class="ed-doc-item">' +
+              (it.term ? '<div class="ed-doc-head"><span class="ed-doc-term">' + esc(it.term) + '</span></div>' : '') +
+              '<ul class="ed-doc-sub' + (it.term ? '' : ' no-head') + '">' +
+                (enOut ? '<li class="bi-en"><span class="bi-lang-tag en">English</span> ' + enOut + '</li>' : '') +
+                (zhOut ? '<li class="bi-zh"><strong class="bi-zh-lbl">中文解释：</strong>' + zhOut + '</li>' : '') +
+              '</ul>' +
+            '</li>';
+          }
+          if (it.kind === 'callout') {
+            var cBody = isCloze ? makeClozeZh(it.body, it.lead) : esc(it.body);
+            return '<li class="ed-doc-item ed-doc-callout">' +
+              '<strong class="ed-doc-callout-lbl">' + esc(it.lead) + '：</strong>' +
+              '<span class="ed-doc-body">' + cBody + '</span>' +
+            '</li>';
+          }
+          if (it.kind === 'lead') {
+            var lBody = it.isEn
+              ? ((isCloze && !isRecall) ? makeClozeEn(it.body, it.lead, glossTerms) : esc(it.body))
+              : (isCloze ? makeClozeZh(it.body, it.lead) : esc(it.body));
+            return '<li class="ed-doc-item ed-doc-compact' + (it.isEn ? ' bi-en' : '') + '">' +
+              '<strong class="ed-doc-lead">' + esc(it.lead) + (it.isEn ? ': ' : '：') + '</strong>' +
+              '<span class="ed-doc-body">' + lBody + '</span>' +
+            '</li>';
+          }
+          return '<li class="ed-doc-item ed-doc-prose"><span class="ed-doc-body">' + it.html + '</span></li>';
         }).join('');
         /* ADHD 舒缓模式下默认收起，避免一次扑面而来几十行字 */
         var openAttr = adhdOn ? '' : ' open';
         return '<details class="ed-bi-notes-sec" id="bi-note-sec-' + si + '"' + openAttr + '>' +
-          '<summary><span>' + esc(sec.title) + '</span><span class="ed-badge">' + sec.items.length + ' 条 · 点开阅读</span></summary>' +
-          '<div class="ed-bi-notes-body">' + rowsHtml + '</div>' +
+          '<summary>' +
+            '<span class="ed-sec-sum-title"><span class="ed-sec-idx">' + (si + 1) + '.</span> ' + esc(sec.title) + '</span>' +
+            '<span class="ed-badge">' + sec.items.length + ' 条</span>' +
+          '</summary>' +
+          '<div class="ed-bi-notes-body"><ul class="ed-doc-list">' + rowsHtml + '</ul></div>' +
         '</details>';
       }).join('') +
     '</div>';
@@ -568,10 +662,10 @@
     '<div class="ed-exam-qa">' +
       qaList.map(function (q, idx) {
         var ptsHtml = (q.points || []).map(function (p, pi) {
-          return '<div class="bi-pair">' +
-            '<div class="bi-en"><b>(' + (pi + 1) + ') 🇬🇧</b> ' + esc(p.en) + '</div>' +
-            '<div class="bi-zh">🇨🇳 ' + esc(p.zh) + '</div>' +
-          '</div>';
+          return '<ul class="ed-doc-sub no-head">' +
+            '<li class="bi-en"><span class="bi-lang-tag en">(' + (pi + 1) + ') EN</span> ' + esc(p.en) + '</li>' +
+            '<li class="bi-zh"><strong class="bi-zh-lbl">中文解析：</strong>' + esc(p.zh) + '</li>' +
+          '</ul>';
         }).join('');
         var kwHtml = (q.keywords && q.keywords.length)
           ? '<div class="ed-qa-kws"><span>🔑 英文采分关键词：</span>' + q.keywords.map(function (k) {
@@ -583,8 +677,8 @@
             '<span class="ed-qa-num">必考大题 Q' + (idx + 1) + '</span>' +
             (q.tag ? '<span class="ed-qa-tag">' + esc(q.tag) + '</span>' : '') +
           '</div>' +
-          '<div class="ed-qa-q-en">🇬🇧 ' + esc(q.qEn) + '</div>' +
-          '<div class="ed-qa-q-zh">🇨🇳 ' + esc(q.qZh) + '</div>' +
+          '<div class="ed-qa-q-en"><span class="bi-lang-tag en">EN</span> ' + esc(q.qEn) + '</div>' +
+          '<div class="ed-qa-q-zh"><strong class="bi-zh-lbl">题意：</strong>' + esc(q.qZh) + '</div>' +
           '<details class="ed-qa-details">' +
             '<summary>▶ 点击展开中英对照高分标准答案与采分点</summary>' +
             '<div class="ed-qa-points">' + ptsHtml + '</div>' +
@@ -1032,8 +1126,14 @@
       });
 
       var noteBody = document.getElementById('edNoteBody');
+      var biNotesEl = document.getElementById('edBiNotes');
+      var biConceptsEl = document.getElementById('edBiConcepts');
       var modeSlot = document.getElementById('edModeSlot');
       if (noteBody) applyKatex(noteBody);
+      if (course.id === 'mathematics') {
+        if (biNotesEl) applyKatex(biNotesEl);
+        if (biConceptsEl) applyKatex(biConceptsEl);
+      }
 
       /* 跳转辅助（自动展开目标折叠卡并滚到标题顶部） */
       function jumpToId(targetId) {
