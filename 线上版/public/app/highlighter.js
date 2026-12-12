@@ -61,7 +61,7 @@
   function currentPageKey() {
     var path = location.pathname || '/';
     if (path === '/' || path === '/index.html') {
-      return (location.hash || '#/').split('?')[0] || '#/';
+      return document.querySelector('#week-one,#subject-room')?.dataset.pageKey || (location.hash || '#/').split('?')[0] || '#/';
     }
     return path;
   }
@@ -83,7 +83,7 @@
   }
 
   function getContentRoot() {
-    return document.getElementById('app') || document.querySelector('main') || document.body;
+    return document.querySelector('#week-one #body,#subject-room #roomText') || document.getElementById('app') || document.querySelector('main') || document.body;
   }
 
   function isExcludedElement(el) {
@@ -114,26 +114,17 @@
 
   async function apiFetchStudy() {
     if (window.LioraStudyApi && typeof window.LioraStudyApi.loadStudy === 'function') {
-      return await window.LioraStudyApi.loadStudy(true);
+      return await window.LioraStudyApi.loadStudy();
     }
-    var r = await fetch('/__api/study', { credentials: 'same-origin', headers: { Accept: 'application/json' } });
-    if (!r.ok) return { annotations: [] };
-    return await r.json();
+    return window.LioraSession.request('/__api/study');
   }
 
   async function apiPostAnnotation(payload) {
     if (window.LioraStudyApi && typeof window.LioraStudyApi.saveAnnotation === 'function') {
       return await window.LioraStudyApi.saveAnnotation(payload);
     }
-    var r = await fetch('/__api/study/annotations', {
-      method: 'POST',
-      credentials: 'same-origin',
-      headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-      body: JSON.stringify(payload)
-    });
-    var j = await r.json().catch(function () { return {}; });
-    if (!r.ok || j.ok === false) throw new Error(j.error || '保存失败');
-    return j;
+    const sync = window.LioraSession;
+    return sync.write('study',() => sync.post('/__api/study/annotations',payload));
   }
 
   /* 收集容器内所有可高亮文本节点及线性偏移表 */
@@ -356,7 +347,7 @@
       var res = await apiPostAnnotation(payload);
       var saved = res.item || Object.assign({ id: 'hl_' + Date.now() }, payload);
       annotationsMap[saved.id] = saved;
-      wrapMatch(getContentRoot(), saved);
+      if (currentPageKey() === payload.route) wrapMatch(getContentRoot(), saved);
       notify(note ? '已画高光并保存批注到云端' : '已保存高光到云端');
     } catch (e) {
       notify(e.message || '保存高光失败');

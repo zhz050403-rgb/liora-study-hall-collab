@@ -1,0 +1,630 @@
+{
+  "term1:2": {
+    "en": "Double entry",
+    "zh": "从交易找账户",
+    "type": "journal",
+    "lead": "The accounting equation stays in balance.",
+    "demo": "业主投入现金 $3,000，作为创业资本。",
+    "left": "Cash at Bank",
+    "right": "Capital",
+    "value": "3000",
+    "check": "现金属于资产，增加记借方。业主投入使权益增加，记贷方。",
+    "slides": [
+      "data-chunks/rooms/slides/u3-01.jpg",
+      "data-chunks/rooms/slides/u3-02.jpg",
+      "data-chunks/rooms/slides/u3-03.jpg",
+      "data-chunks/rooms/slides/u3-04.jpg",
+      "data-chunks/rooms/slides/u3-05.jpg",
+      "data-chunks/rooms/slides/u3-06.jpg",
+      "data-chunks/rooms/slides/u3-07.jpg",
+      "data-chunks/rooms/slides/u3-08.jpg",
+      "data-chunks/rooms/slides/u3-09.jpg",
+      "data-chunks/rooms/slides/u3-10.jpg",
+      "data-chunks/rooms/slides/u3-11.jpg",
+      "data-chunks/rooms/slides/u3-12.jpg",
+      "data-chunks/rooms/slides/u3-13.jpg",
+      "data-chunks/rooms/slides/u3-14.jpg",
+      "data-chunks/rooms/slides/u3-15.jpg",
+      "data-chunks/rooms/slides/u3-16.jpg",
+      "data-chunks/rooms/slides/u3-17.jpg",
+      "data-chunks/rooms/slides/u3-18.jpg",
+      "data-chunks/rooms/slides/u3-19.jpg",
+      "data-chunks/rooms/slides/u3-20.jpg",
+      "data-chunks/rooms/slides/u3-21.jpg",
+      "data-chunks/rooms/slides/u3-22.jpg",
+      "data-chunks/rooms/slides/u3-23.jpg",
+      "data-chunks/rooms/slides/u3-24.jpg",
+      "data-chunks/rooms/slides/u3-25.jpg",
+      "data-chunks/rooms/slides/u3-26.jpg",
+      "data-chunks/rooms/slides/u3-27.jpg",
+      "data-chunks/rooms/slides/u3-28.jpg",
+      "data-chunks/rooms/slides/u3-29.jpg",
+      "data-chunks/rooms/slides/u3-30.jpg",
+      "data-chunks/rooms/slides/u3-31.jpg",
+      "data-chunks/rooms/slides/u3-32.jpg",
+      "data-chunks/rooms/slides/u3-33.jpg",
+      "data-chunks/rooms/slides/u3-34.jpg",
+      "data-chunks/rooms/slides/u3-35.jpg",
+      "data-chunks/rooms/slides/u3-36.jpg",
+      "data-chunks/rooms/slides/u3-37.jpg",
+      "data-chunks/rooms/slides/u3-38.jpg"
+    ],
+    "captions": [
+      "复式记账与交易分析",
+      "学习目标",
+      "会计要素",
+      "资产",
+      "流动与非流动资产",
+      "负债",
+      "流动与非流动负债",
+      "分类的意义",
+      "术语回顾",
+      "收入 · Revenue",
+      "费用 · Expenses",
+      "业主权益 · Equity",
+      "业主权益",
+      "资本",
+      "要素与财务报表",
+      "重要术语",
+      "应付账款",
+      "应收账款与客户",
+      "应付账款与供应商",
+      "存货定义",
+      "存货记录",
+      "扩展会计等式",
+      "收入与费用",
+      "什么是账户",
+      "T 形账户",
+      "栏式账户",
+      "科目表",
+      "科目表示例",
+      "回顾复式记账",
+      "交易的双重影响",
+      "复式记账总结",
+      "另一种记忆方法",
+      "记账规则",
+      "交易分析",
+      "分析步骤",
+      "交易分析例一",
+      "交易分析例二",
+      "下周预告"
+    ],
+    "guides": [
+      {
+        "end": 2,
+        "bc": 0,
+        "en": "Name the accounts before choosing a side.",
+        "zh": "先找出业务涉及哪些账户，再判断分别记在哪一边。"
+      },
+      {
+        "end": 5,
+        "bc": 1,
+        "en": "What makes this asset current or non-current?",
+        "zh": "看清资产将何时被使用或变现。把课件里的例子分到两列。"
+      },
+      {
+        "end": 9,
+        "bc": 2,
+        "en": "When must the obligation be settled?",
+        "zh": "把需要偿还的金额和到期时间分开记。为什么资产和负债都要按流动性分类？"
+      },
+      {
+        "end": 15,
+        "bc": 3,
+        "en": "Distinguish operating results from changes made by the owner.",
+        "zh": "收入和费用影响经营结果。投入和提款直接涉及业主权益。分别找一个例子。"
+      },
+      {
+        "end": 19,
+        "bc": 0,
+        "en": "Who owes money to whom?",
+        "zh": "先标出企业、客户和供应商。客户欠企业的钱记应收，企业欠供应商的钱记应付。"
+      },
+      {
+        "end": 21,
+        "bc": 1,
+        "en": "When does the inventory record change?",
+        "zh": "比较定期盘存和永续盘存，圈出存货记录更新的时点。"
+      },
+      {
+        "end": 23,
+        "bc": 4,
+        "en": "Trace each change through the expanded accounting equation.",
+        "zh": "把收入和费用放回扩展等式，检查它们对权益的影响方向。"
+      },
+      {
+        "end": 28,
+        "bc": 5,
+        "en": "Find the same account in two ledger formats.",
+        "zh": "用一个账户对照 T 形和栏式记录，找出日期、借方、贷方的位置。"
+      },
+      {
+        "end": 33,
+        "bc": 5,
+        "en": "Equal totals are only one check.",
+        "zh": "借贷合计相等只是第一步。还要依据账户类别检查增加和减少的方向。"
+      },
+      {
+        "end": 37,
+        "bc": 5,
+        "en": "Which accounts changed, and by how much?",
+        "zh": "依次写出账户、类别、增减和金额，再用等式检查每笔交易。"
+      },
+      {
+        "end": 38,
+        "bc": 0,
+        "en": "Prepare one transaction for the journal.",
+        "zh": "挑一笔业务写下借贷方向，下一周把它写进普通日记账。"
+      }
+    ]
+  },
+  "term1:3": {
+    "en": "Journal entries",
+    "zh": "把一笔交易记入日记账",
+    "type": "journal",
+    "lead": "Every entry needs a date, accounts, amounts and a short explanation.",
+    "demo": "2 月 4 日，用银行存款 $1,200 买入办公设备，当天付清。",
+    "left": "Office Equipment",
+    "right": "Cash at Bank",
+    "value": "1200",
+    "check": "设备增加，银行存款减少。都是资产账户，一增一减。",
+    "slides": [
+      "data-chunks/rooms/slides/u4-01.jpg",
+      "data-chunks/rooms/slides/u4-02.jpg",
+      "data-chunks/rooms/slides/u4-03.jpg",
+      "data-chunks/rooms/slides/u4-04.jpg",
+      "data-chunks/rooms/slides/u4-05.jpg",
+      "data-chunks/rooms/slides/u4-06.jpg",
+      "data-chunks/rooms/slides/u4-07.jpg",
+      "data-chunks/rooms/slides/u4-08.jpg",
+      "data-chunks/rooms/slides/u4-09.jpg",
+      "data-chunks/rooms/slides/u4-10.jpg",
+      "data-chunks/rooms/slides/u4-11.jpg",
+      "data-chunks/rooms/slides/u4-12.jpg",
+      "data-chunks/rooms/slides/u4-13.jpg",
+      "data-chunks/rooms/slides/u4-14.jpg",
+      "data-chunks/rooms/slides/u4-15.jpg",
+      "data-chunks/rooms/slides/u4-16.jpg",
+      "data-chunks/rooms/slides/u4-17.jpg",
+      "data-chunks/rooms/slides/u4-18.jpg",
+      "data-chunks/rooms/slides/u4-19.jpg",
+      "data-chunks/rooms/slides/u4-20.jpg",
+      "data-chunks/rooms/slides/u4-21.jpg",
+      "data-chunks/rooms/slides/u4-22.jpg",
+      "data-chunks/rooms/slides/u4-23.jpg",
+      "data-chunks/rooms/slides/u4-24.jpg",
+      "data-chunks/rooms/slides/u4-25.jpg",
+      "data-chunks/rooms/slides/u4-26.jpg",
+      "data-chunks/rooms/slides/u4-27.jpg",
+      "data-chunks/rooms/slides/u4-28.jpg"
+    ],
+    "captions": [
+      "日记账分录",
+      "学习目标",
+      "回顾会计循环",
+      "分录的定义",
+      "日期与账户",
+      "交易分析表",
+      "摘要",
+      "分录格式",
+      "付款条件",
+      "折扣概览",
+      "商业折扣",
+      "商业折扣示例",
+      "结算折扣",
+      "取得折扣",
+      "取得折扣示例",
+      "给予折扣",
+      "给予折扣示例",
+      "购货与退回一",
+      "购货与退回二",
+      "销售与退回一",
+      "销售与退回二",
+      "综合例题",
+      "识别交易",
+      "交易分析",
+      "写出分录",
+      "坏账",
+      "坏账分录",
+      "下周预告"
+    ],
+    "guides": [
+      {
+        "end": 3,
+        "bc": 0,
+        "en": "Where does the journal fit in the accounting cycle?",
+        "zh": "从交易凭证走到日记账。写出之前需要判断什么，之后记录会流向哪里。"
+      },
+      {
+        "end": 6,
+        "bc": 1,
+        "en": "Read the entry across the columns.",
+        "zh": "从左向右核对日期、科目和金额，再把每一行对应到交易分析表。"
+      },
+      {
+        "end": 8,
+        "bc": 2,
+        "en": "What happened in this transaction?",
+        "zh": "摘要应让下一位读者看出交易内容。用一句完整的话补上发生了什么。"
+      },
+      {
+        "end": 9,
+        "bc": 0,
+        "en": "Find the payment deadline.",
+        "zh": "先圈出发票日期、折扣期和最后付款日，再判断付款条件是否满足。"
+      },
+      {
+        "end": 12,
+        "bc": 0,
+        "en": "Which amount should be recorded on the invoice date?",
+        "zh": "商业折扣先改变交易价格。算出扣除折扣后的金额，再考虑如何记录。"
+      },
+      {
+        "end": 15,
+        "bc": 1,
+        "en": "Read the transaction from the buyer’s side.",
+        "zh": "先确认是买方还是卖方。把最初的应付款、实际付现和折扣分开。"
+      },
+      {
+        "end": 17,
+        "bc": 1,
+        "en": "Now switch to the seller’s side.",
+        "zh": "从卖方看，比较应收金额与实际收款。折扣由哪一方给予？"
+      },
+      {
+        "end": 21,
+        "bc": 0,
+        "en": "Reverse the relevant part of the original transaction.",
+        "zh": "先复原原交易，再标出退货改变了哪些账户以及多少金额。"
+      },
+      {
+        "end": 25,
+        "bc": 3,
+        "en": "Follow one transaction from account names to the completed entry.",
+        "zh": "选择同一天的一笔业务，按账户识别、增减分析、借贷分录的顺序跟读。"
+      },
+      {
+        "end": 27,
+        "bc": 1,
+        "en": "Which receivable can no longer be collected?",
+        "zh": "把无法收回的应收款与本期费用对应，检查是否误动了现金账户。"
+      },
+      {
+        "end": 28,
+        "bc": 0,
+        "en": "Check both the accounts and the explanation.",
+        "zh": "重写一笔课内分录，核对方向、金额和摘要。"
+      }
+    ]
+  },
+  "term1:4": {
+    "en": "Adjusting entries",
+    "zh": "期末把费用归到正确期间",
+    "type": "journal",
+    "lead": "Recognise the portion of a prepayment used during the period.",
+    "demo": "年初预付 12 个月保险费 $1,200，已记入 Prepaid Insurance。第一个月末按月平均分摊。",
+    "left": "Insurance Expense",
+    "right": "Prepaid Insurance",
+    "value": "100",
+    "check": "当月用掉 1,200 ÷ 12 = 100。已消耗的部分转为费用，预付资产减少。",
+    "slides": [
+      "data-chunks/rooms/slides/u5-01.jpg",
+      "data-chunks/rooms/slides/u5-02.jpg",
+      "data-chunks/rooms/slides/u5-03.jpg",
+      "data-chunks/rooms/slides/u5-04.jpg",
+      "data-chunks/rooms/slides/u5-05.jpg",
+      "data-chunks/rooms/slides/u5-06.jpg",
+      "data-chunks/rooms/slides/u5-07.jpg",
+      "data-chunks/rooms/slides/u5-08.jpg",
+      "data-chunks/rooms/slides/u5-09.jpg",
+      "data-chunks/rooms/slides/u5-10.jpg",
+      "data-chunks/rooms/slides/u5-11.jpg",
+      "data-chunks/rooms/slides/u5-12.jpg",
+      "data-chunks/rooms/slides/u5-13.jpg",
+      "data-chunks/rooms/slides/u5-14.jpg",
+      "data-chunks/rooms/slides/u5-15.jpg",
+      "data-chunks/rooms/slides/u5-16.jpg",
+      "data-chunks/rooms/slides/u5-17.jpg",
+      "data-chunks/rooms/slides/u5-18.jpg",
+      "data-chunks/rooms/slides/u5-19.jpg",
+      "data-chunks/rooms/slides/u5-20.jpg",
+      "data-chunks/rooms/slides/u5-21.jpg",
+      "data-chunks/rooms/slides/u5-22.jpg",
+      "data-chunks/rooms/slides/u5-23.jpg"
+    ],
+    "captions": [
+      "调整分录",
+      "学习目标",
+      "上周回顾",
+      "为什么调整一",
+      "为什么调整二",
+      "课堂图示",
+      "调整分类",
+      "预付费用",
+      "预付费用示例",
+      "预收收入",
+      "预收示例一",
+      "预收示例二",
+      "折旧",
+      "折旧计算一",
+      "折旧计算二",
+      "累计折旧",
+      "应计收入",
+      "应计收入示例一",
+      "应计收入示例二",
+      "应计费用",
+      "应计费用示例一",
+      "应计费用示例二",
+      "下周预告"
+    ],
+    "guides": [
+      {
+        "end": 3,
+        "bc": 1,
+        "en": "What belongs in this period?",
+        "zh": "区分现金流动的时间和收入赚取、费用发生的时间。"
+      },
+      {
+        "end": 7,
+        "bc": 0,
+        "en": "Was cash exchanged before or after the activity?",
+        "zh": "在时间轴上标出收付款与履约。先区分预付和应计，再判断收入或费用。"
+      },
+      {
+        "end": 9,
+        "bc": 2,
+        "en": "How much of the prepaid service has been used?",
+        "zh": "已消耗部分转为本期费用，未消耗部分留作资产。两部分相加应等于原金额。"
+      },
+      {
+        "end": 12,
+        "bc": 2,
+        "en": "What portion of the advance has been earned?",
+        "zh": "先收款，后履约。只把本期已经履行的部分从负债转到收入。"
+      },
+      {
+        "end": 16,
+        "bc": 3,
+        "en": "Separate the period’s expense from accumulated depreciation.",
+        "zh": "区分本期折旧费用与截至期末的累计折旧。再检查账面价值。"
+      },
+      {
+        "end": 19,
+        "bc": 4,
+        "en": "Which revenue has been earned but not yet collected?",
+        "zh": "工作已完成但尚未收款时，分别检查收入和应收项目。"
+      },
+      {
+        "end": 22,
+        "bc": 5,
+        "en": "Which expense has been incurred but not yet paid?",
+        "zh": "费用已发生但尚未支付。先算本期金额，再确定相应的应付项目。"
+      },
+      {
+        "end": 23,
+        "bc": 0,
+        "en": "Classify an adjustment from its timing.",
+        "zh": "给自己一个收付款时间和一段服务期。先分类，再写分录。"
+      }
+    ]
+  },
+  "term1:5": {
+    "en": "T-accounts",
+    "zh": "从日记账过入分类账",
+    "type": "ledger",
+    "lead": "Group each movement by account before finding the balance.",
+    "demo": "银行存款期初借方余额 800，收回客户欠款 500，支付租金 300。期末借方余额是多少？",
+    "left": "期初与收款 800 + 500",
+    "right": "租金 300",
+    "value": "1000",
+    "check": "借方合计 1,300，贷方已记 300。差额 1,000 记作贷方结平数，下期期初回到借方。",
+    "slides": [
+      "data-chunks/rooms/slides/u6-01.jpg",
+      "data-chunks/rooms/slides/u6-02.jpg",
+      "data-chunks/rooms/slides/u6-03.jpg",
+      "data-chunks/rooms/slides/u6-04.jpg",
+      "data-chunks/rooms/slides/u6-05.jpg",
+      "data-chunks/rooms/slides/u6-06.jpg",
+      "data-chunks/rooms/slides/u6-07.jpg",
+      "data-chunks/rooms/slides/u6-08.jpg",
+      "data-chunks/rooms/slides/u6-09.jpg",
+      "data-chunks/rooms/slides/u6-10.jpg",
+      "data-chunks/rooms/slides/u6-11.jpg",
+      "data-chunks/rooms/slides/u6-12.jpg",
+      "data-chunks/rooms/slides/u6-13.jpg",
+      "data-chunks/rooms/slides/u6-14.jpg",
+      "data-chunks/rooms/slides/u6-15.jpg",
+      "data-chunks/rooms/slides/u6-16.jpg",
+      "data-chunks/rooms/slides/u6-17.jpg",
+      "data-chunks/rooms/slides/u6-18.jpg",
+      "data-chunks/rooms/slides/u6-19.jpg",
+      "data-chunks/rooms/slides/u6-20.jpg",
+      "data-chunks/rooms/slides/u6-21.jpg",
+      "data-chunks/rooms/slides/u6-22.jpg",
+      "data-chunks/rooms/slides/u6-23.jpg",
+      "data-chunks/rooms/slides/u6-24.jpg",
+      "data-chunks/rooms/slides/u6-25.jpg",
+      "data-chunks/rooms/slides/u6-26.jpg",
+      "data-chunks/rooms/slides/u6-27.jpg",
+      "data-chunks/rooms/slides/u6-28.jpg",
+      "data-chunks/rooms/slides/u6-29.jpg",
+      "data-chunks/rooms/slides/u6-30.jpg",
+      "data-chunks/rooms/slides/u6-31.jpg",
+      "data-chunks/rooms/slides/u6-32.jpg",
+      "data-chunks/rooms/slides/u6-33.jpg"
+    ],
+    "captions": [
+      "分类账与 T 形账户",
+      "学习目标",
+      "回顾会计循环",
+      "科目表回顾",
+      "总分类账",
+      "总账的作用",
+      "T 形格式",
+      "过账规则",
+      "过账例一",
+      "日记账一",
+      "日记账二",
+      "过账示例",
+      "资本账户",
+      "课堂练习",
+      "核对第一笔交易",
+      "过账一",
+      "核对第二笔交易",
+      "过账二",
+      "核对第三笔交易",
+      "过账三",
+      "核对第四笔交易",
+      "过账四",
+      "参考答案",
+      "结平账户",
+      "结平步骤一",
+      "结平步骤二",
+      "T 形账户提醒",
+      "现金账户例一",
+      "现金账户例二",
+      "日记账示例",
+      "现金账户结平",
+      "试算平衡表",
+      "下周预告"
+    ],
+    "guides": [
+      {
+        "end": 4,
+        "bc": 0,
+        "en": "How does the ledger organise transactions?",
+        "zh": "日记账按交易时间排列。总账按科目归集，先找到应使用的账户。"
+      },
+      {
+        "end": 8,
+        "bc": 1,
+        "en": "Keep the same debit or credit side when posting.",
+        "zh": "过账时保留借贷方向。逐项检查日期、对方科目和金额。"
+      },
+      {
+        "end": 13,
+        "bc": 1,
+        "en": "Trace one journal line into its account.",
+        "zh": "挑出一行日记账，按科目找到对应的 T 形账户，再核对发生额。"
+      },
+      {
+        "end": 23,
+        "bc": 1,
+        "en": "Post each transaction once to every affected account.",
+        "zh": "对照日期逐笔过账，逐一划掉已处理的行，检查漏记和重记。"
+      },
+      {
+        "end": 27,
+        "bc": 2,
+        "en": "Balance both sides and carry the difference forward.",
+        "zh": "先比较两边合计，较小一方补差额。转入下期时再确认余额方向。"
+      },
+      {
+        "end": 31,
+        "bc": 3,
+        "en": "Is the opening balance a debit or a credit?",
+        "zh": "从现金账户的一笔期初余额出发，加入各笔收付，再同结平结果比较。"
+      },
+      {
+        "end": 32,
+        "bc": 2,
+        "en": "Take balances, not both column totals, to the trial balance.",
+        "zh": "试算平衡表使用账户余额。检查是否误把两栏合计都搬了过去。"
+      },
+      {
+        "end": 33,
+        "bc": 0,
+        "en": "Rebuild one ledger account from the journal.",
+        "zh": "回到原日记账，只挑一个账户重做一次过账与结平。"
+      }
+    ]
+  },
+  "term1:6": {
+    "en": "Trial balance",
+    "zh": "试算平衡表的缺项",
+    "type": "ledger",
+    "lead": "Classify each ending balance as a debit or a credit.",
+    "demo": "试算表已列现金 900、设备 600，贷方列资本 1,200。还缺一个应付账款贷方余额，金额多少？",
+    "left": "现金 900 + 设备 600",
+    "right": "资本 1,200",
+    "value": "300",
+    "check": "借方余额合计 1,500，贷方差 300。补入应付账款后两方相等。"
+  },
+  "term1:7": {
+    "en": "Midterm rehearsal",
+    "zh": "复习 · 赊销到收款",
+    "type": "journal",
+    "lead": "A later receipt settles the receivable.",
+    "demo": "上周赊销 $480 时已确认收入。今天收到客户全额转账，只记录今天的业务。",
+    "left": "Cash at Bank",
+    "right": "Accounts Receivable",
+    "value": "480",
+    "check": "收款使现金增加，应收账款减少。不要第二次确认收入。"
+  },
+  "term1:8": {
+    "en": "Income statement",
+    "zh": "从收入走到净利润",
+    "type": "report",
+    "lead": "Revenue less expenses gives profit for the period.",
+    "demo": "销售收入 8,000，销货成本 4,500，经营费用 1,400。求本期净利润。",
+    "left": "销售收入 8,000",
+    "right": "销货成本 4,500 · 经营费用 1,400",
+    "value": "2100",
+    "check": "毛利 3,500，再扣除经营费用 1,400，净利润 2,100。复核公式可写成 =8000-4500-1400。"
+  },
+  "term1:9": {
+    "en": "Balance sheet",
+    "zh": "资产负债表与期末权益",
+    "type": "report",
+    "lead": "A balance sheet shows financial position at one date.",
+    "demo": "6 月 30 日，现金 1,000、存货 2,500、设备 6,500，负债 4,000。求所有者权益。",
+    "left": "现金、存货和设备",
+    "right": "负债 4,000",
+    "value": "6000",
+    "check": "资产合计 10,000，扣除负债后剩余 6,000。再代回资产等式核对。"
+  },
+  "term1:10": {
+    "en": "Ratio analysis",
+    "zh": "从报表读流动比率",
+    "type": "report",
+    "lead": "Relate current assets to current liabilities.",
+    "demo": "流动资产 $12,000，流动负债 $8,000。求流动比率，填倍数。",
+    "left": "流动资产 12,000",
+    "right": "流动负债 8,000",
+    "value": "1.5",
+    "check": "12,000 ÷ 8,000 = 1.5。解释时要同时考虑存货与应收账款的变现情况。"
+  },
+  "term1:11": {
+    "en": "Cash flow statement",
+    "zh": "经营、投资与筹资",
+    "type": "report",
+    "lead": "Separate cash movements from non-cash entries.",
+    "demo": "经营现金净流入 900，购置设备付现 600，取得借款 400，折旧 100。现金净增加多少？",
+    "left": "经营 +900 · 筹资 +400",
+    "right": "投资 −600",
+    "value": "700",
+    "check": "900 − 600 + 400 = 700。折旧没有直接造成现金流出。"
+  },
+  "term1:12": {
+    "en": "Revision workshop",
+    "zh": "复习 · 检查期末漏记",
+    "type": "journal",
+    "lead": "Accrue expenses when they are incurred.",
+    "demo": "本月已发生但尚未支付或入账的工资为 $350。写出月末调整分录。",
+    "left": "Wages Expense",
+    "right": "Wages Payable",
+    "value": "350",
+    "check": "费用增加记借，负债增加记贷。省略此笔会高估本期利润。"
+  },
+  "term1:13": {
+    "en": "Exam rehearsal",
+    "zh": "模拟考试 · 纠正重复确认",
+    "type": "journal",
+    "lead": "Trace the document before choosing the accounts.",
+    "demo": "客户预先支付 $900，已正确记作预收收入。本期已完成其中三分之一的服务，记录本期调整。",
+    "left": "Unearned Revenue",
+    "right": "Service Revenue",
+    "value": "300",
+    "check": "已履约部分 900 ÷ 3 = 300。预收负债减少，服务收入增加，本次不涉及现金。"
+  }
+}

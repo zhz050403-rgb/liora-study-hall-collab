@@ -5,7 +5,8 @@
     "week": "1",
     "en": "Accounting Entity Concept",
     "zh": "会计主体假设",
-    "def": "企业财务记录必须与所有者个人财务严格分开。"
+    "def": "企业财务记录必须与所有者个人财务严格分开。",
+    "term": "term1"
   },
   {
     "id": "acc-accrual",
@@ -13,7 +14,8 @@
     "week": "1",
     "en": "Accrual Basis",
     "zh": "权责发生制",
-    "def": "收入在赚取时确认、费用在发生时确认，不论现金是否收付。"
+    "def": "收入在赚取时确认、费用在发生时确认，不论现金是否收付。",
+    "term": "term1"
   },
   {
     "id": "acc-going",
@@ -21,7 +23,8 @@
     "week": "1",
     "en": "Going Concern",
     "zh": "持续经营假设",
-    "def": "假定企业在可预见的未来持续运营，不会清算停业。"
+    "def": "假定企业在可预见的未来持续运营，不会清算停业。",
+    "term": "term1"
   },
   {
     "id": "acc-period",
@@ -29,7 +32,8 @@
     "week": "1",
     "en": "Accounting Period",
     "zh": "会计分期假设",
-    "def": "将企业持续经营划分为相等的时间段（月/季/年）编制报表。"
+    "def": "将企业持续经营划分为相等的时间段（月/季/年）编制报表。",
+    "term": "term1"
   },
   {
     "id": "acc-hist",
@@ -37,7 +41,8 @@
     "week": "1",
     "en": "Historical Cost",
     "zh": "历史成本原则",
-    "def": "资产按取得时的实际交易价格入账。"
+    "def": "资产按取得时的实际交易价格入账。",
+    "term": "term1"
   },
   {
     "id": "acc-double",
@@ -45,7 +50,8 @@
     "week": "2",
     "en": "Double-Entry Accounting",
     "zh": "复式记账法",
-    "def": "每笔交易至少影响两个账户，且借方总额恒等于贷方总额（A = L + OE）。"
+    "def": "每笔交易至少影响两个账户，且借方总额恒等于贷方总额（A = L + OE）。",
+    "term": "term1"
   },
   {
     "id": "acc-dr-cr",
@@ -53,7 +59,8 @@
     "week": "2",
     "en": "Debit / Credit (Dr / Cr)",
     "zh": "借方 / 贷方",
-    "def": "资产/费用/提款借增贷减（DEAD）；负债/所有者权益/收入贷增借减（CLIC）。"
+    "def": "资产/费用/提款借增贷减（DEAD）；负债/所有者权益/收入贷增借减（CLIC）。",
+    "term": "term1"
   },
   {
     "id": "acc-journal",
@@ -61,7 +68,8 @@
     "week": "3",
     "en": "General Journal",
     "zh": "普通日记账",
-    "def": "按时间顺序首次记录交易分录的原始账簿（含日期、科目、金额、摘要 Narration）。"
+    "def": "按时间顺序首次记录交易分录的原始账簿（含日期、科目、金额、摘要 Narration）。",
+    "term": "term1"
   },
   {
     "id": "acc-disc-all",
@@ -69,7 +77,8 @@
     "week": "3",
     "en": "Discount Allowed",
     "zh": "销货现金折扣（费用）",
-    "def": "客户提前付款给予的折扣，计入费用（Dr Discount Allowed）；必须先扣除退货再乘折扣率。"
+    "def": "客户提前付款给予的折扣，计入费用（Dr Discount Allowed）；必须先扣除退货再乘折扣率。",
+    "term": "term1"
   },
   {
     "id": "acc-disc-rec",
@@ -77,7 +86,8 @@
     "week": "3",
     "en": "Discount Received",
     "zh": "购货现金折扣（收入）",
-    "def": "我方提前付供应商款获得的折扣，计入其他收入（Cr Discount Received）。"
+    "def": "我方提前付供应商款获得的折扣，计入其他收入（Cr Discount Received）。",
+    "term": "term1"
   },
   {
     "id": "acc-sales-ret",
@@ -85,7 +95,8 @@
     "week": "3",
     "en": "Sales Returns & Allowances",
     "zh": "销货退回与折让",
-    "def": "收入的备抵账户（Contra-revenue，借方余额），在计算结算折扣前先从应收余额中扣减。"
+    "def": "收入的备抵账户（Contra-revenue，借方余额），在计算结算折扣前先从应收余额中扣减。",
+    "term": "term1"
   },
   {
     "id": "acc-prepaid",
@@ -93,7 +104,8 @@
     "week": "4",
     "en": "Prepaid Expense",
     "zh": "预付费用（资产）",
-    "def": "先付款、后受益，期末将已耗用部分调为费用（Dr Expense / Cr Prepaid）。"
+    "def": "先付款、后受益，期末将已耗用部分调为费用（Dr Expense / Cr Prepaid）。",
+    "term": "term1"
   },
   {
     "id": "acc-unearned",
@@ -101,7 +113,8 @@
     "week": "4",
     "en": "Unearned Revenue",
     "zh": "预收收入（负债）",
-    "def": "先收款、后履约，期末将已赚取部分调为收入（Dr Unearned / Cr Revenue）。"
+    "def": "先收款、后履约，期末将已赚取部分调为收入（Dr Unearned / Cr Revenue）。",
+    "term": "term1"
   },
   {
     "id": "acc-accrued-exp",
@@ -109,7 +122,8 @@
     "week": "4",
     "en": "Accrued Expense",
     "zh": "应计费用（负债）",
-    "def": "费用已发生但尚未支付（如期末欠发工资）：Dr Expense / Cr Accrued Expense。"
+    "def": "费用已发生但尚未支付（如期末欠发工资）：Dr Expense / Cr Accrued Expense。",
+    "term": "term1"
   },
   {
     "id": "acc-accrued-rev",
@@ -117,7 +131,8 @@
     "week": "4",
     "en": "Accrued Revenue",
     "zh": "应计收入（资产）",
-    "def": "收入已赚取但尚未收款：Dr Accrued Revenue / Cr Revenue。"
+    "def": "收入已赚取但尚未收款：Dr Accrued Revenue / Cr Revenue。",
+    "term": "term1"
   },
   {
     "id": "acc-depr",
@@ -125,7 +140,8 @@
     "week": "4",
     "en": "Depreciation & Accumulated Depreciation",
     "zh": "折旧与累计折旧",
-    "def": "固定资产成本按使用年限分摊；Accumulated Depreciation 是资产备抵账户（贷方余额）。"
+    "def": "固定资产成本按使用年限分摊；Accumulated Depreciation 是资产备抵账户（贷方余额）。",
+    "term": "term1"
   },
   {
     "id": "acc-tacc",
@@ -133,7 +149,8 @@
     "week": "5",
     "en": "T-Account & Balance c/d, b/d",
     "zh": "T 型账户与结转余额",
-    "def": "Balance c/d（期末结平填在较小一侧），Balance b/d（下期期初填在正常余额一侧）。"
+    "def": "Balance c/d（期末结平填在较小一侧），Balance b/d（下期期初填在正常余额一侧）。",
+    "term": "term1"
   },
   {
     "id": "acc-tb",
@@ -141,7 +158,8 @@
     "week": "6",
     "en": "Trial Balance",
     "zh": "试算平衡表",
-    "def": "汇总全部总账余额检验借贷是否相等；无法发现漏记、重记、记错科目或金额同错。"
+    "def": "汇总全部总账余额检验借贷是否相等；无法发现漏记、重记、记错科目或金额同错。",
+    "term": "term1"
   },
   {
     "id": "acc-is",
@@ -149,7 +167,8 @@
     "week": "8",
     "en": "Income Statement",
     "zh": "利润表",
-    "def": "反映某一会计期间的收入、销货成本（COGS）、毛利与净利润（Net Profit）。"
+    "def": "反映某一会计期间的收入、销货成本（COGS）、毛利与净利润（Net Profit）。",
+    "term": "term1"
   },
   {
     "id": "acc-bs",
@@ -157,7 +176,8 @@
     "week": "9",
     "en": "Classified Balance Sheet",
     "zh": "分类资产负债表",
-    "def": "反映某一时点的流动/非流动资产、流动/非流动负债及所有者权益。"
+    "def": "反映某一时点的流动/非流动资产、流动/非流动负债及所有者权益。",
+    "term": "term1"
   },
   {
     "id": "acc-ratios",
@@ -165,7 +185,8 @@
     "week": "10",
     "en": "Liquidity & Profitability Ratios",
     "zh": "流动性与盈利能力比率",
-    "def": "Current Ratio = CA/CL；Quick Ratio = (CA - Inventory - Prepaid)/CL；Gross Profit Margin = GP/Net Sales。"
+    "def": "Current Ratio = CA/CL；Quick Ratio = (CA - Inventory - Prepaid)/CL；Gross Profit Margin = GP/Net Sales。",
+    "term": "term1"
   },
   {
     "id": "acc-cf",
@@ -173,7 +194,8 @@
     "week": "11",
     "en": "Statement of Cash Flows",
     "zh": "现金流量表",
-    "def": "分经营（Operating）、投资（Investing）、筹资（Financing）三类反映现金净变动。"
+    "def": "分经营（Operating）、投资（Investing）、筹资（Financing）三类反映现金净变动。",
+    "term": "term1"
   },
   {
     "id": "eco-scarcity",
@@ -181,7 +203,8 @@
     "week": "1",
     "en": "Scarcity & Opportunity Cost",
     "zh": "稀缺性与机会成本",
-    "def": "有限资源面对无限欲望（unlimited human wants）导致选择；机会成本是放弃的次优选择（next-best alternative）。"
+    "def": "有限资源面对无限欲望（unlimited human wants）导致选择；机会成本是放弃的次优选择（next-best alternative）。",
+    "term": "term1"
   },
   {
     "id": "eco-ppc",
@@ -189,7 +212,8 @@
     "week": "2",
     "en": "Production Possibility Curve (PPC)",
     "zh": "生产可能性曲线",
-    "def": "反映资源充分利用下的最大产出组合；因资源并非同等适用导致递增机会成本，曲线向外凸（bowed-out）。"
+    "def": "反映资源充分利用下的最大产出组合；因资源并非同等适用导致递增机会成本，曲线向外凸（bowed-out）。",
+    "term": "term1"
   },
   {
     "id": "eco-ppc-shift",
@@ -197,7 +221,8 @@
     "week": "2",
     "en": "PPC Movement vs Shift",
     "zh": "沿曲线移动 vs 曲线整体移动",
-    "def": "Movement 是现有资源在两产品间重分配；Shift 是资源数量/质量或技术进步带来生产能力扩张。"
+    "def": "Movement 是现有资源在两产品间重分配；Shift 是资源数量/质量或技术进步带来生产能力扩张。",
+    "term": "term1"
   },
   {
     "id": "eco-demand",
@@ -205,7 +230,8 @@
     "week": "3",
     "en": "Law of Demand & Ceteris Paribus",
     "zh": "需求定律与其他条件不变",
-    "def": "其他条件不变时，价格与需求量负相关；自身价格变动引起沿曲线移动，非价格因素引起整条曲线平移。"
+    "def": "其他条件不变时，价格与需求量负相关；自身价格变动引起沿曲线移动，非价格因素引起整条曲线平移。",
+    "term": "term1"
   },
   {
     "id": "eco-equil",
@@ -213,7 +239,8 @@
     "week": "3",
     "en": "Market Equilibrium, Surplus & Shortage",
     "zh": "市场均衡、过剩与短缺",
-    "def": "Qd = Qs 处均衡；P > Pe 出现过剩（surplus）压低价格，P < Pe 出现短缺（shortage）推高价格。"
+    "def": "Qd = Qs 处均衡；P > Pe 出现过剩（surplus）压低价格，P < Pe 出现短缺（shortage）推高价格。",
+    "term": "term1"
   },
   {
     "id": "eco-ext",
@@ -221,7 +248,8 @@
     "week": "4",
     "en": "Negative & Positive Externalities",
     "zh": "负外部性与正外部性",
-    "def": "市场价格未反映第三方成本/收益导致市场失灵（MSC ≠ MPC 或 MSB ≠ MPB），产生无谓损失（DWL）。"
+    "def": "市场价格未反映第三方成本/收益导致市场失灵（MSC ≠ MPC 或 MSB ≠ MPB），产生无谓损失（DWL）。",
+    "term": "term1"
   },
   {
     "id": "eco-pubgood",
@@ -229,7 +257,8 @@
     "week": "4",
     "en": "Public Goods (Non-rival & Non-excludable)",
     "zh": "公共物品（非竞争性与非排他性）",
-    "def": "因搭便车问题（free-rider problem）私人市场供给不足，需政府提供。"
+    "def": "因搭便车问题（free-rider problem）私人市场供给不足，需政府提供。",
+    "term": "term1"
   },
   {
     "id": "eco-ped",
@@ -237,7 +266,8 @@
     "week": "5",
     "en": "Price Elasticity of Demand (PED)",
     "zh": "需求价格弹性",
-    "def": "PED = %ΔQd / %ΔP；|PED|>1 富有弹性（降价增收），|PED|<1 缺乏弹性（提价增收）。"
+    "def": "PED = %ΔQd / %ΔP；|PED|>1 富有弹性（降价增收），|PED|<1 缺乏弹性（提价增收）。",
+    "term": "term1"
   },
   {
     "id": "eco-yed-xed",
@@ -245,7 +275,8 @@
     "week": "5",
     "en": "YED & XED",
     "zh": "收入弹性与交叉弹性",
-    "def": "YED>0 正常品、<0 低档品；XED>0 替代品（substitutes）、<0 互补品（complements）。"
+    "def": "YED>0 正常品、<0 低档品；XED>0 替代品（substitutes）、<0 互补品（complements）。",
+    "term": "term1"
   },
   {
     "id": "eco-dim-ret",
@@ -253,7 +284,8 @@
     "week": "6",
     "en": "Law of Diminishing Marginal Returns",
     "zh": "边际报酬递减规律",
-    "def": "短期内至少一种要素固定，持续增加可变要素终将使边际产出（MP）下降、边际成本（MC）上升。"
+    "def": "短期内至少一种要素固定，持续增加可变要素终将使边际产出（MP）下降、边际成本（MC）上升。",
+    "term": "term1"
   },
   {
     "id": "eco-eos",
@@ -261,7 +293,8 @@
     "week": "8",
     "en": "Economies of Scale",
     "zh": "规模经济",
-    "def": "长期内扩大生产规模导致长期平均成本（LRAC）下降。"
+    "def": "长期内扩大生产规模导致长期平均成本（LRAC）下降。",
+    "term": "term1x"
   },
   {
     "id": "eco-pc",
@@ -269,7 +302,8 @@
     "week": "9",
     "en": "Perfect Competition",
     "zh": "完全竞争市场",
-    "def": "大量买卖方、同质产品、自由进出、价格接受者（P = MR = AR），长期经济利润为零。"
+    "def": "大量买卖方、同质产品、自由进出、价格接受者（P = MR = AR），长期经济利润为零。",
+    "term": "term1x"
   },
   {
     "id": "eco-monopoly",
@@ -277,7 +311,8 @@
     "week": "10",
     "en": "Monopoly",
     "zh": "垄断市场",
-    "def": "单一卖家、高进入壁垒、价格制定者（MR < P），利润最大化条件 MC = MR。"
+    "def": "单一卖家、高进入壁垒、价格制定者（MR < P），利润最大化条件 MC = MR。",
+    "term": "term1x"
   },
   {
     "id": "eco-gdp",
@@ -285,7 +320,8 @@
     "week": "1",
     "en": "Real GDP vs Nominal GDP",
     "zh": "实际 GDP 与名义 GDP",
-    "def": "实际 GDP 剔除价格变动（按基期价格），用于衡量真实产出增长。"
+    "def": "实际 GDP 剔除价格变动（按基期价格），用于衡量真实产出增长。",
+    "term": "term2"
   },
   {
     "id": "eco-cpi",
@@ -293,7 +329,8 @@
     "week": "2",
     "en": "Inflation (Demand-Pull & Cost-Push)",
     "zh": "需求拉动型与成本推动型通胀",
-    "def": "总需求过热引发 Demand-Pull；生产要素成本上升（AD-AS 中 AS 左移）引发 Cost-Push。"
+    "def": "总需求过热引发 Demand-Pull；生产要素成本上升（AD-AS 中 AS 左移）引发 Cost-Push。",
+    "term": "term2"
   },
   {
     "id": "eco-unemp",
@@ -301,7 +338,8 @@
     "week": "3",
     "en": "Cyclical, Structural & Frictional Unemployment",
     "zh": "周期性、结构性与摩擦性失业",
-    "def": "衰退引发周期性失业；技能/产业错配引发结构性失业；换工作过渡期为摩擦性失业。"
+    "def": "衰退引发周期性失业；技能/产业错配引发结构性失业；换工作过渡期为摩擦性失业。",
+    "term": "term2"
   },
   {
     "id": "eco-adas",
@@ -309,7 +347,8 @@
     "week": "4",
     "en": "Aggregate Demand & Aggregate Supply (AD-AS)",
     "zh": "总需求与总供给模型",
-    "def": "AD = C + I + G + (X - M)；分析产出、价格水平与宏观政策冲击的核心工具。"
+    "def": "AD = C + I + G + (X - M)；分析产出、价格水平与宏观政策冲击的核心工具。",
+    "term": "term2"
   },
   {
     "id": "eco-monetary",
@@ -317,7 +356,8 @@
     "week": "9",
     "en": "Monetary Policy (Cash Rate)",
     "zh": "货币政策（基准利率）",
-    "def": "央行（如 RBA）调节现金利率影响借贷、消费、投资与汇率，从而调控通胀与增长。"
+    "def": "央行（如 RBA）调节现金利率影响借贷、消费、投资与汇率，从而调控通胀与增长。",
+    "term": "term2"
   },
   {
     "id": "eco-fiscal",
@@ -325,7 +365,8 @@
     "week": "10",
     "en": "Fiscal Policy (Budget Balance)",
     "zh": "财政政策（政府预算）",
-    "def": "政府通过调整支出 G 与税收 T 调节总需求；含自动稳定器与相机抉择政策。"
+    "def": "政府通过调整支出 G 与税收 T 调节总需求；含自动稳定器与相机抉择政策。",
+    "term": "term2"
   },
   {
     "id": "math-surd",
@@ -333,7 +374,8 @@
     "week": "1",
     "en": "Surds & Rationalising the Denominator",
     "zh": "根式与分母有理化",
-    "def": "用共轭根式 (a∓√b) 消去分母中的无理根号。"
+    "def": "用共轭根式 (a∓√b) 消去分母中的无理根号。",
+    "term": "term1"
   },
   {
     "id": "math-domain",
@@ -341,7 +383,8 @@
     "week": "2",
     "en": "Domain & Range",
     "zh": "定义域与值域",
-    "def": "分母不为 0、偶次根号下 ≥ 0、对数真数严格 > 0；注意区分 >（空心点）与 ≥（实心点）。"
+    "def": "分母不为 0、偶次根号下 ≥ 0、对数真数严格 > 0；注意区分 >（空心点）与 ≥（实心点）。",
+    "term": "term1"
   },
   {
     "id": "math-asymptote",
@@ -349,7 +392,8 @@
     "week": "3",
     "en": "Vertical & Horizontal Asymptotes",
     "zh": "铅直与水平渐近线",
-    "def": "画双曲线/指数/对数图像时必须先标出渐近线方程与截距坐标。"
+    "def": "画双曲线/指数/对数图像时必须先标出渐近线方程与截距坐标。",
+    "term": "term1"
   },
   {
     "id": "math-inv",
@@ -357,7 +401,8 @@
     "week": "4",
     "en": "Inverse Function f⁻¹(x)",
     "zh": "反函数",
-    "def": "需原函数为一对一（水平线检验）；图像关于 y = x 对称，原值域变为反函数定义域。"
+    "def": "需原函数为一对一（水平线检验）；图像关于 y = x 对称，原值域变为反函数定义域。",
+    "term": "term1"
   },
   {
     "id": "math-log",
@@ -365,7 +410,8 @@
     "week": "4",
     "en": "Logarithm Laws & Illegal Roots",
     "zh": "对数运算法则与增根检验",
-    "def": "解完对数方程必须代回原式检验真数 > 0，排除非法根（常见 E03 扣分点）。"
+    "def": "解完对数方程必须代回原式检验真数 > 0，排除非法根（常见 E03 扣分点）。",
+    "term": "term1"
   },
   {
     "id": "math-deriv",
@@ -373,15 +419,17 @@
     "week": "7",
     "en": "First Derivative & Gradient of Tangent",
     "zh": "一阶导数与切线斜率",
-    "def": "f′(x) 给出曲线在某点的瞬时变化率；法线斜率为 -1/f′(x)。"
+    "def": "f′(x) 给出曲线在某点的瞬时变化率；法线斜率为 -1/f′(x)。",
+    "term": "term1"
   },
   {
     "id": "math-stat",
     "course": "mathematics",
-    "week": "9",
+    "week": "8",
     "en": "Stationary Points & Second Derivative Test",
     "zh": "驻点与二阶导数判别法",
-    "def": "令 f′(x)=0 求驻点；f″(x)>0 为极小值，f″(x)<0 为极大值，应用题还需检查端点最值。"
+    "def": "令 f′(x)=0 求驻点；f″(x)>0 为极小值，f″(x)<0 为极大值，应用题还需检查端点最值。",
+    "term": "term1"
   },
   {
     "id": "math-int",
@@ -389,7 +437,8 @@
     "week": "10",
     "en": "Definite Integral & Signed Area",
     "zh": "定积分与有符号面积",
-    "def": "求曲线与 x 轴围成面积时，x 轴下方部分积分为负，必须按零点分段取绝对值相加。"
+    "def": "求曲线与 x 轴围成面积时，x 轴下方部分积分为负，必须按零点分段取绝对值相加。",
+    "term": "term1"
   },
   {
     "id": "math-ap-gp",
@@ -397,7 +446,8 @@
     "week": "1",
     "en": "Arithmetic & Geometric Progressions (AP / GP)",
     "zh": "等差数列与等比数列",
-    "def": "AP: Tn = a+(n-1)d；GP: Tn = a·r^(n-1)，无穷等比级数仅在 |r|<1 时收敛 S∞ = a/(1-r)。"
+    "def": "AP: Tn = a+(n-1)d；GP: Tn = a·r^(n-1)，无穷等比级数仅在 |r|<1 时收敛 S∞ = a/(1-r)。",
+    "term": "term2"
   },
   {
     "id": "math-annuity",
@@ -405,7 +455,8 @@
     "week": "3",
     "en": "Present Value & Future Value of Annuity",
     "zh": "年金现值与终值",
-    "def": "每期等额现金流按复利折现/终值求和，注意利率与计息期数单位必须一致（月/季/年）。"
+    "def": "每期等额现金流按复利折现/终值求和，注意利率与计息期数单位必须一致（月/季/年）。",
+    "term": "term2"
   },
   {
     "id": "math-perm-comb",
@@ -413,7 +464,8 @@
     "week": "4",
     "en": "Permutations (nPr) vs Combinations (nCr)",
     "zh": "排列与组合",
-    "def": "讲究顺序用排列 nPr，不讲究顺序用组合 nCr；常见补集法 1 - P(不满足)。"
+    "def": "讲究顺序用排列 nPr，不讲究顺序用组合 nCr；常见补集法 1 - P(不满足)。",
+    "term": "term2"
   },
   {
     "id": "math-cond-prob",
@@ -421,7 +473,8 @@
     "week": "6",
     "en": "Conditional Probability & Independence",
     "zh": "条件概率与独立事件",
-    "def": "P(A|B) = P(A∩B)/P(B)；独立充要条件 P(A∩B) = P(A)·P(B)，注意区分互斥（mutually exclusive）。"
+    "def": "P(A|B) = P(A∩B)/P(B)；独立充要条件 P(A∩B) = P(A)·P(B)，注意区分互斥（mutually exclusive）。",
+    "term": "term2"
   },
   {
     "id": "math-binom",
@@ -429,7 +482,8 @@
     "week": "11",
     "en": "Binomial Distribution X ~ B(n, p)",
     "zh": "二项分布",
-    "def": "n 次独立伯努利试验，E(X)=np，Var(X)=np(1-p)，SD=√(np(1-p))。"
+    "def": "n 次独立伯努利试验，E(X)=np，Var(X)=np(1-p)，SD=√(np(1-p))。",
+    "term": "term2"
   },
   {
     "id": "math-normal",
@@ -437,7 +491,8 @@
     "week": "13",
     "en": "Normal Distribution & Z-Score",
     "zh": "正态分布与标准分 Z",
-    "def": "Z = (X - μ)/σ；查标准正态表注意阴影方向与对称性，反求分位数注意是否需要保守取整。"
+    "def": "Z = (X - μ)/σ；查标准正态表注意阴影方向与对称性，反求分位数注意是否需要保守取整。",
+    "term": "term2"
   },
   {
     "id": "comp-sdlc",
@@ -445,7 +500,8 @@
     "week": "5",
     "en": "System Development Life Cycle (SDLC)",
     "zh": "系统开发生命周期",
-    "def": "Planning → Analysis → Design → Implementation → Maintenance 五大阶段。"
+    "def": "本课采用七阶段。规划 → 需求分析 → 设计 → 开发 → 测试 → 实施上线 → 运行支持与安全。",
+    "term": "term1"
   },
   {
     "id": "comp-abs-ref",
@@ -453,7 +509,8 @@
     "week": "10",
     "en": "Relative, Absolute ($A$1) & Mixed References",
     "zh": "相对、绝对与混合单元格引用",
-    "def": "拖拉公式时，$ 锁定行或列（按 F4 切换），是 Excel 期末闭卷必考核心。"
+    "def": "拖拉公式时，$ 锁定行或列（按 F4 切换），是 Excel 期末闭卷必考核心。",
+    "term": "term1"
   },
   {
     "id": "comp-if",
@@ -461,7 +518,8 @@
     "week": "11",
     "en": "IF, Nested IF, AND, OR Functions",
     "zh": "条件判断与嵌套逻辑函数",
-    "def": "=IF(条件, 真值, 假值)；多条件同时满足用 AND(...)，任一满足用 OR(...)，文本条件需加双引号。"
+    "def": "=IF(条件, 真值, 假值)；多条件同时满足用 AND(...)，任一满足用 OR(...)，文本条件需加双引号。",
+    "term": "term1"
   },
   {
     "id": "comp-xlookup",
@@ -469,7 +527,8 @@
     "week": "12",
     "en": "XLOOKUP Function",
     "zh": "XLOOKUP 查找函数",
-    "def": "=XLOOKUP(lookup_value, lookup_array, return_array, [if_not_found], [match_mode])；注意查找区域通常需绝对引用。"
+    "def": "=XLOOKUP(lookup_value, lookup_array, return_array, [if_not_found], [match_mode])；注意查找区域通常需绝对引用。",
+    "term": "term1"
   },
   {
     "id": "comp-word-style",
@@ -477,7 +536,8 @@
     "week": "4",
     "en": "Word Styles (Normal / Heading 1 / 2) & Section Breaks",
     "zh": "Word 样式集与分节符",
-    "def": "通过修改 Style 统一全篇格式，用 Section Break 控制不同节的页眉页脚与页面方向（取消 Link to Previous）。"
+    "def": "通过修改 Style 统一全篇格式，用 Section Break 控制不同节的页眉页脚与页面方向（取消 Link to Previous）。",
+    "term": "term1"
   },
   {
     "id": "comp-cond-stat",
@@ -485,7 +545,8 @@
     "week": "3",
     "en": "COUNTIF / SUMIF / AVERAGEIF(S)",
     "zh": "条件计数、求和与均值函数",
-    "def": "带 S 的多条件函数（如 SUMIFS）第一个参数是求和区域，与单条件 SUMIF 参数顺序不同！"
+    "def": "带 S 的多条件函数（如 SUMIFS）第一个参数是求和区域，与单条件 SUMIF 参数顺序不同！",
+    "term": "term2"
   },
   {
     "id": "comp-fin-fn",
@@ -493,7 +554,8 @@
     "week": "4",
     "en": "Financial Functions (PMT / FV / PV)",
     "zh": "Excel 财务函数",
-    "def": "=PMT(rate, nper, pv) 注意将年利率除以 12、年数乘以 12，现金流出默认返回负数。"
+    "def": "=PMT(rate, nper, pv) 注意将年利率除以 12、年数乘以 12，现金流出默认返回负数。",
+    "term": "term2"
   },
   {
     "id": "economics-auto-69",
@@ -501,7 +563,8 @@
     "week": "5",
     "en": "PED",
     "zh": "需求价格弹性",
-    "def": "Economics · Week 5 核心术语"
+    "def": "需求量变化百分比除以自身价格变化百分比。",
+    "term": "term1"
   },
   {
     "id": "economics-auto-70",
@@ -509,7 +572,8 @@
     "week": "5",
     "en": "YED",
     "zh": "收入弹性",
-    "def": "Economics · Week 5 核心术语"
+    "def": "需求量变化百分比除以收入变化百分比。",
+    "term": "term1"
   },
   {
     "id": "economics-auto-71",
@@ -517,7 +581,8 @@
     "week": "5",
     "en": "XED",
     "zh": "交叉弹性",
-    "def": "Economics · Week 5 核心术语"
+    "def": "本品需求量变化百分比除以另一商品价格变化百分比。",
+    "term": "term1"
   },
   {
     "id": "economics-auto-72",
@@ -525,7 +590,8 @@
     "week": "5",
     "en": "PES",
     "zh": "供给价格弹性",
-    "def": "Economics · Week 5 核心术语"
+    "def": "供给量变化百分比除以价格变化百分比。",
+    "term": "term1"
   },
   {
     "id": "economics-auto-73",
@@ -533,7 +599,8 @@
     "week": "5",
     "en": "Price elasticity of demand",
     "zh": "需求价格弹性，PED",
-    "def": "Economics · Week 5 核心术语"
+    "def": "沿需求曲线比较数量与价格的百分比变化，分类时通常看绝对值。",
+    "term": "term1"
   },
   {
     "id": "economics-auto-74",
@@ -541,7 +608,8 @@
     "week": "5",
     "en": "Elastic / Inelastic / Unitary elastic demand",
     "zh": "富有 / 缺乏 / 单位弹性需求",
-    "def": "Economics · Week 5 核心术语"
+    "def": "需求价格弹性的绝对值大于 1、介于 0 和 1 之间、等于 1。",
+    "term": "term1"
   },
   {
     "id": "economics-auto-75",
@@ -549,7 +617,8 @@
     "week": "5",
     "en": "Perfectly elastic / inelastic",
     "zh": "完全弹性 / 完全无弹性",
-    "def": "Economics · Week 5 核心术语"
+    "def": "水平需求线表示完全弹性，竖直需求线表示完全无弹性。",
+    "term": "term1"
   },
   {
     "id": "economics-auto-76",
@@ -557,7 +626,8 @@
     "week": "5",
     "en": "Midpoint formula",
     "zh": "中点公式，弧弹性",
-    "def": "Economics · Week 5 核心术语"
+    "def": "两个变化率都用起终值的平均数作为基数。",
+    "term": "term1"
   },
   {
     "id": "economics-auto-77",
@@ -565,7 +635,8 @@
     "week": "5",
     "en": "Slope point formula",
     "zh": "斜率点公式，点弹性",
-    "def": "Economics · Week 5 核心术语"
+    "def": "点弹性为 (dQ/dP)×P/Q，在线性需求曲线上也随点位变化。",
+    "term": "term1"
   },
   {
     "id": "economics-auto-78",
@@ -573,7 +644,8 @@
     "week": "5",
     "en": "Total revenue test",
     "zh": "总收益检验",
-    "def": "Economics · Week 5 核心术语"
+    "def": "沿曲线提价，富有弹性时总收益下降，缺乏弹性时总收益上升。",
+    "term": "term1"
   },
   {
     "id": "economics-auto-79",
@@ -581,7 +653,8 @@
     "week": "5",
     "en": "Price elasticity of supply",
     "zh": "供给价格弹性，PES",
-    "def": "Economics · Week 5 核心术语"
+    "def": "考察数量时区分供给量和需求量。供给价格弹性用供给量。",
+    "term": "term1"
   },
   {
     "id": "economics-auto-80",
@@ -589,7 +662,8 @@
     "week": "5",
     "en": "Income elasticity of demand",
     "zh": "收入弹性，YED",
-    "def": "Economics · Week 5 核心术语"
+    "def": "收入弹性为负常对应低档品，为正常品时为正。",
+    "term": "term1"
   },
   {
     "id": "economics-auto-81",
@@ -597,7 +671,8 @@
     "week": "5",
     "en": "Cross elasticity of demand",
     "zh": "交叉弹性，XED",
-    "def": "Economics · Week 5 核心术语"
+    "def": "正值提示替代关系，负值提示互补关系。",
+    "term": "term1"
   },
   {
     "id": "economics-auto-82",
@@ -605,7 +680,8 @@
     "week": "5",
     "en": "Tax incidence",
     "zh": "税收归宿",
-    "def": "Economics · Week 5 核心术语"
+    "def": "税负通常由相对缺乏弹性的一侧承担更多。",
+    "term": "term1"
   },
   {
     "id": "economics-auto-83",
@@ -613,7 +689,8 @@
     "week": "6",
     "en": "Short run / Long run",
     "zh": "短期 / 长期",
-    "def": "Economics · Week 6 核心术语"
+    "def": "短期至少一种投入固定，长期所有投入均可调整。",
+    "term": "term1"
   },
   {
     "id": "economics-auto-84",
@@ -621,7 +698,8 @@
     "week": "6",
     "en": "Law of Diminishing Returns",
     "zh": "边际报酬递减规律",
-    "def": "Economics · Week 6 核心术语"
+    "def": "固定其他投入，增加可变投入的边际产量最终会下降。",
+    "term": "term1"
   },
   {
     "id": "economics-auto-85",
@@ -629,7 +707,8 @@
     "week": "6",
     "en": "Total Product",
     "zh": "总产量，TP",
-    "def": "Economics · Week 6 核心术语"
+    "def": "给定投入组合的全部产出。",
+    "term": "term1"
   },
   {
     "id": "economics-auto-86",
@@ -637,7 +716,8 @@
     "week": "6",
     "en": "Marginal Product",
     "zh": "边际产量，MP",
-    "def": "Economics · Week 6 核心术语"
+    "def": "其他条件不变时，每多一单位可变投入带来的额外产量。",
+    "term": "term1"
   },
   {
     "id": "economics-auto-87",
@@ -645,7 +725,8 @@
     "week": "6",
     "en": "Average Product",
     "zh": "平均产量，AP",
-    "def": "Economics · Week 6 核心术语"
+    "def": "总产量除以可变投入数量。",
+    "term": "term1"
   },
   {
     "id": "economics-auto-88",
@@ -653,7 +734,8 @@
     "week": "6",
     "en": "Explicit / Implicit cost",
     "zh": "显性 / 隐性成本",
-    "def": "Economics · Week 6 核心术语"
+    "def": "显性成本有实际支付，隐性成本包括自有资源的机会成本。",
+    "term": "term1"
   },
   {
     "id": "economics-auto-89",
@@ -661,7 +743,8 @@
     "week": "6",
     "en": "Normal / Supernormal profit / Economic loss",
     "zh": "正常利润 / 超额利润 / 经济损失",
-    "def": "Economics · Week 6 核心术语"
+    "def": "用总收益减全部经济成本，结果为零、正、负时分别对应三种情形。",
+    "term": "term1"
   },
   {
     "id": "economics-auto-90",
@@ -669,7 +752,8 @@
     "week": "6",
     "en": "TFC / TVC / TC",
     "zh": "总固定 / 总可变 / 总成本",
-    "def": "Economics · Week 6 核心术语"
+    "def": "总成本等于总固定成本加总可变成本。",
+    "term": "term1"
   },
   {
     "id": "economics-auto-91",
@@ -677,7 +761,8 @@
     "week": "6",
     "en": "AFC / AVC / ATC",
     "zh": "平均固定 / 平均可变 / 平均总成本",
-    "def": "Economics · Week 6 核心术语"
+    "def": "三项总成本分别除以正的产量，ATC=AFC+AVC。",
+    "term": "term1"
   },
   {
     "id": "economics-auto-92",
@@ -685,7 +770,8 @@
     "week": "6",
     "en": "Marginal Cost",
     "zh": "边际成本，MC",
-    "def": "Economics · Week 6 核心术语"
+    "def": "产量每增加一单位带来的总成本增量。",
+    "term": "term1"
   },
   {
     "id": "economics-auto-93",
@@ -693,7 +779,8 @@
     "week": "6",
     "en": "Spreading the overheads",
     "zh": "分摊固定成本",
-    "def": "Economics · Week 6 核心术语"
+    "def": "固定成本不变时，产量越大，每单位分摊的固定成本越低。",
+    "term": "term1"
   },
   {
     "id": "economics-auto-94",
@@ -701,7 +788,8 @@
     "week": "8",
     "en": "Returns to scale",
     "zh": "规模报酬",
-    "def": "Economics · Week 8 核心术语"
+    "def": "所有投入同比例变化，比较产出变化比例是更高、相同还是更低。",
+    "term": "term1x"
   },
   {
     "id": "economics-auto-95",
@@ -709,7 +797,8 @@
     "week": "8",
     "en": "Economies / Diseconomies of scale",
     "zh": "规模经济 / 规模不经济",
-    "def": "Economics · Week 8 核心术语"
+    "def": "长期平均成本随产量增加而下降或上升。",
+    "term": "term1x"
   },
   {
     "id": "economics-auto-96",
@@ -717,7 +806,8 @@
     "week": "8",
     "en": "Internal economies of scale",
     "zh": "内部规模经济",
-    "def": "Economics · Week 8 核心术语"
+    "def": "企业自身扩大使单位成本下降，例如分工更细。",
+    "term": "term1x"
   },
   {
     "id": "economics-auto-97",
@@ -725,7 +815,8 @@
     "week": "8",
     "en": "External economies of scale",
     "zh": "外部规模经济",
-    "def": "Economics · Week 8 核心术语"
+    "def": "行业扩张引发配套发展，使企业成本下降。",
+    "term": "term1x"
   },
   {
     "id": "economics-auto-98",
@@ -733,7 +824,8 @@
     "week": "8",
     "en": "Internal / External diseconomies of scale",
     "zh": "内部 / 外部规模不经济",
-    "def": "Economics · Week 8 核心术语"
+    "def": "内部协调负担增加或行业扩张推高要素价格，均可能抬高单位成本。",
+    "term": "term1x"
   },
   {
     "id": "economics-auto-99",
@@ -741,7 +833,8 @@
     "week": "8",
     "en": "Merger / Takeover",
     "zh": "合并 / 收购",
-    "def": "Economics · Week 8 核心术语"
+    "def": "合并指企业结合，收购强调取得控制。",
+    "term": "term1x"
   },
   {
     "id": "economics-auto-100",
@@ -749,7 +842,8 @@
     "week": "8",
     "en": "Horizontal / Vertical integration",
     "zh": "横向 / 纵向一体化",
-    "def": "Economics · Week 8 核心术语"
+    "def": "横向整合连接同一生产环节，纵向整合连接上下游。",
+    "term": "term1x"
   },
   {
     "id": "economics-auto-101",
@@ -757,7 +851,8 @@
     "week": "8",
     "en": "Diversification",
     "zh": "多元化",
-    "def": "Economics · Week 8 核心术语"
+    "def": "把业务拓展到不同产品或市场。",
+    "term": "term1x"
   },
   {
     "id": "economics-auto-102",
@@ -765,7 +860,8 @@
     "week": "8",
     "en": "Profit maximisation",
     "zh": "利润最大化",
-    "def": "Economics · Week 8 核心术语"
+    "def": "比较总收益减总成本。内部解需核验 MR 和 MC 的相对变化，并比较边界。",
+    "term": "term1x"
   },
   {
     "id": "economics-auto-103",
@@ -773,7 +869,8 @@
     "week": "9",
     "en": "Market structure",
     "zh": "市场结构",
-    "def": "Economics · Week 9 核心术语"
+    "def": "按企业数量、产品差异、进入壁垒和定价能力区分市场。",
+    "term": "term1x"
   },
   {
     "id": "economics-auto-104",
@@ -781,7 +878,8 @@
     "week": "9",
     "en": "Price taker",
     "zh": "价格接受者",
-    "def": "Economics · Week 9 核心术语"
+    "def": "单个企业按市场价格交易。",
+    "term": "term1x"
   },
   {
     "id": "economics-auto-105",
@@ -789,7 +887,8 @@
     "week": "9",
     "en": "Homogeneous product",
     "zh": "同质产品",
-    "def": "Economics · Week 9 核心术语"
+    "def": "消费者视为完全相同的产品。",
+    "term": "term1x"
   },
   {
     "id": "economics-auto-106",
@@ -797,7 +896,8 @@
     "week": "9",
     "en": "Barriers to entry / exit",
     "zh": "进入 / 退出壁垒",
-    "def": "Economics · Week 9 核心术语"
+    "def": "进入或离开行业时面对的限制与成本。",
+    "term": "term1x"
   },
   {
     "id": "economics-auto-107",
@@ -805,7 +905,8 @@
     "week": "9",
     "en": "Loss minimisation",
     "zh": "亏损最小化",
-    "def": "Economics · Week 9 核心术语"
+    "def": "短期亏损时，比较继续生产与停产的损失。",
+    "term": "term1x"
   },
   {
     "id": "economics-auto-108",
@@ -813,7 +914,8 @@
     "week": "9",
     "en": "Shut down position",
     "zh": "停产点",
-    "def": "Economics · Week 9 核心术语"
+    "def": "通常成本曲线下，价格低于最低 AVC 时停产，恰好等于时两者均可。",
+    "term": "term1x"
   },
   {
     "id": "mathematics-auto-109",
@@ -821,7 +923,8 @@
     "week": "14",
     "en": "Worked example",
     "zh": "补充例题",
-    "def": "Mathematics for Commerce · Week 14 核心术语"
+    "def": "写出已知量、适用公式、代入和检验。",
+    "term": "term2"
   },
   {
     "id": "mathematics-auto-110",
@@ -829,7 +932,8 @@
     "week": "14",
     "en": "Solution",
     "zh": "逐步解析",
-    "def": "Mathematics for Commerce · Week 14 核心术语"
+    "def": "复算关键步骤并检查单位、定义域和舍入。",
+    "term": "term2"
   },
   {
     "id": "computing-auto-111",
@@ -837,7 +941,8 @@
     "week": "5",
     "en": "Information system",
     "zh": "信息系统",
-    "def": "Computing for Business, Science and Design · Week 5 核心术语"
+    "def": "人员、流程、数据和技术配合，收集、处理和传递信息。",
+    "term": "term1"
   },
   {
     "id": "computing-auto-112",
@@ -845,7 +950,8 @@
     "week": "5",
     "en": "Changeover methods",
     "zh": "切换方式",
-    "def": "Computing for Business, Science and Design · Week 5 核心术语"
+    "def": "区分直接切换、并行运行、试点和分阶段部署。",
+    "term": "term1"
   },
   {
     "id": "eng-hedging",
@@ -853,7 +959,8 @@
     "week": "4",
     "en": "Hedging Language",
     "zh": "学术模糊限制语",
-    "def": "用 may / might / tend to / appear to / arguably 避免绝对化断言，提升学术严谨性。"
+    "def": "用 may / might / tend to / appear to / arguably 避免绝对化断言，提升学术严谨性。",
+    "term": "term1"
   },
   {
     "id": "eng-cohesion",
@@ -861,7 +968,8 @@
     "week": "6",
     "en": "Cohesion & Linking Devices",
     "zh": "语篇衔接手段",
-    "def": "利用代词指代、同义复现与逻辑连接词（Consequently / Conversely / Furthermore）增强段落连贯。"
+    "def": "利用代词指代、同义复现与逻辑连接词（Consequently / Conversely / Furthermore）增强段落连贯。",
+    "term": "term1"
   },
   {
     "id": "eng-reporting",
@@ -869,7 +977,8 @@
     "week": "9",
     "en": "Reporting Verbs",
     "zh": "学术转述动词",
-    "def": "区分中立（state, observe）、赞同（demonstrate, confirm）与谨慎/质疑（claim, contend）。"
+    "def": "区分中立（state, observe）、赞同（demonstrate, confirm）与谨慎/质疑（claim, contend）。",
+    "term": "term1"
   },
   {
     "id": "eng-nominal",
@@ -877,7 +986,8 @@
     "week": "11",
     "en": "Nominalisation",
     "zh": "名词化表达",
-    "def": "将动词/形容词转为名词短语（如 decide → the decision to...），使学术写作更客观精炼。"
+    "def": "将动词/形容词转为名词短语（如 decide → the decision to...），使学术写作更客观精炼。",
+    "term": "term1"
   },
   {
     "id": "eng-paraphrase",
@@ -885,7 +995,8 @@
     "week": "5",
     "en": "Paraphrasing & Transformation",
     "zh": "同义改写与信息转述",
-    "def": "先理解整句逻辑，再同时变换句式结构与核心词性，不能只逐词换近义词（A1 Rubric 占 20%）。"
+    "def": "先理解整句逻辑，再同时变换句式结构与核心词性，不能只逐词换近义词（A1 Rubric 占 20%）。",
+    "term": "term1"
   },
   {
     "id": "eng-inference",
@@ -893,7 +1004,8 @@
     "week": "2",
     "en": "Evidence-Based Inference",
     "zh": "基于原文证据的推断题",
-    "def": "只选原文逻辑必然支持的选项，警惕偷换程度词（原文 may/could 选项改成 must/always）与相关性当因果。"
+    "def": "只选原文逻辑必然支持的选项，警惕偷换程度词（原文 may/could 选项改成 must/always）与相关性当因果。",
+    "term": "term1"
   },
   {
     "id": "eng-w1-skimming-scanning",
@@ -901,7 +1013,8 @@
     "week": "1",
     "en": "Skimming & Scanning",
     "zh": "略读主旨与扫读定位",
-    "def": "Skimming 用 1–2 分钟抓文章结构与段落主旨；Scanning 带着关键词（年份/数字/专有名词）快速定位细节。"
+    "def": "Skimming 用 1–2 分钟抓文章结构与段落主旨；Scanning 带着关键词（年份/数字/专有名词）快速定位细节。",
+    "term": "term1"
   },
   {
     "id": "eng-w1-sustainable-development-goals-sdgs",
@@ -909,7 +1022,8 @@
     "week": "1",
     "en": "Sustainable Development Goals (SDGs)",
     "zh": "联合国可持续发展目标",
-    "def": "2015 年通过、目标至 2030 年的 17 项全球普适性目标，覆盖所有收入水平国家，原则是 \"leaving no one behind\"。"
+    "def": "2015 年通过、目标至 2030 年的 17 项全球普适性目标，覆盖所有收入水平国家，原则是 \"leaving no one behind\"。",
+    "term": "term1"
   },
   {
     "id": "eng-w1-fishbowl-discussion",
@@ -917,7 +1031,8 @@
     "week": "1",
     "en": "Fishbowl Discussion",
     "zh": "鱼缸式分组讨论",
-    "def": "内圈 3–4 名学生进行限时学术讨论，外圈同学对照评分量表（Rubric）观察记录并给出一项优点与一项改进建议。"
+    "def": "内圈 3–4 名学生进行限时学术讨论，外圈同学对照评分量表（Rubric）观察记录并给出一项优点与一项改进建议。",
+    "term": "term1"
   },
   {
     "id": "eng-w1-peel-speaking-structure",
@@ -925,7 +1040,8 @@
     "week": "1",
     "en": "PEEL Speaking Structure",
     "zh": "学术口语 PEEL 展开框架",
-    "def": "Point（核心观点）→ Explain（因果解释）→ Example（具体例证）→ Link（回扣主题），确保口语有逻辑且不超时。"
+    "def": "Point（核心观点）→ Explain（因果解释）→ Example（具体例证）→ Link（回扣主题），确保口语有逻辑且不超时。",
+    "term": "term1"
   },
   {
     "id": "eng-w1-holistic-approach",
@@ -933,7 +1049,8 @@
     "week": "1",
     "en": "Holistic Approach",
     "zh": "整体联动方法",
-    "def": "认识到贫困、健康、教育、环境等议题相互关联，从根因出发综合施策而非孤立处理单一问题。"
+    "def": "认识到贫困、健康、教育、环境等议题相互关联，从根因出发综合施策而非孤立处理单一问题。",
+    "term": "term1"
   },
   {
     "id": "eng-w1-accountability-transparency",
@@ -941,7 +1058,8 @@
     "week": "1",
     "en": "Accountability & Transparency",
     "zh": "问责制与透明度",
-    "def": "通过数据收集与公开报告追踪目标进展，避免政策沦为缺乏约束力的象征性口号（symbolic rather than transformational）。"
+    "def": "通过数据收集与公开报告追踪目标进展，避免政策沦为缺乏约束力的象征性口号（symbolic rather than transformational）。",
+    "term": "term1"
   },
   {
     "id": "eng-w2-transformation-paraphrasing-in-speec",
@@ -949,7 +1067,8 @@
     "week": "2",
     "en": "Transformation (Paraphrasing in Speech)",
     "zh": "口语信息转述（A1 核心评分项）",
-    "def": "A1 口语最拉分维度：必须用自己的词汇和句式重组原文信息，而不是低头照读或仅替换个别词。"
+    "def": "A1 口语最拉分维度：必须用自己的词汇和句式重组原文信息，而不是低头照读或仅替换个别词。",
+    "term": "term1"
   },
   {
     "id": "eng-w2-processing-text",
@@ -957,7 +1076,8 @@
     "week": "2",
     "en": "Processing Text",
     "zh": "文本信息处理能力",
-    "def": "精准定位与问题相关的段落细节，并能把细节与全文核心主题清晰关联、展开解释。"
+    "def": "精准定位与问题相关的段落细节，并能把细节与全文核心主题清晰关联、展开解释。",
+    "term": "term1"
   },
   {
     "id": "eng-w2-cause-and-effect-connectors",
@@ -965,7 +1085,8 @@
     "week": "2",
     "en": "Cause-and-Effect Connectors",
     "zh": "因果逻辑连接词",
-    "def": "区分接从句（because / since / as）、接名词短语（due to / because of / owing to）与接独立结果句（therefore / consequently / as a result）。"
+    "def": "区分接从句（because / since / as）、接名词短语（due to / because of / owing to）与接独立结果句（therefore / consequently / as a result）。",
+    "term": "term1"
   },
   {
     "id": "eng-w2-diagnostic-assessment",
@@ -973,7 +1094,8 @@
     "week": "2",
     "en": "Diagnostic Assessment",
     "zh": "诊断性摸底测验",
-    "def": "W2 口语、阅读、听力三项诊断测验不计期末分，但完全复刻正式考试题型，用于定位个人薄弱项。"
+    "def": "W2 口语、阅读、听力三项诊断测验不计期末分，但完全复刻正式考试题型，用于定位个人薄弱项。",
+    "term": "term1"
   },
   {
     "id": "eng-w2-gpt-speaking-coaches",
@@ -981,7 +1103,8 @@
     "week": "2",
     "en": "GPT Speaking Coaches",
     "zh": "Moodle 官方口语 AI 陪练",
-    "def": "Assessment Coach 专练 A1 Part A 文本问答与追问；Discussion Coach 专练 Part B 互动（Interaction/Elaboration/Investigation）。"
+    "def": "Assessment Coach 专练 A1 Part A 文本问答与追问；Discussion Coach 专练 Part B 互动（Interaction/Elaboration/Investigation）。",
+    "term": "term1"
   },
   {
     "id": "eng-w2-peer-feedback-constructive-rubric",
@@ -989,7 +1112,8 @@
     "week": "2",
     "en": "Peer Feedback Constructive Rubric",
     "zh": "同伴建设性互评量表",
-    "def": "从内容清晰度、因果衔接、语言准确度、眼神互动、发音与语速停顿 6 个维度给出具体可落地的改进建议。"
+    "def": "从内容清晰度、因果衔接、语言准确度、眼神互动、发音与语速停顿 6 个维度给出具体可落地的改进建议。",
+    "term": "term1"
   },
   {
     "id": "eng-w3-academic-integrity-ai-disclosure",
@@ -997,7 +1121,8 @@
     "week": "3",
     "en": "Academic Integrity & AI Disclosure",
     "zh": "学术诚信与 AI 使用披露",
-    "def": "UNSW 规定：用 AI 辅助理解文献或按规定头脑风暴/检查语法时，须独立完成主稿并如实声明工具；未披露地让 AI 代写或改写均构成学术不端。"
+    "def": "UNSW 规定：用 AI 辅助理解文献或按规定头脑风暴/检查语法时，须独立完成主稿并如实声明工具；未披露地让 AI 代写或改写均构成学术不端。",
+    "term": "term1"
   },
   {
     "id": "eng-w3-interaction-levels-6-8-10",
@@ -1005,7 +1130,8 @@
     "week": "3",
     "en": "Interaction Levels (6 / 8 / 10)",
     "zh": "小组讨论互动三档标准",
-    "def": "L6 回应并追问；L8 复述并拓展他人观点以拓宽讨论；L10 串联并批判评估多位成员观点推动讨论走向结论。"
+    "def": "L6 回应并追问；L8 复述并拓展他人观点以拓宽讨论；L10 串联并批判评估多位成员观点推动讨论走向结论。",
+    "term": "term1"
   },
   {
     "id": "eng-w3-research-funnel",
@@ -1013,7 +1139,8 @@
     "week": "3",
     "en": "Research Funnel",
     "zh": "学术研究聚焦漏斗",
-    "def": "从宏大 SDG → 班级议题（Class Topic）→ 含地点/人群/因果的聚焦问题（Focus Area）→ 搜索关键词 → 权威学术文献。"
+    "def": "从宏大 SDG → 班级议题（Class Topic）→ 含地点/人群/因果的聚焦问题（Focus Area）→ 搜索关键词 → 权威学术文献。",
+    "term": "term1"
   },
   {
     "id": "eng-w3-autonomous-weapon-systems",
@@ -1021,7 +1148,8 @@
     "week": "3",
     "en": "Autonomous Weapon Systems",
     "zh": "自主武器系统",
-    "def": "无需人类实时干预即可识别并打击目标的 AI 军事系统，引发「道德决策权与误伤追责」核心伦理争议。"
+    "def": "无需人类实时干预即可识别并打击目标的 AI 军事系统，引发「道德决策权与误伤追责」核心伦理争议。",
+    "term": "term1"
   },
   {
     "id": "eng-w3-algorithmic-transparency-bias",
@@ -1029,7 +1157,8 @@
     "week": "3",
     "en": "Algorithmic Transparency & Bias",
     "zh": "算法透明度与偏见",
-    "def": "不完整或缺乏代表性的训练数据会放大歧视，且复杂算法内部如黑箱般不透明，危及司法量刑与假释公平。"
+    "def": "不完整或缺乏代表性的训练数据会放大歧视，且复杂算法内部如黑箱般不透明，危及司法量刑与假释公平。",
+    "term": "term1"
   },
   {
     "id": "eng-w3-unequal-contribution-free-riding",
@@ -1037,7 +1166,8 @@
     "week": "3",
     "en": "Unequal Contribution (Free-Riding)",
     "zh": "小组搭便车/贡献不均",
-    "def": "小组作业中成员投入严重失衡的典型冲突，需靠清晰分工表、阶段截止点与文档留痕预防。"
+    "def": "小组作业中成员投入严重失衡的典型冲突，需靠清晰分工表、阶段截止点与文档留痕预防。",
+    "term": "term1"
   },
   {
     "id": "eng-w4-crraap-criteria",
@@ -1045,7 +1175,8 @@
     "week": "4",
     "en": "CRRAAP Criteria",
     "zh": "文献可靠性六维评估法",
-    "def": "Currency（时效性）、Relevance（相关性）、Reputation（出版方声誉）、Authority（作者资质）、Accuracy（证据准确度）、Peer review（同行评审）。"
+    "def": "Currency（时效性）、Relevance（相关性）、Reputation（出版方声誉）、Authority（作者资质）、Accuracy（证据准确度）、Peer review（同行评审）。",
+    "term": "term1"
   },
   {
     "id": "eng-w4-peer-reviewed-journal",
@@ -1053,7 +1184,8 @@
     "week": "4",
     "en": "Peer-Reviewed Journal",
     "zh": "同行评审学术期刊",
-    "def": "投稿论文先经编辑初审，再由同领域匿名专家严格审查研究方法与证据后方能发表，是大学作业最权威的参考文献。"
+    "def": "投稿论文先经编辑初审，再由同领域匿名专家严格审查研究方法与证据后方能发表，是大学作业最权威的参考文献。",
+    "term": "term1"
   },
   {
     "id": "eng-w4-garbage-in-garbage-out",
@@ -1061,7 +1193,8 @@
     "week": "4",
     "en": "Garbage In / Garbage Out",
     "zh": "垃圾进、垃圾出（数据偏见）",
-    "def": "即便算法设计精良，若训练数据不足或失真（如 2015 Google Photos 缺少多元肤色照片），仍会输出歧视性错误预测。"
+    "def": "即便算法设计精良，若训练数据不足或失真（如 2015 Google Photos 缺少多元肤色照片），仍会输出歧视性错误预测。",
+    "term": "term1"
   },
   {
     "id": "eng-w4-overfitting-underfitting",
@@ -1069,7 +1202,8 @@
     "week": "4",
     "en": "Overfitting & Underfitting",
     "zh": "过拟合与欠拟合（算法缺陷）",
-    "def": "过拟合是在本无规律处硬找规律；欠拟合是在确有规律处漏掉特征；两者及权重失衡都会造成严重伦理后果（如阿肯色州 interRAI 案）。"
+    "def": "过拟合是在本无规律处硬找规律；欠拟合是在确有规律处漏掉特征；两者及权重失衡都会造成严重伦理后果（如阿肯色州 interRAI 案）。",
+    "term": "term1"
   },
   {
     "id": "eng-w4-black-box-interpretability-explainab",
@@ -1077,7 +1211,8 @@
     "week": "4",
     "en": "Black Box (Interpretability & Explainability)",
     "zh": "深度学习黑箱问题",
-    "def": "深度神经网络含数百万复杂连接，连程序员也无法解释其决策路径，在高风险决策（如司法假释）中引发可解释性与信任危机。"
+    "def": "深度神经网络含数百万复杂连接，连程序员也无法解释其决策路径，在高风险决策（如司法假释）中引发可解释性与信任危机。",
+    "term": "term1"
   },
   {
     "id": "eng-w5-harvard-bibliographic-citation",
@@ -1085,7 +1220,8 @@
     "week": "5",
     "en": "Harvard Bibliographic Citation",
     "zh": "哈佛体完整参考文献格式",
-    "def": "UNSW 规定格式：Surname, Initial(s) Year, 'Article title', <em>Journal Title</em>, vol. X, no. Y, accessed DD Month YYYY, &lt;DOI/URL&gt;。"
+    "def": "UNSW 规定格式：Surname, Initial(s) Year, 'Article title', <em>Journal Title</em>, vol. X, no. Y, accessed DD Month YYYY, &lt;DOI/URL&gt;。",
+    "term": "term1"
   },
   {
     "id": "eng-w5-presentation-hook",
@@ -1093,7 +1229,8 @@
     "week": "5",
     "en": "Presentation Hook",
     "zh": "演讲开篇钩子",
-    "def": "开场前 15 秒抓住听众注意力的手法，包括震撼数据、设问/反问、真实案例、名言、强冲击画面或个人故事。"
+    "def": "开场前 15 秒抓住听众注意力的手法，包括震撼数据、设问/反问、真实案例、名言、强冲击画面或个人故事。",
+    "term": "term1"
   },
   {
     "id": "eng-w5-visual-hierarchy-whitespace",
@@ -1101,7 +1238,8 @@
     "week": "5",
     "en": "Visual Hierarchy & Whitespace",
     "zh": "视觉层级与留白",
-    "def": "好信息图靠大字号标题、清晰阅读流向、图标数据可视化与充足留白传达关系，而不是堆砌大段文字。"
+    "def": "好信息图靠大字号标题、清晰阅读流向、图标数据可视化与充足留白传达关系，而不是堆砌大段文字。",
+    "term": "term1"
   },
   {
     "id": "eng-w5-boolean-synonym-search",
@@ -1109,7 +1247,8 @@
     "week": "5",
     "en": "Boolean & Synonym Search",
     "zh": "数据库同义词扩展检索",
-    "def": "学术论文常使用不同专业表达（如 illegal hunting → poaching / illicit trafficking），需准备多组同义词避免漏检权威文献。"
+    "def": "学术论文常使用不同专业表达（如 illegal hunting → poaching / illicit trafficking），需准备多组同义词避免漏检权威文献。",
+    "term": "term1"
   },
   {
     "id": "eng-w5-doi-digital-object-identifier",
@@ -1117,7 +1256,8 @@
     "week": "5",
     "en": "DOI (Digital Object Identifier)",
     "zh": "数字对象唯一标识符",
-    "def": "学术期刊论文的永久唯一链接编号（如 https://doi.org/10.1016/...），在 Harvard 参考文献中用尖括号 &lt;&gt; 括起。"
+    "def": "学术期刊论文的永久唯一链接编号（如 https://doi.org/10.1016/...），在 Harvard 参考文献中用尖括号 &lt;&gt; 括起。",
+    "term": "term1"
   },
   {
     "id": "eng-w5-rhetorical-question",
@@ -1125,7 +1265,8 @@
     "week": "5",
     "en": "Rhetorical Question",
     "zh": "修辞反问句",
-    "def": "不要求听众当场回答、旨在引发思考和情感共鸣的演讲修辞，搭配 we/you/us 包容性人称效果极佳。"
+    "def": "不要求听众当场回答、旨在引发思考和情感共鸣的演讲修辞，搭配 we/you/us 包容性人称效果极佳。",
+    "term": "term1"
   },
   {
     "id": "eng-w6-spoken-vs-formal-written-register",
@@ -1133,7 +1274,8 @@
     "week": "6",
     "en": "Spoken vs Formal Written Register",
     "zh": "口语体与正式学术书面体差异",
-    "def": "口语多用 I/we、缩略形式、填充词（um/you know）和动作/感受动词；书面学术语篇偏重客观无人称、转述/逻辑动词、高密度名词短语与精准学术词汇。"
+    "def": "口语多用 I/we、缩略形式、填充词（um/you know）和动作/感受动词；书面学术语篇偏重客观无人称、转述/逻辑动词、高密度名词短语与精准学术词汇。",
+    "term": "term1"
   },
   {
     "id": "eng-w6-cohesive-devices-5-types",
@@ -1141,7 +1283,8 @@
     "week": "6",
     "en": "Cohesive Devices (5 Types)",
     "zh": "五大语篇衔接手段",
-    "def": "连词（and/but/which）、句间连接副词（Consequently/Furthermore）、指代词（This/These）、词汇链（同义复现）与因果表达。"
+    "def": "连词（and/but/which）、句间连接副词（Consequently/Furthermore）、指代词（This/These）、词汇链（同义复现）与因果表达。",
+    "term": "term1"
   },
   {
     "id": "eng-w6-carbon-sink-double-loss",
@@ -1149,7 +1292,8 @@
     "week": "6",
     "en": "Carbon Sink & Double Loss",
     "zh": "碳汇与毁林双重损失",
-    "def": "森林吸收 CO₂ 释放 O₂ 是天然碳汇；砍伐森林既瞬间释放树木储存的碳，又永久丧失未来吸碳能力，形成双重打击。"
+    "def": "森林吸收 CO₂ 释放 O₂ 是天然碳汇；砍伐森林既瞬间释放树木储存的碳，又永久丧失未来吸碳能力，形成双重打击。",
+    "term": "term1"
   },
   {
     "id": "eng-w6-five-question-types-taxonomy",
@@ -1157,7 +1301,8 @@
     "week": "6",
     "en": "Five Question Types Taxonomy",
     "zh": "学术讨论五级问题分类法",
-    "def": "Comprehension（事实回忆）→ Interpretive（解释意图/结构）→ Analytical（剖析因果关系）→ Evaluative（循证评判优劣）→ Applied（迁移到本国或现实情境）。"
+    "def": "Comprehension（事实回忆）→ Interpretive（解释意图/结构）→ Analytical（剖析因果关系）→ Evaluative（循证评判优劣）→ Applied（迁移到本国或现实情境）。",
+    "term": "term1"
   },
   {
     "id": "eng-w6-cross-cultural-social-solidarity",
@@ -1165,7 +1310,8 @@
     "week": "6",
     "en": "Cross-Cultural Social Solidarity",
     "zh": "跨文化小组社交凝聚力",
-    "def": "Mittelmeier et al. (2018) 指出小组合作不只是「把人凑一起」，还需前期社交破冰与信任建立来化解跨文化紧张。"
+    "def": "Mittelmeier et al. (2018) 指出小组合作不只是「把人凑一起」，还需前期社交破冰与信任建立来化解跨文化紧张。",
+    "term": "term1"
   },
   {
     "id": "eng-w6-integral-vs-non-integral-linkers",
@@ -1173,7 +1319,8 @@
     "week": "6",
     "en": "Integral vs Non-Integral Linkers",
     "zh": "句内与句间逻辑连接词",
-    "def": "句内连词（because, as, so, while）连结同一句内的分句；句间连接副词（Therefore, Consequently, However）开启新句并配逗号。"
+    "def": "句内连词（because, as, so, while）连结同一句内的分句；句间连接副词（Therefore, Consequently, However）开启新句并配逗号。",
+    "term": "term1"
   },
   {
     "id": "eng-w7-mid-term-skill-consolidation",
@@ -1181,7 +1328,8 @@
     "week": "7",
     "en": "Mid-Term Skill Consolidation",
     "zh": "期中六大技能闭环整合",
-    "def": "将 W1–W6 的主动阅读、A1 口语转述/互动、CRRAAP 文献评估、Harvard 引用、因果/Hedging/衔接与信息图设计融为一体。"
+    "def": "将 W1–W6 的主动阅读、A1 口语转述/互动、CRRAAP 文献评估、Harvard 引用、因果/Hedging/衔接与信息图设计融为一体。",
+    "term": "term1"
   },
   {
     "id": "eng-w7-a2-isat-readiness",
@@ -1189,7 +1337,8 @@
     "week": "7",
     "en": "A2 ISAT Readiness",
     "zh": "A2 综合简答写作衔接准备",
-    "def": "Term 1 后半程（W8–W13）核心考核 A2 ISAT（90 分钟读 3 篇材料写 2 段 300–350 词解释段），直接建立在 W6 书面体与因果语法之上。"
+    "def": "Term 1 后半程（W8–W13）核心考核 A2 ISAT（90 分钟读 3 篇材料写 2 段 300–350 词解释段），直接建立在 W6 书面体与因果语法之上。",
+    "term": "term1"
   },
   {
     "id": "eng-w7-patchwriting-trap",
@@ -1197,7 +1346,8 @@
     "week": "7",
     "en": "Patchwriting Trap",
     "zh": "拼贴式假改写陷阱",
-    "def": "只替换原句里 2–3 个近义词却保留原句骨架，既在 A1 口语 Transformation 丢分，也在 W8–W12 写作中触发查重警告。"
+    "def": "只替换原句里 2–3 个近义词却保留原句骨架，既在 A1 口语 Transformation 丢分，也在 W8–W12 写作中触发查重警告。",
+    "term": "term1"
   },
   {
     "id": "eng-w7-error-type-tagging",
@@ -1205,7 +1355,8 @@
     "week": "7",
     "en": "Error-Type Tagging",
     "zh": "错因标签化复盘法",
-    "def": "将练习失误精准归类为「审题/定位/语法槽位/绝对化语气/引文标点/时间管理」，对症下药而非盲目刷题。"
+    "def": "将练习失误精准归类为「审题/定位/语法槽位/绝对化语气/引文标点/时间管理」，对症下药而非盲目刷题。",
+    "term": "term1"
   },
   {
     "id": "eng-w7-rp-milestone-readiness",
@@ -1213,7 +1364,8 @@
     "week": "7",
     "en": "RP Milestone Readiness",
     "zh": "研究项目阶段达标检查",
-    "def": "W7 结束前必须锁定：明确子课题 + 5 篇同行评审/权威来源 + 因果视觉草图框架，避免 W9 交初稿前临时抱佛脚。"
+    "def": "W7 结束前必须锁定：明确子课题 + 5 篇同行评审/权威来源 + 因果视觉草图框架，避免 W9 交初稿前临时抱佛脚。",
+    "term": "term1"
   },
   {
     "id": "eng-w8-task-topic-limiting-words",
@@ -1221,7 +1373,8 @@
     "week": "8",
     "en": "Task / Topic / Limiting Words",
     "zh": "写作审题三要素",
-    "def": "Task word 定动作（analyse/explain/examine）；Topic words 定主题（climate change）；Limiting words 定范围（one paragraph / human GHG emissions / two factors）。"
+    "def": "Task word 定动作（analyse/explain/examine）；Topic words 定主题（climate change）；Limiting words 定范围（one paragraph / human GHG emissions / two factors）。",
+    "term": "term1"
   },
   {
     "id": "eng-w8-secondary-citation-cited-in",
@@ -1229,7 +1382,8 @@
     "week": "8",
     "en": "Secondary Citation (cited in)",
     "zh": "二手转引规范",
-    "def": "当你在 Fakana (2020) 文中看到其引用的 NOAA (2019) 数据且未亲读原报告时，必须写 (NOAA 2019, cited in Fakana 2020)。"
+    "def": "当你在 Fakana (2020) 文中看到其引用的 NOAA (2019) 数据且未亲读原报告时，必须写 (NOAA 2019, cited in Fakana 2020)。",
+    "term": "term1"
   },
   {
     "id": "eng-w8-multi-source-citation",
@@ -1237,7 +1391,8 @@
     "week": "8",
     "en": "Multi-Source Citation",
     "zh": "多文献综合引用",
-    "def": "用分号把支持同一观点的多篇文献合并在括号内按字母排序，如 (Adapt NSW 2024; Fakana 2020)，是 Synthesis 拿高分的标志。"
+    "def": "用分号把支持同一观点的多篇文献合并在括号内按字母排序，如 (Adapt NSW 2024; Fakana 2020)，是 Synthesis 拿高分的标志。",
+    "term": "term1"
   },
   {
     "id": "eng-w8-enhanced-greenhouse-effect",
@@ -1245,7 +1400,8 @@
     "week": "8",
     "en": "Enhanced Greenhouse Effect",
     "zh": "增强温室效应",
-    "def": "自然温室效应使地球均温维持在 15°C（否则 -18°C）；工业革命后化石燃料使 CO₂ 从 280 ppm 升至 410 ppm，热量散失减缓导致变暖。"
+    "def": "自然温室效应使地球均温维持在 15°C（否则 -18°C）；工业革命后化石燃料使 CO₂ 从 280 ppm 升至 410 ppm，热量散失减缓导致变暖。",
+    "term": "term1"
   },
   {
     "id": "eng-w8-causal-chain",
@@ -1253,7 +1409,8 @@
     "week": "8",
     "en": "Causal Chain",
     "zh": "因果传导链",
-    "def": "用多层因果结构将连续事件串成严谨句（如 工业化→经济人口增长→化石燃料燃烧→GHG 激增→全球升温→极端天气）。"
+    "def": "用多层因果结构将连续事件串成严谨句（如 工业化→经济人口增长→化石燃料燃烧→GHG 激增→全球升温→极端天气）。",
+    "term": "term1"
   },
   {
     "id": "eng-w9-synthesis-20-of-a2-isat",
@@ -1261,7 +1418,8 @@
     "week": "9",
     "en": "Synthesis (20% of A2 ISAT)",
     "zh": "多源文献综合（A2 核心高分项）",
-    "def": "不是把三篇文献一段一段分开总结，而是比较异同、把多篇来源支撑同一论点的信息融进同一句/同一段，并加入自己的逻辑串联。"
+    "def": "不是把三篇文献一段一段分开总结，而是比较异同、把多篇来源支撑同一论点的信息融进同一句/同一段，并加入自己的逻辑串联。",
+    "term": "term1"
   },
   {
     "id": "eng-w9-integral-vs-non-integral-citation",
@@ -1269,7 +1427,8 @@
     "week": "9",
     "en": "Integral vs Non-Integral Citation",
     "zh": "句内融入式 vs 括号式引用",
-    "def": "Integral 把作者放进句子主语（如 The WMO (2023) explains that...），强调作者权威；Non-integral 放句末括号（... (WMO 2023).），强调信息本身。"
+    "def": "Integral 把作者放进句子主语（如 The WMO (2023) explains that...），强调作者权威；Non-integral 放句末括号（... (WMO 2023).），强调信息本身。",
+    "term": "term1"
   },
   {
     "id": "eng-w9-et-al-semicolon-citation-rules",
@@ -1277,7 +1436,8 @@
     "week": "9",
     "en": "et al. & Semicolon Citation Rules",
     "zh": "et al. 与分号引用铁律",
-    "def": "UNSW Harvard 中 4 位及以上作者文内用第一作者 + et al.（如 El Khayat et al. 2022）；同一括号引多篇文献用分号隔开（CDC 2019; CDC 2024）。"
+    "def": "UNSW Harvard 中 4 位及以上作者文内用第一作者 + et al.（如 El Khayat et al. 2022）；同一括号引多篇文献用分号隔开（CDC 2019; CDC 2024）。",
+    "term": "term1"
   },
   {
     "id": "eng-w9-common-knowledge-boundary",
@@ -1285,7 +1445,8 @@
     "week": "9",
     "en": "Common Knowledge Boundary",
     "zh": "常识与需引用信息的边界",
-    "def": "全球公认常识（太阳东升）无需引用；特定文化观念（喝冷水伤身）、统计数据、研究结论和他人改写观点必须加引用。"
+    "def": "全球公认常识（太阳东升）无需引用；特定文化观念（喝冷水伤身）、统计数据、研究结论和他人改写观点必须加引用。",
+    "term": "term1"
   },
   {
     "id": "eng-w9-reporting-verbs-fact-vs-opinion",
@@ -1293,7 +1454,8 @@
     "week": "9",
     "en": "Reporting Verbs: Fact vs Opinion",
     "zh": "事实型 vs 观点型转述动词",
-    "def": "Fact 类（state, report, find, observe, point out, show）用于客观数据与研究发现；Opinion 类（argue, claim, believe, challenge, question, suggest, warn）用于立场与推断。"
+    "def": "Fact 类（state, report, find, observe, point out, show）用于客观数据与研究发现；Opinion 类（argue, claim, believe, challenge, question, suggest, warn）用于立场与推断。",
+    "term": "term1"
   },
   {
     "id": "eng-w9-visualisation-tools-mind-map-flowcha",
@@ -1301,7 +1463,8 @@
     "week": "9",
     "en": "Visualisation Tools (Mind Map / Flowchart / Fishbone)",
     "zh": "阅读笔记三大可视化工具",
-    "def": "Mind map 适合发散并列主题，Flowchart 适合线性因果链，Fishbone 鱼骨图适合多类成因指向单一核心问题。"
+    "def": "Mind map 适合发散并列主题，Flowchart 适合线性因果链，Fishbone 鱼骨图适合多类成因指向单一核心问题。",
+    "term": "term1"
   },
   {
     "id": "eng-w10-maladaptation",
@@ -1309,7 +1472,8 @@
     "week": "10",
     "en": "Maladaptation",
     "zh": "气候误适应",
-    "def": "本意为适应气候变化却意外制造更坏生态或社会后果的举措（如修海堤防海平面上升却摧毁海岸生态系统，并加剧弱势群体风险）。"
+    "def": "本意为适应气候变化却意外制造更坏生态或社会后果的举措（如修海堤防海平面上升却摧毁海岸生态系统，并加剧弱势群体风险）。",
+    "term": "term1"
   },
   {
     "id": "eng-w10-tipping-point",
@@ -1317,7 +1481,8 @@
     "week": "10",
     "en": "Tipping Point",
     "zh": "生态/气候临界点",
-    "def": "一旦跨越便不可逆转、生态系统再难自我恢复的阈值（IPCC 2022 警示极端事件正逼近生态临界点）。"
+    "def": "一旦跨越便不可逆转、生态系统再难自我恢复的阈值（IPCC 2022 警示极端事件正逼近生态临界点）。",
+    "term": "term1"
   },
   {
     "id": "eng-w10-urban-heat-island-uhi",
@@ -1325,7 +1490,8 @@
     "week": "10",
     "en": "Urban Heat Island (UHI)",
     "zh": "城市热岛效应",
-    "def": "城市因植被少、混凝土与沥青多导致局部气温显著高于周边郊区，放大热浪与空气污染对超 50% 城市人口的健康威胁。"
+    "def": "城市因植被少、混凝土与沥青多导致局部气温显著高于周边郊区，放大热浪与空气污染对超 50% 城市人口的健康威胁。",
+    "term": "term1"
   },
   {
     "id": "eng-w10-nominalisation-in-topic-sentences",
@@ -1333,7 +1499,8 @@
     "week": "10",
     "en": "Nominalisation in Topic Sentences",
     "zh": "主题句与结论句的高密度名词化",
-    "def": "将动作压成名词短语（如 Acting on climate change / mitigating these harmful impacts），在 1 句话内打包完整因果框架，极具学术权威感。"
+    "def": "将动作压成名词短语（如 Acting on climate change / mitigating these harmful impacts），在 1 句话内打包完整因果框架，极具学术权威感。",
+    "term": "term1"
   },
   {
     "id": "eng-w10-feedback-sandwich",
@@ -1341,7 +1508,8 @@
     "week": "10",
     "en": "Feedback Sandwich",
     "zh": "三明治同伴互评法",
-    "def": "先肯定具体亮点（Good news）→ 再客观指出 1–2 个待改处及原因（Areas to work on）→ 最后给出可操作改进建议（How to improve）。"
+    "def": "先肯定具体亮点（Good news）→ 再客观指出 1–2 个待改处及原因（Areas to work on）→ 最后给出可操作改进建议（How to improve）。",
+    "term": "term1"
   },
   {
     "id": "eng-w10-ai-feedback-blind-spots",
@@ -1349,7 +1517,8 @@
     "week": "10",
     "en": "AI Feedback Blind Spots",
     "zh": "AI 写作反馈四大盲区",
-    "def": "主课明确指出 AI 常漏查：引用格式错误、是否抓准原文核心论点、是否真正改写（Paraphrase/Synthesis），且常推荐生僻过时词汇。"
+    "def": "主课明确指出 AI 常漏查：引用格式错误、是否抓准原文核心论点、是否真正改写（Paraphrase/Synthesis），且常推荐生僻过时词汇。",
+    "term": "term1"
   },
   {
     "id": "eng-w11-social-determinants-of-health-sdoh",
@@ -1357,7 +1526,8 @@
     "week": "11",
     "en": "Social Determinants of Health (SDOH)",
     "zh": "健康社会决定因素",
-    "def": "非医疗因素（教育、就业、收入、住房、社会环境等），WHO 估算其决定 30–55% 的人群健康结局，重要性常超医疗本身。"
+    "def": "非医疗因素（教育、就业、收入、住房、社会环境等），WHO 估算其决定 30–55% 的人群健康结局，重要性常超医疗本身。",
+    "term": "term1"
   },
   {
     "id": "eng-w11-social-gradient-in-health",
@@ -1365,7 +1535,8 @@
     "week": "11",
     "en": "Social Gradient in Health",
     "zh": "健康社会梯度",
-    "def": "无论在任何收入水平国家，社会经济地位越低，健康状况越差、预期寿命越短的规律性阶梯现象。"
+    "def": "无论在任何收入水平国家，社会经济地位越低，健康状况越差、预期寿命越短的规律性阶梯现象。",
+    "term": "term1"
   },
   {
     "id": "eng-w11-qualifying-vs-hedging",
@@ -1373,7 +1544,8 @@
     "week": "11",
     "en": "Qualifying vs Hedging",
     "zh": "限定语与模糊限制语辨析",
-    "def": "Qualifying 用量词（some/many）和频率副词（often/typically）限定范围「非全部/非总是」；Hedging 用情态词（may/likely/probably）标定可能性强弱。"
+    "def": "Qualifying 用量词（some/many）和频率副词（often/typically）限定范围「非全部/非总是」；Hedging 用情态词（may/likely/probably）标定可能性强弱。",
+    "term": "term1"
   },
   {
     "id": "eng-w11-health-literacy",
@@ -1381,7 +1553,8 @@
     "week": "11",
     "en": "Health Literacy",
     "zh": "健康素养",
-    "def": "理解并执行政府及专业机构健康指引的能力；受教育程度越高，健康素养越高，死亡率呈明显下降梯度。"
+    "def": "理解并执行政府及专业机构健康指引的能力；受教育程度越高，健康素养越高，死亡率呈明显下降梯度。",
+    "term": "term1"
   },
   {
     "id": "eng-w11-extended-noun-group-nominalisation",
@@ -1389,7 +1562,8 @@
     "week": "11",
     "en": "Extended Noun Group (Nominalisation)",
     "zh": "扩展名词短语",
-    "def": "将动词/从句转化为「限定词 + 形容词 + 中心名词 + 介词短语」（如 the burning of fossil fuels），大幅提升书面学术精炼度。"
+    "def": "将动词/从句转化为「限定词 + 形容词 + 中心名词 + 介词短语」（如 the burning of fossil fuels），大幅提升书面学术精炼度。",
+    "term": "term1"
   },
   {
     "id": "eng-w11-underemployment",
@@ -1397,7 +1571,8 @@
     "week": "11",
     "en": "Underemployment",
     "zh": "就业不足",
-    "def": "虽在职但愿意且有能力工作更多工时的人群（澳洲约 10%）；与失业共同构成影响心理压力与健康的重要就业因素。"
+    "def": "虽在职但愿意且有能力工作更多工时的人群（澳洲约 10%）；与失业共同构成影响心理压力与健康的重要就业因素。",
+    "term": "term1"
   },
   {
     "id": "eng-w12-health-equity-vs-equality",
@@ -1405,7 +1580,8 @@
     "week": "12",
     "en": "Health Equity vs Equality",
     "zh": "健康公平 vs 机械平等",
-    "def": "Equality 是「一刀切式相同分配（uniformity/sameness）」；Equity 是「按个体与群体需求精准倾斜支持（needs-based/fairness/proportional）」，确保人人都能达到最佳健康潜能。"
+    "def": "Equality 是「一刀切式相同分配（uniformity/sameness）」；Equity 是「按个体与群体需求精准倾斜支持（needs-based/fairness/proportional）」，确保人人都能达到最佳健康潜能。",
+    "term": "term1"
   },
   {
     "id": "eng-w12-pse-change-policy-systems-environmen",
@@ -1413,7 +1589,8 @@
     "week": "12",
     "en": "PSE Change (Policy, Systems & Environment)",
     "zh": "政策、系统与环境长效变革",
-    "def": "相比仅影响少数人且 3 个月就遗忘的短期宣教项目（Programs），立法禁售调味电子烟、提高购烟年龄、建设安全人行道与学校体育课等 PSE 变革才具有长期人群效应。"
+    "def": "相比仅影响少数人且 3 个月就遗忘的短期宣教项目（Programs），立法禁售调味电子烟、提高购烟年龄、建设安全人行道与学校体育课等 PSE 变革才具有长期人群效应。",
+    "term": "term1"
   },
   {
     "id": "eng-w12-known-new-information-flow",
@@ -1421,7 +1598,8 @@
     "week": "12",
     "en": "Known → New Information Flow",
     "zh": "已知信息推新信息连贯法则",
-    "def": "学术段落高阶衔接术：每句主语位置放上句刚引入的「已知概念（Theme）」，句尾抛出「新信息（Rheme）」，让读者像走台阶一样毫无跳脱感。"
+    "def": "学术段落高阶衔接术：每句主语位置放上句刚引入的「已知概念（Theme）」，句尾抛出「新信息（Rheme）」，让读者像走台阶一样毫无跳脱感。",
+    "term": "term1"
   },
   {
     "id": "eng-w12-childhood-poverty-trickle-effect",
@@ -1429,7 +1607,8 @@
     "week": "12",
     "en": "Childhood Poverty Trickle Effect",
     "zh": "童年贫困连锁传导效应",
-    "def": "Gallaugher (2022) 指出童年贫困是头号风险：小学吃力 → 难高中毕业 → 难获高薪工作 → 缺乏医保与安全社区 → 健康恶化。"
+    "def": "Gallaugher (2022) 指出童年贫困是头号风险：小学吃力 → 难高中毕业 → 难获高薪工作 → 缺乏医保与安全社区 → 健康恶化。",
+    "term": "term1"
   },
   {
     "id": "eng-w12-parts-of-speech-7-core-classes",
@@ -1437,7 +1616,8 @@
     "week": "12",
     "en": "Parts of Speech (7 Core Classes)",
     "zh": "英语七大核心词性",
-    "def": "Noun（名词）、Verb（动词）、Adjective（形容词）、Adverb（副词）、Preposition（介词）、Conjunction（并列/从属连词）、Pronoun（代词）——写作高频词形纠错根基。"
+    "def": "Noun（名词）、Verb（动词）、Adjective（形容词）、Adverb（副词）、Preposition（介词）、Conjunction（并列/从属连词）、Pronoun（代词）——写作高频词形纠错根基。",
+    "term": "term1"
   },
   {
     "id": "eng-w12-comparative-contrastive-language",
@@ -1445,7 +1625,8 @@
     "week": "12",
     "en": "Comparative & Contrastive Language",
     "zh": "比较与对比学术语言",
-    "def": "求同用 similar to / comparable to / both / like；求异用 differ from / unlike / on the other hand / while / rather than / more effective than。"
+    "def": "求同用 similar to / comparable to / both / like；求异用 differ from / unlike / on the other hand / while / rather than / more effective than。",
+    "term": "term1"
   },
   {
     "id": "eng-w13-four-pillars-of-critical-thinking",
@@ -1453,7 +1634,8 @@
     "week": "13",
     "en": "Four Pillars of Critical Thinking",
     "zh": "大学批判性思维四大支柱",
-    "def": "Analysing（剖析因果/利益方）、Evaluating significance（评估价值与利弊）、Evaluating evidence & viewpoints（质疑证据可靠性与盲点）、Developing ideas（用理由例证深化观点）。"
+    "def": "Analysing（剖析因果/利益方）、Evaluating significance（评估价值与利弊）、Evaluating evidence & viewpoints（质疑证据可靠性与盲点）、Developing ideas（用理由例证深化观点）。",
+    "term": "term1"
   },
   {
     "id": "eng-w13-backchannel-responses",
@@ -1461,7 +1643,8 @@
     "week": "13",
     "en": "Backchannel Responses",
     "zh": "积极倾听反馈语",
-    "def": "听队友发言时发出的自然简短互动信号（如 \"Right\", \"I see\", \"That’s a good point\", 点头、眼神交流），证明你在真正倾听而非只顾背自己台词。"
+    "def": "听队友发言时发出的自然简短互动信号（如 \"Right\", \"I see\", \"That’s a good point\", 点头、眼神交流），证明你在真正倾听而非只顾背自己台词。",
+    "term": "term1"
   },
   {
     "id": "eng-w13-evaluating-missing-evidence-band-10-",
@@ -1469,7 +1652,8 @@
     "week": "13",
     "en": "Evaluating Missing Evidence (Band 10 Move)",
     "zh": "指出原文缺失证据（冲满分杀招）",
-    "def": "如 T13.1 Video 1 中 Sara 点出 “what was missing from the text was empirical research on whether these workshops actually work”，瞬间拉爆批判思维得分！"
+    "def": "如 T13.1 Video 1 中 Sara 点出 “what was missing from the text was empirical research on whether these workshops actually work”，瞬间拉爆批判思维得分！",
+    "term": "term1"
   },
   {
     "id": "eng-w13-cane-toad-ecological-invasion",
@@ -1477,7 +1661,8 @@
     "week": "13",
     "en": "Cane Toad Ecological Invasion",
     "zh": "甘蔗蟾蜍生态入侵（ALSW 语料）",
-    "def": "1935 年从夏威夷引入澳洲防治甘蔗甲虫，却因极高繁殖力与剧毒腺体失控扩散，严重威胁本土捕食者与宠物安全。"
+    "def": "1935 年从夏威夷引入澳洲防治甘蔗甲虫，却因极高繁殖力与剧毒腺体失控扩散，严重威胁本土捕食者与宠物安全。",
+    "term": "term1"
   },
   {
     "id": "eng-w13-multi-text-synthesis-koalas",
@@ -1485,7 +1670,8 @@
     "week": "13",
     "en": "Multi-Text Synthesis (Koalas)",
     "zh": "多文本综合写作实战",
-    "def": "把 4 份不同阅读卡片中关于考拉特征、栖息行为与威胁保护的互补信息，去重整合并用名词化与准确词形写成一段紧凑学术导论。"
+    "def": "把 4 份不同阅读卡片中关于考拉特征、栖息行为与威胁保护的互补信息，去重整合并用名词化与准确词形写成一段紧凑学术导论。",
+    "term": "term1"
   },
   {
     "id": "eng-w13-ethical-ai-6-step-process-map",
@@ -1493,7 +1679,8 @@
     "week": "13",
     "en": "Ethical AI 6-Step Process Map",
     "zh": "合乎学术伦理的 AI 六步自学法",
-    "def": "独立起草 → 咨询 AI 反馈 → 对比分析修改原因 → 自主审慎修订 → 记录个人错因学习日记 → 在后续任务迁移应用。"
+    "def": "独立起草 → 咨询 AI 反馈 → 对比分析修改原因 → 自主审慎修订 → 记录个人错因学习日记 → 在后续任务迁移应用。",
+    "term": "term1"
   },
   {
     "id": "eng-w14-sdg-11-sustainable-cities-communitie",
@@ -1501,7 +1688,8 @@
     "week": "14",
     "en": "SDG 11 (Sustainable Cities & Communities)",
     "zh": "可持续发展目标 11：可持续城市与社区",
-    "def": "联合国 2030 议程核心目标之一：建设包容、安全、有韧性和可持续的城市与人类住区（inclusive, safe, resilient and sustainable）。"
+    "def": "联合国 2030 议程核心目标之一：建设包容、安全、有韧性和可持续的城市与人类住区（inclusive, safe, resilient and sustainable）。",
+    "term": "term1"
   },
   {
     "id": "eng-w14-rapid-urbanisation",
@@ -1509,7 +1697,8 @@
     "week": "14",
     "en": "Rapid Urbanisation",
     "zh": "快速城市化",
-    "def": "全球超半数人口已居于城市且持续攀升，既驱动经济增长也引发住房短缺、交通拥堵、污染与基础设施超载。"
+    "def": "全球超半数人口已居于城市且持续攀升，既驱动经济增长也引发住房短缺、交通拥堵、污染与基础设施超载。",
+    "term": "term1"
   },
   {
     "id": "eng-w14-informal-settlements-slums",
@@ -1517,7 +1706,8 @@
     "week": "14",
     "en": "Informal Settlements (Slums)",
     "zh": "非正式定居点（贫民窟）",
-    "def": "缺乏安全住房权属、清洁饮水、卫生设施与抗灾能力的高密度城郊聚居区，是 SDG 11.1 重点改造对象。"
+    "def": "缺乏安全住房权属、清洁饮水、卫生设施与抗灾能力的高密度城郊聚居区，是 SDG 11.1 重点改造对象。",
+    "term": "term1"
   },
   {
     "id": "eng-w14-urban-resilience",
@@ -1525,7 +1715,8 @@
     "week": "14",
     "en": "Urban Resilience",
     "zh": "城市气候与灾害韧性",
-    "def": "城市系统抵御、吸收热浪/洪涝/地震等极端冲击并快速恢复运转的能力。"
+    "def": "城市系统抵御、吸收热浪/洪涝/地震等极端冲击并快速恢复运转的能力。",
+    "term": "term1"
   },
   {
     "id": "eng-w14-sustainable-public-transit",
@@ -1533,7 +1724,8 @@
     "week": "14",
     "en": "Sustainable Public Transit",
     "zh": "可持续公共交通体系",
-    "def": "安全、负担得起、无障碍的低碳公共交通系统，同时降低城市碳排、空气污染与通勤不平等。"
+    "def": "安全、负担得起、无障碍的低碳公共交通系统，同时降低城市碳排、空气污染与通勤不平等。",
+    "term": "term1"
   },
   {
     "id": "eng-w14-inclusive-urban-planning",
@@ -1541,6 +1733,1726 @@
     "week": "14",
     "en": "Inclusive Urban Planning",
     "zh": "包容性城市规划",
-    "def": "在城市更新与绿地建设中兼顾女性、儿童、老人、残障者与低收入群体需求，落实 \"leaving no one behind\"。"
+    "def": "在城市更新与绿地建设中兼顾女性、儿童、老人、残障者与低收入群体需求，落实 \"leaving no one behind\"。",
+    "term": "term1"
+  },
+  {
+    "id": "week-computing-term1-1-7f41e9080",
+    "course": "computing",
+    "week": "1",
+    "term": "term1",
+    "en": "Foundation Studies",
+    "zh": "预科课程",
+    "def": "UNSW 为国际学生开设的大学衔接课程"
+  },
+  {
+    "id": "week-computing-term1-1-8e9c94329",
+    "course": "computing",
+    "week": "1",
+    "term": "term1",
+    "en": "Microsoft 365",
+    "zh": "微软办公套件",
+    "def": "本课程主要使用其中的 Word、Excel 和 PowerPoint"
+  },
+  {
+    "id": "week-computing-term1-1-d5665a94c",
+    "course": "computing",
+    "week": "1",
+    "term": "term1",
+    "en": "slide master",
+    "zh": "幻灯片母版",
+    "def": "统一控制整套演示文稿版式与格式的视图"
+  },
+  {
+    "id": "week-computing-term1-2-affc35bd6",
+    "course": "computing",
+    "week": "2",
+    "term": "term1",
+    "en": "ribbon",
+    "zh": "功能区",
+    "def": "Word 顶部按选项卡组织的命令面板"
+  },
+  {
+    "id": "week-computing-term1-2-46a4eebd2",
+    "course": "computing",
+    "week": "2",
+    "term": "term1",
+    "en": "cursor",
+    "zh": "光标",
+    "def": "指示当前操作位置或输入位置的屏幕标记"
+  },
+  {
+    "id": "week-computing-term1-2-1b12bbc8e",
+    "course": "computing",
+    "week": "2",
+    "term": "term1",
+    "en": "insertion point",
+    "zh": "插入点",
+    "def": "文本输入时字符出现的位置"
+  },
+  {
+    "id": "week-computing-term1-3-db9a4c7d4",
+    "course": "computing",
+    "week": "3",
+    "term": "term1",
+    "en": "CPU",
+    "zh": "中央处理器",
+    "def": "执行指令与运算的核心硬件"
+  },
+  {
+    "id": "week-computing-term1-3-bf4b0c03c",
+    "course": "computing",
+    "week": "3",
+    "term": "term1",
+    "en": "RAM",
+    "zh": "随机存取存储器",
+    "def": "临时存储运行中的数据，断电即失"
+  },
+  {
+    "id": "week-computing-term1-3-2e33d39c6",
+    "course": "computing",
+    "week": "3",
+    "term": "term1",
+    "en": "ROM",
+    "zh": "只读存储器",
+    "def": "存放固化的启动程序，不可随意改写"
+  },
+  {
+    "id": "week-computing-term1-4-8f76fd501",
+    "course": "computing",
+    "week": "4",
+    "term": "term1",
+    "en": "authority",
+    "zh": "权威性",
+    "def": "判断信息发布者是否具备专业资质"
+  },
+  {
+    "id": "week-computing-term1-4-5879092f8",
+    "course": "computing",
+    "week": "4",
+    "term": "term1",
+    "en": "accuracy",
+    "zh": "准确性",
+    "def": "信息是否真实、有据可查"
+  },
+  {
+    "id": "week-computing-term1-6-244f4e42f",
+    "course": "computing",
+    "week": "6",
+    "term": "term1",
+    "en": "workbook",
+    "zh": "工作簿",
+    "def": "一个 Excel 文件，可包含多张工作表"
+  },
+  {
+    "id": "week-computing-term1-6-df98a69a5",
+    "course": "computing",
+    "week": "6",
+    "term": "term1",
+    "en": "worksheet",
+    "zh": "工作表",
+    "def": "工作簿中由行列组成的表格页面"
+  },
+  {
+    "id": "week-computing-term1-6-39d02b429",
+    "course": "computing",
+    "week": "6",
+    "term": "term1",
+    "en": "cell",
+    "zh": "单元格",
+    "def": "行列交叉处的最小数据单元"
+  },
+  {
+    "id": "week-computing-term1-7-2b214ddf3",
+    "course": "computing",
+    "week": "7",
+    "term": "term1",
+    "en": "revision",
+    "zh": "复习",
+    "def": "对已学内容的回顾与整理"
+  },
+  {
+    "id": "week-computing-term1-7-ebc9b5329",
+    "course": "computing",
+    "week": "7",
+    "term": "term1",
+    "en": "consolidation",
+    "zh": "巩固",
+    "def": "通过练习将知识转化为技能"
+  },
+  {
+    "id": "week-computing-term1-7-349b7b806",
+    "course": "computing",
+    "week": "7",
+    "term": "term1",
+    "en": "terminology",
+    "zh": "术语表",
+    "def": "课程核心概念的中英文对照清单"
+  },
+  {
+    "id": "week-computing-term1-8-6c7aa935c",
+    "course": "computing",
+    "week": "8",
+    "term": "term1",
+    "en": "formatting",
+    "zh": "格式化",
+    "def": "设置单元格字体、颜色、数字格式等外观"
+  },
+  {
+    "id": "week-computing-term1-8-df7e865c6",
+    "course": "computing",
+    "week": "8",
+    "term": "term1",
+    "en": "sorting",
+    "zh": "排序",
+    "def": "按指定规则重排数据行的操作"
+  },
+  {
+    "id": "week-computing-term1-8-1e0584a25",
+    "course": "computing",
+    "week": "8",
+    "term": "term1",
+    "en": "header",
+    "zh": "标题行",
+    "def": "数据区域的首行，说明每列含义"
+  },
+  {
+    "id": "week-computing-term1-9-1ef50409a",
+    "course": "computing",
+    "week": "9",
+    "term": "term1",
+    "en": "column chart",
+    "zh": "柱形图",
+    "def": "用垂直柱比较各类别数值大小"
+  },
+  {
+    "id": "week-computing-term1-9-f78aabb54",
+    "course": "computing",
+    "week": "9",
+    "term": "term1",
+    "en": "pie chart",
+    "zh": "饼图",
+    "def": "用扇形面积显示各部分占整体比例"
+  },
+  {
+    "id": "week-computing-term1-9-2ec88883b",
+    "course": "computing",
+    "week": "9",
+    "term": "term1",
+    "en": "line chart",
+    "zh": "折线图",
+    "def": "用连线展示数据随时间的变化趋势"
+  },
+  {
+    "id": "week-computing-term1-10-4f144e106",
+    "course": "computing",
+    "week": "10",
+    "term": "term1",
+    "en": "AutoFill",
+    "zh": "自动填充",
+    "def": "拖动填充柄复制公式或填充序列的功能"
+  },
+  {
+    "id": "week-computing-term1-10-5c13a6b7b",
+    "course": "computing",
+    "week": "10",
+    "term": "term1",
+    "en": "Flash Fill",
+    "zh": "快速填充",
+    "def": "根据示例自动识别规律填充数据的功能"
+  },
+  {
+    "id": "week-computing-term1-11-7020fd7aa",
+    "course": "computing",
+    "week": "11",
+    "term": "term1",
+    "en": "IF",
+    "zh": "条件函数",
+    "def": "按逻辑判断结果返回不同值"
+  },
+  {
+    "id": "week-computing-term1-11-22ef2444b",
+    "course": "computing",
+    "week": "11",
+    "term": "term1",
+    "en": "logical_test",
+    "zh": "逻辑判断",
+    "def": "IF 的第一个参数，结果为真或假"
+  },
+  {
+    "id": "week-computing-term1-12-c50787a0d",
+    "course": "computing",
+    "week": "12",
+    "term": "term1",
+    "en": "XLOOKUP",
+    "zh": "查找函数",
+    "def": "按关键字在区域中匹配并返回对应值"
+  },
+  {
+    "id": "week-computing-term1-12-0ef5d0e0c",
+    "course": "computing",
+    "week": "12",
+    "term": "term1",
+    "en": "lookup_value",
+    "zh": "查找值",
+    "def": "要搜索的关键字"
+  },
+  {
+    "id": "week-computing-term1-13-df4fadfe0",
+    "course": "computing",
+    "week": "13",
+    "term": "term1",
+    "en": "closed book exam",
+    "zh": "闭卷考试",
+    "def": "不允许携带资料参加的考试"
+  },
+  {
+    "id": "week-computing-term1-13-adca531e5",
+    "course": "computing",
+    "week": "13",
+    "term": "term1",
+    "en": "multiple choice",
+    "zh": "选择题",
+    "def": "从选项中选出正确答案的题型"
+  },
+  {
+    "id": "week-computing-term1-13-d9fd1c169",
+    "course": "computing",
+    "week": "13",
+    "term": "term1",
+    "en": "practical task",
+    "zh": "实操题",
+    "def": "要求在软件中完成指定操作的题型"
+  },
+  {
+    "id": "week-computing-term2-1-bd972cc4f",
+    "course": "computing",
+    "week": "1",
+    "term": "term2",
+    "en": "AND",
+    "zh": "逻辑与函数",
+    "def": "所有条件同时成立才返回真"
+  },
+  {
+    "id": "week-computing-term2-1-829e5b28a",
+    "course": "computing",
+    "week": "1",
+    "term": "term2",
+    "en": "OR",
+    "zh": "逻辑或函数",
+    "def": "任一条件成立即返回真"
+  },
+  {
+    "id": "week-computing-term2-1-d0e29be0d",
+    "course": "computing",
+    "week": "1",
+    "term": "term2",
+    "en": "nested IF",
+    "zh": "嵌套条件函数",
+    "def": "IF 内部再套 IF 实现多分支"
+  },
+  {
+    "id": "week-computing-term2-2-e4987bff4",
+    "course": "computing",
+    "week": "2",
+    "term": "term2",
+    "en": "grouping",
+    "zh": "分组",
+    "def": "将多张工作表绑定为组同步操作"
+  },
+  {
+    "id": "week-computing-term2-2-325298f0d",
+    "course": "computing",
+    "week": "2",
+    "term": "term2",
+    "en": "3D reference",
+    "zh": "三维引用",
+    "def": "跨多张工作表同一区域的引用写法"
+  },
+  {
+    "id": "week-computing-term2-2-d78e4e9a4",
+    "course": "computing",
+    "week": "2",
+    "term": "term2",
+    "en": "ungroup",
+    "zh": "取消分组",
+    "def": "解除工作表绑定的操作"
+  },
+  {
+    "id": "week-computing-term2-3-17f9a0a51",
+    "course": "computing",
+    "week": "3",
+    "term": "term2",
+    "en": "DATE",
+    "zh": "日期函数",
+    "def": "用年月日三个数字合成标准日期"
+  },
+  {
+    "id": "week-computing-term2-3-904402288",
+    "course": "computing",
+    "week": "3",
+    "term": "term2",
+    "en": "serial number",
+    "zh": "序列号",
+    "def": "日期在 Excel 内部的数值形式"
+  },
+  {
+    "id": "week-computing-term2-4-e1873c093",
+    "course": "computing",
+    "week": "4",
+    "term": "term2",
+    "en": "PMT",
+    "zh": "付款函数",
+    "def": "计算贷款等额分期的每期还款额"
+  },
+  {
+    "id": "week-computing-term2-4-388bf34b2",
+    "course": "computing",
+    "week": "4",
+    "term": "term2",
+    "en": "FV",
+    "zh": "终值函数",
+    "def": "计算投资在未来某时点的价值"
+  },
+  {
+    "id": "week-computing-term2-5-2f181909d",
+    "course": "computing",
+    "week": "5",
+    "term": "term2",
+    "en": "secondary axis",
+    "zh": "次坐标轴",
+    "def": "双轴图中右侧的独立刻度轴"
+  },
+  {
+    "id": "week-computing-term2-5-b06c6a1a0",
+    "course": "computing",
+    "week": "5",
+    "term": "term2",
+    "en": "combo chart",
+    "zh": "组合图",
+    "def": "同一图表混用柱形与折线等类型"
+  },
+  {
+    "id": "week-computing-term2-5-3b770bafc",
+    "course": "computing",
+    "week": "5",
+    "term": "term2",
+    "en": "trendline",
+    "zh": "趋势线",
+    "def": "显示数据整体走势的辅助线"
+  },
+  {
+    "id": "week-computing-term2-6-22e8d82e3",
+    "course": "computing",
+    "week": "6",
+    "term": "term2",
+    "en": "Advanced Excel",
+    "zh": "高级 Excel 考试",
+    "def": "Term 2 的函数综合考核"
+  },
+  {
+    "id": "week-computing-term2-6-265205986",
+    "course": "computing",
+    "week": "6",
+    "term": "term2",
+    "en": "weighting",
+    "zh": "权重",
+    "def": "某项考核在总评中的占比"
+  },
+  {
+    "id": "week-computing-term2-6-a5df885db",
+    "course": "computing",
+    "week": "6",
+    "term": "term2",
+    "en": "Student Records",
+    "zh": "学生记录",
+    "def": "综合复习用的业务数据场景"
+  },
+  {
+    "id": "week-computing-term2-7-2b214ddf3",
+    "course": "computing",
+    "week": "7",
+    "term": "term2",
+    "en": "revision",
+    "zh": "复习",
+    "def": "考前对已学内容的系统回顾"
+  },
+  {
+    "id": "week-computing-term2-7-28f7b564a",
+    "course": "computing",
+    "week": "7",
+    "term": "term2",
+    "en": "practice exam",
+    "zh": "练习考试",
+    "def": "模拟正式考试的练习题文件"
+  },
+  {
+    "id": "week-computing-term2-7-62612613f",
+    "course": "computing",
+    "week": "7",
+    "term": "term2",
+    "en": "topic selection",
+    "zh": "选题",
+    "def": "为演示项目确定主题的过程"
+  },
+  {
+    "id": "week-computing-term2-8-93f1be1a3",
+    "course": "computing",
+    "week": "8",
+    "term": "term2",
+    "en": "media presentation",
+    "zh": "媒体演示",
+    "def": "结合多媒体素材的小组展示项目"
+  },
+  {
+    "id": "week-computing-term2-8-e624d37c9",
+    "course": "computing",
+    "week": "8",
+    "term": "term2",
+    "en": "planning document",
+    "zh": "规划文档",
+    "def": "说明演示目标与计划的文件"
+  },
+  {
+    "id": "week-computing-term2-8-29a8825bd",
+    "course": "computing",
+    "week": "8",
+    "term": "term2",
+    "en": "brief",
+    "zh": "任务简报",
+    "def": "说明项目要求与交付物的官方文件"
+  },
+  {
+    "id": "week-computing-term2-9-f364d46aa",
+    "course": "computing",
+    "week": "9",
+    "term": "term2",
+    "en": "storyboard",
+    "zh": "故事板",
+    "def": "把脚本可视化为逐镜画面的规划工具"
+  },
+  {
+    "id": "week-computing-term2-9-21a0270b7",
+    "course": "computing",
+    "week": "9",
+    "term": "term2",
+    "en": "script",
+    "zh": "脚本",
+    "def": "演示的台词与流程文字稿"
+  },
+  {
+    "id": "week-computing-term2-9-62b8e80d9",
+    "course": "computing",
+    "week": "9",
+    "term": "term2",
+    "en": "editing",
+    "zh": "剪辑",
+    "def": "对素材进行裁剪拼接的后期制作"
+  },
+  {
+    "id": "week-computing-term2-10-b340c1e1a",
+    "course": "computing",
+    "week": "10",
+    "term": "term2",
+    "en": "rough cut",
+    "zh": "粗剪",
+    "def": "按脚本拼接素材的初版影片"
+  },
+  {
+    "id": "week-computing-term2-10-01a51b617",
+    "course": "computing",
+    "week": "10",
+    "term": "term2",
+    "en": "final cut",
+    "zh": "精剪",
+    "def": "调整节奏与细节后的定稿"
+  },
+  {
+    "id": "week-computing-term2-10-72f015e81",
+    "course": "computing",
+    "week": "10",
+    "term": "term2",
+    "en": "voiceover",
+    "zh": "旁白",
+    "def": "配合画面录制的解说音轨"
+  },
+  {
+    "id": "week-computing-term2-11-293f1d2ee",
+    "course": "computing",
+    "week": "11",
+    "term": "term2",
+    "en": "submission",
+    "zh": "提交",
+    "def": "按平台要求上传最终文件"
+  },
+  {
+    "id": "week-computing-term2-11-2bcd3e14d",
+    "course": "computing",
+    "week": "11",
+    "term": "term2",
+    "en": "rehearsal",
+    "zh": "排练",
+    "def": "正式展示前的全程演练"
+  },
+  {
+    "id": "week-computing-term2-11-7f3d35118",
+    "course": "computing",
+    "week": "11",
+    "term": "term2",
+    "en": "Q and A",
+    "zh": "问答环节",
+    "def": "展示后回答观众提问的部分"
+  },
+  {
+    "id": "week-computing-term2-12-d3ac54a37",
+    "course": "computing",
+    "week": "12",
+    "term": "term2",
+    "en": "comprehensive revision",
+    "zh": "综合复习",
+    "def": "把全部知识点串联回顾"
+  },
+  {
+    "id": "week-computing-term2-12-2ce3b8184",
+    "course": "computing",
+    "week": "12",
+    "term": "term2",
+    "en": "error log",
+    "zh": "错题本",
+    "def": "记录反复出错题目的清单"
+  },
+  {
+    "id": "week-computing-term2-12-0cb4ac405",
+    "course": "computing",
+    "week": "12",
+    "term": "term2",
+    "en": "step card",
+    "zh": "步骤卡",
+    "def": "把操作流程简写的速记卡"
+  },
+  {
+    "id": "week-computing-term2-13-a6d326b75",
+    "course": "computing",
+    "week": "13",
+    "term": "term2",
+    "en": "solution file",
+    "zh": "答案文件",
+    "def": "练习考试的官方解答"
+  },
+  {
+    "id": "week-computing-term2-13-28f7b564a",
+    "course": "computing",
+    "week": "13",
+    "term": "term2",
+    "en": "practice exam",
+    "zh": "练习考试",
+    "def": "模拟正式考试的完整练习"
+  },
+  {
+    "id": "week-computing-term2-13-8b09f5b54",
+    "course": "computing",
+    "week": "13",
+    "term": "term2",
+    "en": "file naming",
+    "zh": "文件命名规范",
+    "def": "提交文件的命名规则"
+  },
+  {
+    "id": "week-accounting-term1-7-9195b7046",
+    "course": "accounting",
+    "week": "7",
+    "term": "term1",
+    "en": "accounting cycle",
+    "zh": "The accounting cycle follows transactions, source documents, journals, ledgers, trial balance and reports. 中文：会计循环；六阶段标准化流程",
+    "def": "The accounting cycle follows transactions, source documents, journals, ledgers, trial balance and reports."
+  },
+  {
+    "id": "week-accounting-term1-7-05f936dea",
+    "course": "accounting",
+    "week": "7",
+    "term": "term1",
+    "en": "double entry",
+    "zh": "Double entry records each transaction in at least two accounts, with total debits equal to total credits. 中文：复式记账；每笔交易至少影响两个账户",
+    "def": "Double entry records each transaction in at least two accounts, with total debits equal to total credits."
+  },
+  {
+    "id": "week-accounting-term1-7-eff9705a8",
+    "course": "accounting",
+    "week": "7",
+    "term": "term1",
+    "en": "adjusting entries",
+    "zh": "Adjusting entries update accrued or deferred amounts and depreciation at period end so that revenues and expenses belong to the appropriate period. 中文：调整分录；期末五类更正分录",
+    "def": "Adjusting entries update accrued or deferred amounts and depreciation at period end so that revenues and expenses belong to the appropriate period."
+  },
+  {
+    "id": "week-accounting-term1-12-261bc02e5",
+    "course": "accounting",
+    "week": "12",
+    "term": "term1",
+    "en": "Accounting cycle",
+    "zh": "会计循环；标准阶段在每个期间重复。来源：Revision p7原图。",
+    "def": "The accounting cycle refers to the regular repetition of a standardised set of stages."
+  },
+  {
+    "id": "week-accounting-term1-12-c20c37564",
+    "course": "accounting",
+    "week": "12",
+    "term": "term1",
+    "en": "Journals",
+    "zh": "日记账；最初记录账簿。来源：Revision p7原图。",
+    "def": "The Journals are books of original entry."
+  },
+  {
+    "id": "week-accounting-term1-12-2156be0a6",
+    "course": "accounting",
+    "week": "12",
+    "term": "term1",
+    "en": "Trial Balance",
+    "zh": "试算平衡表；列示期末借贷余额。来源：Revision p7原图。",
+    "def": "The Trial Balance lists all final dr and cr balances."
+  },
+  {
+    "id": "week-accounting-term1-13-538190439",
+    "course": "accounting",
+    "week": "13",
+    "term": "term1",
+    "en": "sample exam paper",
+    "zh": "模拟试卷；用于练习考试结构和题型，不保证与当前正式考试完全一致。",
+    "def": "A sample exam paper provides practice with examination structure and question types; it does not guarantee that the current final examination will be identical."
+  },
+  {
+    "id": "week-accounting-term1-13-cb5e62141",
+    "course": "accounting",
+    "week": "13",
+    "term": "term1",
+    "en": "closing inventory",
+    "zh": "期末存货；COGS 计算中的减项",
+    "def": "Closing inventory is unsold stock at period-end and is deducted in the calculation of COGS."
+  },
+  {
+    "id": "week-accounting-term1-13-84487682b",
+    "course": "accounting",
+    "week": "13",
+    "term": "term1",
+    "en": "bubble sheet",
+    "zh": "答题卡；漏涂不计分",
+    "def": "Answers not provided in the bubble sheet will not be graded."
+  },
+  {
+    "id": "week-economics-term1-1-5e9ad751b",
+    "course": "economics",
+    "week": "1",
+    "term": "term1",
+    "en": "economics",
+    "zh": "经济学",
+    "def": "Economics studies how individuals, businesses and society allocate scarce resources to produce goods and services and satisfy wants."
+  },
+  {
+    "id": "week-economics-term1-1-c3c00aafd",
+    "course": "economics",
+    "week": "1",
+    "term": "term1",
+    "en": "scarcity",
+    "zh": "稀缺性",
+    "def": "Scarcity exists because available resources are limited relative to human wants; it is distinct from a market shortage at a particular price."
+  },
+  {
+    "id": "week-economics-term1-2-b07d96e65",
+    "course": "economics",
+    "week": "2",
+    "term": "term1",
+    "en": "PPC / PPF",
+    "zh": "生产可能性曲线/边界",
+    "def": "the production possibilities curve (ppc), also called the production possibilities frontier (ppf), illustrates the maximum feasible combinations of two goods or categories of output that an economy can produce with its available resources and technology."
+  },
+  {
+    "id": "week-economics-term1-3-5177f045a",
+    "course": "economics",
+    "week": "3",
+    "term": "term1",
+    "en": "law of demand",
+    "zh": "需求定律",
+    "def": "Other things equal, the price of a good and its quantity demanded are inversely related."
+  },
+  {
+    "id": "week-economics-term1-4-0cbd8a69f",
+    "course": "economics",
+    "week": "4",
+    "term": "term1",
+    "en": "market equilibrium",
+    "zh": "市场均衡",
+    "def": "Market equilibrium: the price and quantity at which quantity demanded equals quantity supplied, so that the market clears with neither shortage nor surplus."
+  },
+  {
+    "id": "week-economics-term2-1-b92d77a3f",
+    "course": "economics",
+    "week": "1",
+    "term": "term2",
+    "en": "circular flow of income",
+    "zh": "The circular-flow model describes continuous real and monetary exchanges among the sectors of an economy. 中文：循环流量图",
+    "def": "The circular-flow model describes continuous real and monetary exchanges among the sectors of an economy."
+  },
+  {
+    "id": "week-economics-term2-1-c4c3a0aa5",
+    "course": "economics",
+    "week": "1",
+    "term": "term2",
+    "en": "leakage / injection",
+    "zh": "Leakages and injections: leakages are withdrawals from the circular flow of income, namely saving, taxation and imports, while injections are additions to it, namely investment, government spending and exports. 中文：漏出/注入",
+    "def": "Leakages and injections: leakages are withdrawals from the circular flow of income, namely saving, taxation and imports, while injections are additions to it, namely investment, government spending and exports."
+  },
+  {
+    "id": "week-economics-term2-2-33f369489",
+    "course": "economics",
+    "week": "2",
+    "term": "term2",
+    "en": "inflation rate",
+    "zh": "Inflation rate: the percentage increase in the general price level from one period to the next, calculated from an index such as the Consumer Price Index. 中文：通胀率",
+    "def": "Inflation rate: the percentage increase in the general price level from one period to the next, calculated from an index such as the Consumer Price Index."
+  },
+  {
+    "id": "week-economics-term2-2-55058cced",
+    "course": "economics",
+    "week": "2",
+    "term": "term2",
+    "en": "CPI (Consumer Price Index)",
+    "zh": "Consumer Price Index: a measure of the change in the price of a fixed basket of goods and services purchased by a typical household, used to calculate the rate of inflation. 中文：消费者价格指数",
+    "def": "Consumer Price Index: a measure of the change in the price of a fixed basket of goods and services purchased by a typical household, used to calculate the rate of inflation."
+  },
+  {
+    "id": "week-economics-term2-3-237c31696",
+    "course": "economics",
+    "week": "3",
+    "term": "term2",
+    "en": "unemployment rate",
+    "zh": "The unemployment rate is the number of unemployed people divided by the labour force, multiplied by 100; the course criteria include active search and availability. 中文：失业率",
+    "def": "The unemployment rate is the number of unemployed people divided by the labour force, multiplied by 100; the course criteria include active search and availability."
+  },
+  {
+    "id": "week-economics-term2-3-fc9587c15",
+    "course": "economics",
+    "week": "3",
+    "term": "term2",
+    "en": "labour force",
+    "zh": "The labour force consists of employed people plus people classified as unemployed. 中文：劳动力",
+    "def": "The labour force consists of employed people plus people classified as unemployed."
+  },
+  {
+    "id": "week-economics-term2-4-e26b91833",
+    "course": "economics",
+    "week": "4",
+    "term": "term2",
+    "en": "aggregate demand (AD)",
+    "zh": "Aggregate demand is total planned expenditure on domestic real output at each price level: C + I + G + (X − M). 中文：总需求",
+    "def": "Aggregate demand is total planned expenditure on domestic real output at each price level: C + I + G + (X − M)."
+  },
+  {
+    "id": "week-economics-term2-4-5c8c206f7",
+    "course": "economics",
+    "week": "4",
+    "term": "term2",
+    "en": "aggregate supply (AS)",
+    "zh": "Aggregate supply is the total real output producers are willing to supply at each price level, with other production conditions held constant. 中文：总供给",
+    "def": "Aggregate supply is the total real output producers are willing to supply at each price level, with other production conditions held constant."
+  },
+  {
+    "id": "week-economics-term2-5-33173e6dd",
+    "course": "economics",
+    "week": "5",
+    "term": "term2",
+    "en": "absolute advantage",
+    "zh": "Absolute advantage is the ability to produce more output with the same resources, or the same output with fewer resources, than another producer. 中文：绝对优势",
+    "def": "Absolute advantage is the ability to produce more output with the same resources, or the same output with fewer resources, than another producer."
+  },
+  {
+    "id": "week-economics-term2-5-ec2055632",
+    "course": "economics",
+    "week": "5",
+    "term": "term2",
+    "en": "comparative advantage",
+    "zh": "A producer has comparative advantage when its opportunity cost of producing the good is lower than another producer’s. 中文：比较优势",
+    "def": "A producer has comparative advantage when its opportunity cost of producing the good is lower than another producer’s."
+  },
+  {
+    "id": "week-economics-term2-5-3e41db19e",
+    "course": "economics",
+    "week": "5",
+    "term": "term2",
+    "en": "terms of trade",
+    "zh": "Terms of Trade = Export Price Index / Import Price Index × 100, measuring export prices relative to import prices. 中文：贸易条件",
+    "def": "Terms of Trade = Export Price Index / Import Price Index × 100, measuring export prices relative to import prices."
+  },
+  {
+    "id": "week-economics-term2-6-0fca39a9b",
+    "course": "economics",
+    "week": "6",
+    "term": "term2",
+    "en": "exchange rate",
+    "zh": "An exchange rate is the price of one currency expressed in another currency. 中文：汇率",
+    "def": "An exchange rate is the price of one currency expressed in another currency."
+  },
+  {
+    "id": "week-economics-term2-6-91849475e",
+    "course": "economics",
+    "week": "6",
+    "term": "term2",
+    "en": "floating / fixed (pegged) exchange rate",
+    "zh": "Floating and fixed exchange rates: under a floating exchange rate the currency's value is determined by market demand and supply, whereas under a fixed or pegged exchange rate the central bank intervenes to hold the currency at a set value against another currency. 中文：浮动/固定汇率",
+    "def": "Floating and fixed exchange rates: under a floating exchange rate the currency's value is determined by market demand and supply, whereas under a fixed or pegged exchange rate the central bank intervenes to hold the currency at a set value against another currency."
+  },
+  {
+    "id": "week-economics-term2-6-d740ca6e6",
+    "course": "economics",
+    "week": "6",
+    "term": "term2",
+    "en": "appreciation / depreciation",
+    "zh": "Appreciation and depreciation: an appreciation is a rise in the value of a currency in terms of other currencies under a floating exchange rate, while a depreciation is a fall in that value. 中文：升值/贬值",
+    "def": "Appreciation and depreciation: an appreciation is a rise in the value of a currency in terms of other currencies under a floating exchange rate, while a depreciation is a fall in that value."
+  },
+  {
+    "id": "week-economics-term2-7-78076a8d7",
+    "course": "economics",
+    "week": "7",
+    "term": "term2",
+    "en": "leakages and injections",
+    "zh": "Leakages withdraw saving, taxes and import spending from circular flow; injections add investment, government spending and export receipts. 中文：漏出与注入",
+    "def": "Leakages withdraw saving, taxes and import spending from circular flow; injections add investment, government spending and export receipts."
+  },
+  {
+    "id": "week-economics-term2-7-fe5c6521d",
+    "course": "economics",
+    "week": "7",
+    "term": "term2",
+    "en": "real GDP per capita",
+    "zh": "Real GDP per capita: real gross domestic product divided by the population, used as a measure of average material living standards because it removes the effect of price changes and population size. 中文：人均实际 GDP",
+    "def": "Real GDP per capita: real gross domestic product divided by the population, used as a measure of average material living standards because it removes the effect of price changes and population size."
+  },
+  {
+    "id": "week-economics-term2-7-144793e1f",
+    "course": "economics",
+    "week": "7",
+    "term": "term2",
+    "en": "natural rate of unemployment",
+    "zh": "Natural rate of unemployment: the unemployment rate that persists when the labour market is in equilibrium, comprising frictional and structural unemployment, and which cannot be reduced by demand-side policy without accelerating inflation. 中文：自然失业率",
+    "def": "Natural rate of unemployment: the unemployment rate that persists when the labour market is in equilibrium, comprising frictional and structural unemployment, and which cannot be reduced by demand-side policy without accelerating inflation."
+  },
+  {
+    "id": "week-economics-term2-8-1e96e6878",
+    "course": "economics",
+    "week": "8",
+    "term": "term2",
+    "en": "financial intermediary",
+    "zh": "Financial intermediary: an institution such as a commercial bank that channels funds from savers to borrowers, transforming deposits into loans and thereby facilitating investment in the economy. 中文：金融中介",
+    "def": "Financial intermediary: an institution such as a commercial bank that channels funds from savers to borrowers, transforming deposits into loans and thereby facilitating investment in the economy."
+  },
+  {
+    "id": "week-economics-term2-8-59b47e9ec",
+    "course": "economics",
+    "week": "8",
+    "term": "term2",
+    "en": "liquidity",
+    "zh": "Liquidity is the ability to convert an asset quickly into a spendable form with limited loss of value. 中文：流动性",
+    "def": "Liquidity is the ability to convert an asset quickly into a spendable form with limited loss of value."
+  },
+  {
+    "id": "week-economics-term2-8-fd79ddcee",
+    "course": "economics",
+    "week": "8",
+    "term": "term2",
+    "en": "bank reserves",
+    "zh": "Bank reserves: the deposits that commercial banks hold with the central bank plus their own holdings of cash, used to settle interbank transactions and to meet prudential requirements. 中文：银行准备金",
+    "def": "Bank reserves: the deposits that commercial banks hold with the central bank plus their own holdings of cash, used to settle interbank transactions and to meet prudential requirements."
+  },
+  {
+    "id": "week-economics-term2-9-f94b8797f",
+    "course": "economics",
+    "week": "9",
+    "term": "term2",
+    "en": "nominal / real interest rate",
+    "zh": "Nominal and real interest rates: the nominal interest rate is the stated rate on a loan, whereas the real interest rate is the nominal rate adjusted for inflation, reflecting the true change in purchasing power. 中文：名义/实际利率",
+    "def": "Nominal and real interest rates: the nominal interest rate is the stated rate on a loan, whereas the real interest rate is the nominal rate adjusted for inflation, reflecting the true change in purchasing power."
+  },
+  {
+    "id": "week-economics-term2-9-216b7371f",
+    "course": "economics",
+    "week": "9",
+    "term": "term2",
+    "en": "monetary policy",
+    "zh": "Monetary policy uses central-bank influence on interest rates and money/credit conditions to affect aggregate spending and macroeconomic outcomes. 中文：货币政策",
+    "def": "Monetary policy uses central-bank influence on interest rates and money/credit conditions to affect aggregate spending and macroeconomic outcomes."
+  },
+  {
+    "id": "week-economics-term2-10-27f18b5a9",
+    "course": "economics",
+    "week": "10",
+    "term": "term2",
+    "en": "fiscal policy",
+    "zh": "Fiscal policy uses government expenditure and taxation to influence economic activity and its composition. 中文：财政政策",
+    "def": "Fiscal policy uses government expenditure and taxation to influence economic activity and its composition."
+  },
+  {
+    "id": "week-economics-term2-10-54ea5b503",
+    "course": "economics",
+    "week": "10",
+    "term": "term2",
+    "en": "budget deficit / surplus",
+    "zh": "Budget deficit and surplus: a budget deficit occurs when government expenditure exceeds government revenue in a period, while a budget surplus occurs when revenue exceeds expenditure. 中文：预算赤字/盈余",
+    "def": "Budget deficit and surplus: a budget deficit occurs when government expenditure exceeds government revenue in a period, while a budget surplus occurs when revenue exceeds expenditure."
+  },
+  {
+    "id": "week-economics-term2-11-640c88ee0",
+    "course": "economics",
+    "week": "11",
+    "term": "term2",
+    "en": "internal balance",
+    "zh": "Internal balance combines sustainable economic growth, full employment and low/stable inflation within the domestic economy. 中文：内部均衡",
+    "def": "Internal balance combines sustainable economic growth, full employment and low/stable inflation within the domestic economy."
+  },
+  {
+    "id": "week-economics-term2-11-64caade57",
+    "course": "economics",
+    "week": "11",
+    "term": "term2",
+    "en": "external balance",
+    "zh": "External balance means sustainable external accounts, serviceable foreign debt and a reasonably stable currency. 中文：外部均衡",
+    "def": "External balance means sustainable external accounts, serviceable foreign debt and a reasonably stable currency."
+  },
+  {
+    "id": "week-economics-term2-11-18e79f17e",
+    "course": "economics",
+    "week": "11",
+    "term": "term2",
+    "en": "balance of payments",
+    "zh": "The Balance of Payments records an economy’s transactions with the rest of the world; its Current Account includes goods, services, primary income and secondary income. 中文：国际收支",
+    "def": "The Balance of Payments records an economy’s transactions with the rest of the world; its Current Account includes goods, services, primary income and secondary income."
+  },
+  {
+    "id": "week-economics-term2-12-9e60dcfcb",
+    "course": "economics",
+    "week": "12",
+    "term": "term2",
+    "en": "supply-side policies",
+    "zh": "Supply-side policies: government measures designed to increase the productive capacity of the economy by improving the quantity and quality of factors of production, such as education, training, deregulation and infrastructure investment. 中文：供给侧政策",
+    "def": "Supply-side policies: government measures designed to increase the productive capacity of the economy by improving the quantity and quality of factors of production, such as education, training, deregulation and infrastructure investment."
+  },
+  {
+    "id": "week-economics-term2-12-0332b6f88",
+    "course": "economics",
+    "week": "12",
+    "term": "term2",
+    "en": "inflation targeting",
+    "zh": "Inflation targeting: a monetary policy framework in which the central bank publicly commits to a numerical inflation target and adjusts the policy interest rate to keep inflation within that range. 中文：通胀目标制",
+    "def": "Inflation targeting: a monetary policy framework in which the central bank publicly commits to a numerical inflation target and adjusts the policy interest rate to keep inflation within that range."
+  },
+  {
+    "id": "week-economics-term2-12-2c0102dfd",
+    "course": "economics",
+    "week": "12",
+    "term": "term2",
+    "en": "policy mix",
+    "zh": "Policy mix: the combination of fiscal policy and monetary policy adopted by government and the central bank, chosen so that the two instruments work together to achieve internal and external balance. 中文：政策组合",
+    "def": "Policy mix: the combination of fiscal policy and monetary policy adopted by government and the central bank, chosen so that the two instruments work together to achieve internal and external balance."
+  },
+  {
+    "id": "week-economics-term2-13-588c22ff8",
+    "course": "economics",
+    "week": "13",
+    "term": "term2",
+    "en": "transmission mechanism",
+    "zh": "Transmission mechanism: the chain of cause and effect through which a change in the central bank's policy interest rate affects economic activity, working through borrowing costs, asset prices, the exchange rate and expectations before finally influencing output and inflation. 中文：传导机制",
+    "def": "Transmission mechanism: the chain of cause and effect through which a change in the central bank's policy interest rate affects economic activity, working through borrowing costs, asset prices, the exchange rate and expectations before finally influencing output and inflation."
+  },
+  {
+    "id": "week-economics-term2-13-2c0102dfd",
+    "course": "economics",
+    "week": "13",
+    "term": "term2",
+    "en": "policy mix",
+    "zh": "Policy mix: the combination of fiscal policy and monetary policy adopted by government and the central bank, chosen so that the two instruments work together to achieve internal and external balance. 中文：政策组合",
+    "def": "Policy mix: the combination of fiscal policy and monetary policy adopted by government and the central bank, chosen so that the two instruments work together to achieve internal and external balance."
+  },
+  {
+    "id": "week-economics-term2-13-9df3096a0",
+    "course": "economics",
+    "week": "13",
+    "term": "term2",
+    "en": "data interpretation",
+    "zh": "Data interpretation: the skill of reading statistical and graphical information, identifying trends and relationships, and drawing reasoned economic conclusions from the data presented. 中文：数据解读",
+    "def": "Data interpretation: the skill of reading statistical and graphical information, identifying trends and relationships, and drawing reasoned economic conclusions from the data presented."
+  },
+  {
+    "id": "week-economics-term1x-5-c3053b259",
+    "course": "economics",
+    "week": "5",
+    "term": "term1x",
+    "en": "Price elasticity of demand (PED)",
+    "zh": "需求价格弹性",
+    "def": "The percentage change in quantity demanded divided by the percentage change in own price, other things equal."
+  },
+  {
+    "id": "week-economics-term1x-5-a510a1173",
+    "course": "economics",
+    "week": "5",
+    "term": "term1x",
+    "en": "Midpoint formula",
+    "zh": "中点公式（弧弹性）",
+    "def": "Use the average of the two values as the denominator of each percentage change."
+  },
+  {
+    "id": "week-economics-term1x-5-741c50876",
+    "course": "economics",
+    "week": "5",
+    "term": "term1x",
+    "en": "Income elasticity of demand (YED)",
+    "zh": "收入弹性",
+    "def": "Divide the percentage change in quantity demanded by the percentage change in income."
+  },
+  {
+    "id": "week-economics-term1x-6-e4cf4dfd4",
+    "course": "economics",
+    "week": "6",
+    "term": "term1x",
+    "en": "Law of Diminishing Returns",
+    "zh": "边际报酬递减规律",
+    "def": "With other inputs fixed, extra units of a variable input eventually add less to output."
+  },
+  {
+    "id": "week-economics-term1x-6-62ca08486",
+    "course": "economics",
+    "week": "6",
+    "term": "term1x",
+    "en": "Marginal Product (MP)",
+    "zh": "边际产量",
+    "def": "The change in total output per additional unit of a variable input, holding other inputs fixed."
+  },
+  {
+    "id": "week-economics-term1x-6-a3a3dd828",
+    "course": "economics",
+    "week": "6",
+    "term": "term1x",
+    "en": "Explicit cost",
+    "zh": "显性成本",
+    "def": "A payment for using a resource, such as wages paid to employees."
+  },
+  {
+    "id": "week-economics-term1x-7-5d559dddb",
+    "course": "economics",
+    "week": "7",
+    "term": "term1x",
+    "en": "Market failure",
+    "zh": "市场失灵",
+    "def": "The market outcome fails to allocate resources efficiently."
+  },
+  {
+    "id": "week-economics-term1x-7-4f699837b",
+    "course": "economics",
+    "week": "7",
+    "term": "term1x",
+    "en": "Externality",
+    "zh": "外部性",
+    "def": "An uncompensated cost or benefit affecting a third party."
+  },
+  {
+    "id": "week-economics-term1x-7-3eb39d9c4",
+    "course": "economics",
+    "week": "7",
+    "term": "term1x",
+    "en": "Negative externality",
+    "zh": "负外部性",
+    "def": "An uncompensated cost imposed on a third party."
+  },
+  {
+    "id": "week-economics-term1x-10-7274f4e77",
+    "course": "economics",
+    "week": "10",
+    "term": "term1x",
+    "en": "Barriers to entry",
+    "zh": "进入壁垒",
+    "def": "Factors making it difficult for new suppliers to enter a market, such as high fixed costs."
+  },
+  {
+    "id": "week-economics-term1x-10-57c0d52e7",
+    "course": "economics",
+    "week": "10",
+    "term": "term1x",
+    "en": "Natural monopoly",
+    "zh": "自然垄断",
+    "def": "One supplier can serve relevant market demand at lower total cost than multiple suppliers."
+  },
+  {
+    "id": "week-economics-term1x-11-3b232fd5b",
+    "course": "economics",
+    "week": "11",
+    "term": "term1x",
+    "en": "Monopolistic competition",
+    "zh": "垄断竞争",
+    "def": "Many sellers offer differentiated products and entry is relatively easy."
+  },
+  {
+    "id": "week-economics-term1x-11-5f3a86888",
+    "course": "economics",
+    "week": "11",
+    "term": "term1x",
+    "en": "Product differentiation",
+    "zh": "产品差异化",
+    "def": "Real or perceived differences that make close substitutes less than identical."
+  },
+  {
+    "id": "week-economics-term1x-11-b4502765e",
+    "course": "economics",
+    "week": "11",
+    "term": "term1x",
+    "en": "Oligopoly",
+    "zh": "寡头",
+    "def": "A few important firms make decisions that depend on the responses of rivals."
+  },
+  {
+    "id": "week-economics-term1x-12-f80c47c74",
+    "course": "economics",
+    "week": "12",
+    "term": "term1x",
+    "en": "Production Possibilities Curve",
+    "zh": "生产可能性曲线",
+    "def": "The boundary of attainable combinations of two outputs at given technology and resources."
+  },
+  {
+    "id": "week-economics-term1x-12-8b5c0853a",
+    "course": "economics",
+    "week": "12",
+    "term": "term1x",
+    "en": "Elasticity",
+    "zh": "弹性",
+    "def": "The percentage response of one variable to a one-percent change in another, holding other influences constant."
+  },
+  {
+    "id": "week-economics-term1x-12-7b82a1889",
+    "course": "economics",
+    "week": "12",
+    "term": "term1x",
+    "en": "Perfect competition",
+    "zh": "完全竞争",
+    "def": "Many price takers sell an identical product with free entry and exit."
+  },
+  {
+    "id": "week-mathematics-term1-1-d0966cf4b",
+    "course": "mathematics",
+    "week": "1",
+    "term": "term1",
+    "en": "surd",
+    "zh": "根式（含不尽根号的数）",
+    "def": "√8=2√2"
+  },
+  {
+    "id": "week-mathematics-term1-1-a99d76ffd",
+    "course": "mathematics",
+    "week": "1",
+    "term": "term1",
+    "en": "index form",
+    "zh": "指数形式",
+    "def": "指数形式把重复相乘写成幂，例如 8=2³。"
+  },
+  {
+    "id": "week-mathematics-term1-2-1b6a3443f",
+    "course": "mathematics",
+    "week": "2",
+    "term": "term1",
+    "en": "gradient",
+    "zh": "斜率",
+    "def": "Δy/Δx，竖直线的斜率无定义。"
+  },
+  {
+    "id": "week-mathematics-term1-2-190da9201",
+    "course": "mathematics",
+    "week": "2",
+    "term": "term1",
+    "en": "midpoint",
+    "zh": "中点",
+    "def": "线段中点的两个坐标分别取两端对应坐标的平均值。"
+  },
+  {
+    "id": "week-mathematics-term1-3-d548d9d07",
+    "course": "mathematics",
+    "week": "3",
+    "term": "term1",
+    "en": "parabola",
+    "zh": "抛物线",
+    "def": "二次函数的图像，其开口取决于二次项系数的符号。"
+  },
+  {
+    "id": "week-mathematics-term1-3-e1b683e26",
+    "course": "mathematics",
+    "week": "3",
+    "term": "term1",
+    "en": "vertex",
+    "zh": "顶点",
+    "def": "二次函数在 x=−b/(2a) 处取得极值。"
+  },
+  {
+    "id": "week-mathematics-term1-4-6ad0ad880",
+    "course": "mathematics",
+    "week": "4",
+    "term": "term1",
+    "en": "inverse function",
+    "zh": "反函数",
+    "def": "将输出还原到原输入。"
+  },
+  {
+    "id": "week-mathematics-term1-5-896673457",
+    "course": "mathematics",
+    "week": "5",
+    "term": "term1",
+    "en": "vertical asymptote",
+    "zh": "竖直渐近线",
+    "def": "当 x 从至少一侧趋近 a，函数值趋于正或负无穷，x=a 为竖直渐近线。"
+  },
+  {
+    "id": "week-mathematics-term1-5-d408ad4f6",
+    "course": "mathematics",
+    "week": "5",
+    "term": "term1",
+    "en": "natural domain",
+    "zh": "自然定义域",
+    "def": "对数真数必须为正。"
+  },
+  {
+    "id": "week-mathematics-term1-5-5f0ef2a9c",
+    "course": "mathematics",
+    "week": "5",
+    "term": "term1",
+    "en": "piecemeal function",
+    "zh": "分段函数",
+    "def": "不同区间用不同表达式，分界点用开闭端点表示归属。"
+  },
+  {
+    "id": "week-mathematics-term1-6-89ba078da",
+    "course": "mathematics",
+    "week": "6",
+    "term": "term1",
+    "en": "breakeven point",
+    "zh": "A break-even point occurs where total revenue equals total cost and profit is zero. 盈亏平衡点",
+    "def": "总收入与总成本相等。"
+  },
+  {
+    "id": "week-mathematics-term1-6-371f7e422",
+    "course": "mathematics",
+    "week": "6",
+    "term": "term1",
+    "en": "revenue",
+    "zh": "Revenue is income from sales; in the simple sales model it is unit selling price times quantity sold. 收益（收入）",
+    "def": "单价乘以销量。"
+  },
+  {
+    "id": "week-mathematics-term1-6-d23be8d11",
+    "course": "mathematics",
+    "week": "6",
+    "term": "term1",
+    "en": "profit",
+    "zh": "Profit is total revenue minus total cost for the same period and units. 利润",
+    "def": "Profit is total revenue minus total cost for the same period and units."
+  },
+  {
+    "id": "week-mathematics-term1-7-989e22e90",
+    "course": "mathematics",
+    "week": "7",
+    "term": "term1",
+    "en": "rate of change",
+    "zh": "变化率",
+    "def": "因变量变化量相对自变量变化量的大小，注意单位。"
+  },
+  {
+    "id": "week-mathematics-term1-7-57751640f",
+    "course": "mathematics",
+    "week": "7",
+    "term": "term1",
+    "en": "average rate of change",
+    "zh": "平均变化率",
+    "def": "两点之间的割线斜率 [f(b)−f(a)]/(b−a)。"
+  },
+  {
+    "id": "week-mathematics-term1-8-ba01435d2",
+    "course": "mathematics",
+    "week": "8",
+    "term": "term1",
+    "en": "tangent",
+    "zh": "切线",
+    "def": "可导点 a 处切线为 y−f(a)=f′(a)(x−a)。"
+  },
+  {
+    "id": "week-mathematics-term1-8-317b32c14",
+    "course": "mathematics",
+    "week": "8",
+    "term": "term1",
+    "en": "normal",
+    "zh": "法线",
+    "def": "垂直于切线。水平切线对应竖直法线。"
+  },
+  {
+    "id": "week-mathematics-term1-9-361df57c5",
+    "course": "mathematics",
+    "week": "9",
+    "term": "term1",
+    "en": "curve sketching",
+    "zh": "曲线作图",
+    "def": "先找定义域、截距和渐近线，再标驻点、增减与凹凸。"
+  },
+  {
+    "id": "week-mathematics-term1-9-137b79d82",
+    "course": "mathematics",
+    "week": "9",
+    "term": "term1",
+    "en": "absolute maximum/minimum",
+    "zh": "绝对最大/最小值",
+    "def": "与整个定义域上的所有值相比较，不能只看附近。"
+  },
+  {
+    "id": "week-mathematics-term1-9-8e7286910",
+    "course": "mathematics",
+    "week": "9",
+    "term": "term1",
+    "en": "optimisation",
+    "zh": "最优化",
+    "def": "比较可行域内临界点、端点和边界趋势。"
+  },
+  {
+    "id": "week-mathematics-term1-10-8abea4dba",
+    "course": "mathematics",
+    "week": "10",
+    "term": "term1",
+    "en": "definite integral",
+    "zh": "定积分",
+    "def": "图像在横轴下方的区间贡献为负。"
+  },
+  {
+    "id": "week-mathematics-term1-10-601809c26",
+    "course": "mathematics",
+    "week": "10",
+    "term": "term1",
+    "en": "Fundamental Theorem of Calculus",
+    "zh": "微积分基本定理",
+    "def": "若 f 连续且 F′=f，则从 a 到 b 的定积分为 F(b)−F(a)。"
+  },
+  {
+    "id": "week-mathematics-term1-11-c0ea2595b",
+    "course": "mathematics",
+    "week": "11",
+    "term": "term1",
+    "en": "natural exponential",
+    "zh": "自然指数函数 e^x",
+    "def": "以 e 为底的指数函数，eˣ 的导数仍为 eˣ。"
+  },
+  {
+    "id": "week-mathematics-term1-11-3f79bb7b4",
+    "course": "mathematics",
+    "week": "11",
+    "term": "term1",
+    "en": "e",
+    "zh": "自然常数（约 2.718）",
+    "def": "自然对数的底数，约等于 2.71828。"
+  },
+  {
+    "id": "week-mathematics-term1-11-cccf0e186",
+    "course": "mathematics",
+    "week": "11",
+    "term": "term1",
+    "en": "marginal cost",
+    "zh": "边际成本",
+    "def": "C′(q)。"
+  },
+  {
+    "id": "week-mathematics-term1-12-74e8ccec6",
+    "course": "mathematics",
+    "week": "12",
+    "term": "term1",
+    "en": "absolute value in integration",
+    "zh": "积分中的绝对值",
+    "def": "在不跨过零点的区间，1/x 的原函数可写成 ln|x|+C。"
+  },
+  {
+    "id": "week-mathematics-term1-12-332984e3a",
+    "course": "mathematics",
+    "week": "12",
+    "term": "term1",
+    "en": "completing the square",
+    "zh": "配方法",
+    "def": "把二次式改写为顶点形式，例如 x²+6x=(x+3)²−9。"
+  },
+  {
+    "id": "week-mathematics-term1-12-3b2ae6eaa",
+    "course": "mathematics",
+    "week": "12",
+    "term": "term1",
+    "en": "related rates",
+    "zh": "相关变化率",
+    "def": "对等式两边关于同一变量求导。"
+  },
+  {
+    "id": "week-mathematics-term1-13-882cee600",
+    "course": "mathematics",
+    "week": "13",
+    "term": "term1",
+    "en": "formula sheet",
+    "zh": "公式表",
+    "def": "核对符号、使用条件、时间单位及允许使用的资料。"
+  },
+  {
+    "id": "week-mathematics-term1-13-2b214ddf3",
+    "course": "mathematics",
+    "week": "13",
+    "term": "term1",
+    "en": "revision",
+    "zh": "复习",
+    "def": "回忆公式、辨别适用条件、完成变式题，再核对过程。"
+  },
+  {
+    "id": "week-mathematics-term1-13-18dad57e9",
+    "course": "mathematics",
+    "week": "13",
+    "term": "term1",
+    "en": "exam strategy",
+    "zh": "应考策略",
+    "def": "先检查题目所求、定义域和单位，最后把答案代回原式。"
+  },
+  {
+    "id": "week-mathematics-term2-1-0740f4bad",
+    "course": "mathematics",
+    "week": "1",
+    "term": "term2",
+    "en": "Sequence",
+    "zh": "数列",
+    "def": "第 n 项为 aₙ。"
+  },
+  {
+    "id": "week-mathematics-term2-1-2edf7f9c7",
+    "course": "mathematics",
+    "week": "1",
+    "term": "term2",
+    "en": "Partial sum",
+    "zh": "部分和",
+    "def": "Sₙ 为前 n 项之和。"
+  },
+  {
+    "id": "week-mathematics-term2-2-c25c57d89",
+    "course": "mathematics",
+    "week": "2",
+    "term": "term2",
+    "en": "Common ratio",
+    "zh": "公比",
+    "def": "首项非零的无穷等比级数收敛需公比的绝对值小于一。"
+  },
+  {
+    "id": "week-mathematics-term2-2-bb96b3917",
+    "course": "mathematics",
+    "week": "2",
+    "term": "term2",
+    "en": "Compound interest",
+    "zh": "复利",
+    "def": "按上一期末余额计息。"
+  },
+  {
+    "id": "week-mathematics-term2-3-d2a871441",
+    "course": "mathematics",
+    "week": "3",
+    "term": "term2",
+    "en": "Present value",
+    "zh": "现值",
+    "def": "PV=FV/(1+i)ⁿ。"
+  },
+  {
+    "id": "week-mathematics-term2-3-4c5947557",
+    "course": "mathematics",
+    "week": "3",
+    "term": "term2",
+    "en": "Annuity",
+    "zh": "年金",
+    "def": "标记等额付款在期初还是期末。"
+  },
+  {
+    "id": "week-mathematics-term2-4-a4bf3a908",
+    "course": "mathematics",
+    "week": "4",
+    "term": "term2",
+    "en": "Permutation",
+    "zh": "排列",
+    "def": "次序不同视为不同选法。"
+  },
+  {
+    "id": "week-mathematics-term2-4-51f9b3e64",
+    "course": "mathematics",
+    "week": "4",
+    "term": "term2",
+    "en": "Combination",
+    "zh": "组合",
+    "def": "只看选中了谁，无关次序。"
+  },
+  {
+    "id": "week-mathematics-term2-5-1416397df",
+    "course": "mathematics",
+    "week": "5",
+    "term": "term2",
+    "en": "Sample space",
+    "zh": "样本空间",
+    "def": "试验所有可能结果的集合。"
+  },
+  {
+    "id": "week-mathematics-term2-5-0df5bec71",
+    "course": "mathematics",
+    "week": "5",
+    "term": "term2",
+    "en": "Complement",
+    "zh": "补事件",
+    "def": "P(Aᶜ)=1−P(A)。"
+  },
+  {
+    "id": "week-mathematics-term2-6-807b61c4f",
+    "course": "mathematics",
+    "week": "6",
+    "term": "term2",
+    "en": "Conditional probability",
+    "zh": "条件概率",
+    "def": "P(B)>0 时，给定 B 后 A 的概率为 P(A∩B)/P(B)。"
+  },
+  {
+    "id": "week-mathematics-term2-6-6a1cfdf59",
+    "course": "mathematics",
+    "week": "6",
+    "term": "term2",
+    "en": "Independence",
+    "zh": "独立性",
+    "def": "P(A∩B)=P(A)P(B)。"
+  },
+  {
+    "id": "week-mathematics-term2-7-ecc8b8713",
+    "course": "mathematics",
+    "week": "7",
+    "term": "term2",
+    "en": "Categorical data",
+    "zh": "分类数据",
+    "def": "数字编码也能表示类别。"
+  },
+  {
+    "id": "week-mathematics-term2-7-9a5ad7c59",
+    "course": "mathematics",
+    "week": "7",
+    "term": "term2",
+    "en": "Frequency polygon",
+    "zh": "频数折线图",
+    "def": "横坐标取组中点，纵坐标取频数。"
+  },
+  {
+    "id": "week-mathematics-term2-8-2a1237f61",
+    "course": "mathematics",
+    "week": "8",
+    "term": "term2",
+    "en": "Variance",
+    "zh": "方差",
+    "def": "总体方差取离均差平方的平均数。"
+  },
+  {
+    "id": "week-mathematics-term2-8-5c648b8a0",
+    "course": "mathematics",
+    "week": "8",
+    "term": "term2",
+    "en": "Standard deviation",
+    "zh": "标准差",
+    "def": "方差的非负平方根，单位与原数据相同。"
+  },
+  {
+    "id": "week-mathematics-term2-9-5f1a25573",
+    "course": "mathematics",
+    "week": "9",
+    "term": "term2",
+    "en": "Correlation",
+    "zh": "相关",
+    "def": "皮尔逊系数度量线性相关。"
+  },
+  {
+    "id": "week-mathematics-term2-9-f9f0955ea",
+    "course": "mathematics",
+    "week": "9",
+    "term": "term2",
+    "en": "Regression",
+    "zh": "回归",
+    "def": "估计给定解释变量时的响应值。"
+  },
+  {
+    "id": "week-mathematics-term2-10-e103ae712",
+    "course": "mathematics",
+    "week": "10",
+    "term": "term2",
+    "en": "Probability mass",
+    "zh": "概率质量",
+    "def": "各可能值的概率非负且总和为一。"
+  },
+  {
+    "id": "week-mathematics-term2-10-8669a2e7b",
+    "course": "mathematics",
+    "week": "10",
+    "term": "term2",
+    "en": "Expected value",
+    "zh": "期望值",
+    "def": "求各取值与对应概率乘积之和。"
+  },
+  {
+    "id": "week-mathematics-term2-11-f80c7d132",
+    "course": "mathematics",
+    "week": "11",
+    "term": "term2",
+    "en": "Binomial distribution",
+    "zh": "二项分布",
+    "def": "n 次独立试验，成功概率 p 固定。"
+  },
+  {
+    "id": "week-mathematics-term2-11-095de6b88",
+    "course": "mathematics",
+    "week": "11",
+    "term": "term2",
+    "en": "At least one",
+    "zh": "至少一次",
+    "def": "1−(1−p)ⁿ。"
+  },
+  {
+    "id": "week-mathematics-term2-12-94a8b0329",
+    "course": "mathematics",
+    "week": "12",
+    "term": "term2",
+    "en": "Probability density",
+    "zh": "概率密度",
+    "def": "区间概率是该区间上密度曲线下的面积。"
+  },
+  {
+    "id": "week-mathematics-term2-12-095d77e0b",
+    "course": "mathematics",
+    "week": "12",
+    "term": "term2",
+    "en": "Cumulative probability",
+    "zh": "累计概率",
+    "def": "F(x)=P(X≤x)。"
+  },
+  {
+    "id": "week-mathematics-term2-13-f630caeb0",
+    "course": "mathematics",
+    "week": "13",
+    "term": "term2",
+    "en": "Standard score",
+    "zh": "标准分",
+    "def": "z=(x−μ)/σ，σ>0。"
+  },
+  {
+    "id": "week-mathematics-term2-13-ffa6527b4",
+    "course": "mathematics",
+    "week": "13",
+    "term": "term2",
+    "en": "Upper tail",
+    "zh": "右尾",
+    "def": "标准正态的右尾概率为 1−Φ(z)。"
+  },
+  {
+    "id": "week-mathematics-term2-14-cd5d96c3a",
+    "course": "mathematics",
+    "week": "14",
+    "term": "term2",
+    "en": "Binomial mean",
+    "zh": "二项分布均值",
+    "def": "np。"
   }
 ]

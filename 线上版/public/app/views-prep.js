@@ -35,6 +35,10 @@
 
     async function draw() {
       var st = await api.loadStudy(true);
+      if (st.unavailable) {
+        app.innerHTML='<div class="lh-wrap"><p role="alert">未能读取成绩和专注记录，请在顶栏重试。</p></div>';
+        return;
+      }
       var grades = st.grades || [];
       var focusTotal = (st.focusSessions || []).reduce(function (a, b) { return a + (Number(b.minutes) || 0); }, 0);
       var officialCount = grades.filter(function (g) { return g.sourceType === 'official'; }).length;

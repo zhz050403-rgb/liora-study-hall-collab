@@ -78,7 +78,7 @@ function closeModal() { $('#modalMask').classList.add('hidden'); }
 
 /* ---------- 本地存储 ---------- */
 const Store = {
-  KEY: 'loopenglish_v1',
+  KEY: window.LioraSession.prefix + 'english',
   data: null,
   defaults() {
     return {
@@ -107,9 +107,16 @@ const Store = {
   },
   load() {
     try {
+      window.LioraSession.check();
       const raw = localStorage.getItem(this.KEY);
-      this.data = raw ? Object.assign(this.defaults(), JSON.parse(raw)) : this.defaults();
-    } catch (e) { this.data = this.defaults(); }
+      const value = raw == null ? this.defaults() : JSON.parse(raw);
+      if (!value || value.v !== 1 || !Array.isArray(value.articles) || !Array.isArray(value.vocab)) throw new Error('format');
+      this.data = {...this.defaults(), ...value};
+    } catch {
+      this.data = this.defaults();
+      this.readFailed = true;
+      setTimeout(()=>toast('未能读取本机英语记录，暂时禁止覆盖。请保留浏览器数据。',true),0);
+    }
     const def = this.defaults();
     if (!this.data.settings) {
       this.data.settings = Object.assign({}, def.settings);
@@ -137,8 +144,9 @@ const Store = {
     return this.data;
   },
   save() {
-    try { localStorage.setItem(this.KEY, JSON.stringify(this.data)); }
-    catch (e) { toast('保存失败：浏览器本地存储已满，请先导出备份再清理数据', true); }
+    if (this.readFailed) { toast('原记录未能读取，本次未保存。',true); return false; }
+    try { window.LioraSession.check(); localStorage.setItem(this.KEY, JSON.stringify(this.data)); return true; }
+    catch (e) { toast('保存失败，请检查当前账号和浏览器空间，先导出备份', true); return false; }
   },
   reset() { this.data = this.defaults(); this.save(); }
 };

@@ -1,12 +1,7 @@
 /* ============================================================
  * 学习小屋 · 待办小组件（独立页面 todo.html 专用）
  *
- * 设计原则：只把网站里的「待办」摘出来，数据完全互通，不另起一份清单。
- *  - 我的待办        → lioraTodoItems（新键，云同步）
- *  - 今日学习任务    → PREP_DATA.days + liora-review-calendar-v1
- *                      + liora-prep-postpone-v1（与首页「今日任务」同一份数据）
- *  - 本周 DDL        → cabin-homework-<周一>（与首页「本周 DDL」同一份数据）
- * 所有键都命中 cloud-sync.js 的同步前缀，桌面小组件打勾 = 网站打勾。
+ * 按当前登录账号独立保存本机待办。旧版未注明归属的键保持原样。
  * ============================================================ */
 (function () {
   'use strict';
@@ -37,12 +32,15 @@
     return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;')
       .replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
   }
+  const session = window.LioraSession;
+  const prefix = session.prefix + "todo:";
   function read(k, dflt) {
-    try { var v = JSON.parse(localStorage.getItem(k) || 'null'); return v == null ? dflt : v; }
+    try { session.check(); var v = JSON.parse(localStorage.getItem(prefix + k) || 'null'); return v == null ? dflt : v; }
     catch (e) { return dflt; }
   }
   function write(k, v) {
-    try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {}
+    try { session.check(); localStorage.setItem(prefix + k, JSON.stringify(v)); }
+    catch { window.alert('未能保存本机待办，请检查登录账号和浏览器空间。'); }
   }
   function todayStr() {
     var d = new Date();
@@ -168,11 +166,11 @@
         if (d.late.length > 8) planHtml += '<div class="td-late-note">还有 ' + (d.late.length - 8) + ' 项更早的任务，可到网站「复习计划」查看。</div>';
       }
     }
-    html += section('plan', '今日学习任务', '网站同步', d.plan.filter(function (x) { return !x.done; }).length, planHtml, ui);
+    html += section('plan', '今日学习任务', '本机保存', d.plan.filter(function (x) { return !x.done; }).length, planHtml, ui);
 
     /* 3) 本周 DDL */
     var ddlHtml = d.ddl.map(function (o) { return itemHtml(o, 'ddl'); }).join('');
-    html += section('ddl', '本周 DDL', '网站同步', d.ddl.filter(function (x) { return !x.done; }).length, ddlHtml, ui);
+    html += section('ddl', '本周 DDL', '本机保存', d.ddl.filter(function (x) { return !x.done; }).length, ddlHtml, ui);
 
     lists.innerHTML = html;
 
@@ -196,7 +194,7 @@
     document.getElementById('tdClearDone').style.display = hasDone ? '' : 'none';
   }
 
-  /* ---------- 写回（与主站共用同一批 localStorage 键） ---------- */
+  /* ---------- 写回（仅当前账号的本机空间） ---------- */
   function addItem(text) {
     var items = read(KEY, []);
     if (!Array.isArray(items)) items = [];
@@ -312,7 +310,7 @@
     '程序坞里会出现「学习小屋 · 待办」，点开就是没有地址栏的独立小窗。<br>' + TIP_TAIL;
   var TIP_MOBILE = TIP_HEAD +
     '<b>手机 / 平板：安装到主屏幕</b><br>' +
-    '浏览器菜单 → <b>添加到主屏幕</b>，点桌面图标即可打开待办（与网站同一份，自动同步）。<br>' +
+    '浏览器菜单 → <b>添加到主屏幕</b>，点桌面图标即可打开待办（按账号保存在本机）。<br>' +
     '<span style="color:#68788c">电脑版安装包仅适用于 Windows / Mac 电脑，在手机或平板上无法使用，请用上方「添加到主屏幕」安装。</span>';
 
   function tdPlatform() {
@@ -430,9 +428,9 @@
     initPlatform();
     render();
 
-    /* 与网站 / 其它设备互通：本地写入、云端拉取都即时重绘 */
+    /* 同账号的其他标签页写入时重绘 */
     window.addEventListener('storage', function (e) {
-      if (!e.key || /^(lioraTodo|liora-review-calendar|liora-prep-postpone|cabin-homework)/i.test(e.key)) render();
+      if (!e.key || e.key.startsWith(prefix)) render();
     });
     window.addEventListener('hashchange', render);
     window.addEventListener('focus', render);

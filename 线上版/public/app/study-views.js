@@ -180,6 +180,10 @@
 
     async function draw() {
       var st = await api.loadStudy(true);
+      if (st.unavailable) {
+        app.innerHTML = '<div class="lh-wrap"><p role="alert">暂时读不到学习记录。请检查网络，再点顶栏的重试。</p></div>';
+        return;
+      }
       var now = Date.now();
       var all = st.mistakes || [];
       var dueCount = all.filter(function (m) { return !m.mastered && (!m.nextReviewAt || m.nextReviewAt <= now); }).length;
@@ -322,6 +326,10 @@
     var api = window.LioraStudyApi;
     var terms = await api.loadGlossary();
     var st = await api.loadStudy(true);
+      if (st.unavailable) {
+        app.innerHTML = '<div class="lh-wrap"><p role="alert">暂时读不到学习记录。请检查网络，再点顶栏的重试。</p></div>';
+        return;
+      }
     var mastery = st.flashcards || {};
 
     /* 解析 URL 参数：例如从会计第 1 周点进来 #/flashcards?course=accounting&week=1 */
@@ -334,6 +342,14 @@
     var initWeek = qParams.get('week') || '';
 
     var course = initCourse;
+    var labels = {term1:'Term 1', term1x:'Term 1 补充', term2:'Term 2'};
+    function termsFor(c){
+      return Object.keys(labels).filter(id=>terms.some(t=>t.course===c && (t.term||'term1')===id));
+    }
+    var options=termsFor(course);
+    var semester=options.includes(qParams.get('term')) ? qParams.get('term') :
+      options.find(id=>terms.some(t=>t.course===course && t.term===id && String(t.week)===initWeek)) || 'term1';
+    function matchesTerm(t){ return (t.term||'term1')===semester; }
     var selectedWeeks = {}; // 仅在单学科模式下生效：{ '1': true, ... }
     var onlyUnmastered = false;
     var shuffleOn = false;
@@ -346,7 +362,7 @@
     function weeksOfCourse(c) {
       var set = {};
       terms.forEach(function (t) {
-        if (c !== 'all' && t.course !== c) return;
+        if (c !== 'all' && (t.course !== c || !matchesTerm(t))) return;
         var w = String(t.week || '1');
         set[w] = (set[w] || 0) + 1;
       });
@@ -376,7 +392,7 @@
     function filterTerms() {
       return terms.filter(function (t) {
         if (course !== 'all') {
-          if (t.course !== course) return false;
+          if (t.course !== course || !matchesTerm(t)) return false;
           if (!selectedWeeks[String(t.week || '1')]) return false;
         }
         if (onlyUnmastered && mastery[t.id] && mastery[t.id].status === 'known') return false;
@@ -445,7 +461,7 @@
       var unitSelectorHtml = '';
       if (course !== 'all' && allCourseWeeks.length) {
         var pills = allCourseWeeks.map(function (w) {
-          var unitTerms = terms.filter(function (t) { return t.course === course && String(t.week || '1') === w; });
+          var unitTerms = terms.filter(function (t) { return t.course === course && matchesTerm(t) && String(t.week || '1') === w; });
           var unitKnown = unitTerms.filter(function (t) { return mastery[t.id] && mastery[t.id].status === 'known'; }).length;
           var active = !!selectedWeeks[w];
           return '<button type="button" class="lh-btn lh-btn-sm' + (active ? ' lh-btn-primary' : '') + '" data-fc-w="' + esc(w) + '" style="display:inline-flex;align-items:center;gap:4px">' +
@@ -465,9 +481,9 @@
         unitSelectorHtml =
           '<div class="lh-card" style="margin-bottom:14px;padding:14px 16px;border-left:4px solid var(--lh-navy-800)">' +
             '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px">' +
-              '<b style="font-size:14px;color:var(--lh-navy-900)">📌 选择要复习的单元（点击多选 · 严守所选边界，绝不混入未选单元）</b>' +
+              '<b style="font-size:14px;color:var(--lh-navy-900)">📌 选择要复习的周次 · 可多选</b>' +
               '<div style="display:flex;gap:6px;flex-wrap:wrap">' +
-                '<button type="button" class="lh-btn lh-btn-sm" id="fcSelectAllW">全选本学科</button>' +
+                '<button type="button" class="lh-btn lh-btn-sm" id="fcSelectAllW">全选本学期</button>' +
                 '<button type="button" class="lh-btn lh-btn-sm" id="fcSelectFirstW">仅第 ' + esc(allCourseWeeks[0]) + ' 单元</button>' +
               '</div>' +
             '</div>' +
@@ -539,7 +555,7 @@
           '</div>' +
           '<div class="lh-flashcard" id="fcBox" title="点击翻面" style="border-top:4px solid var(--lh-navy-800)">' +
             '<div style="margin-bottom:14px;display:flex;justify-content:center;gap:8px;flex-wrap:wrap;align-items:center">' +
-              '<span class="lh-badge lh-badge-gold" style="font-size:13px;padding:4px 12px">📍 ' + esc(courseLabel(cur.course)) + ' · Unit / Week ' + esc(cur.week) + '</span>' +
+              '<span class="lh-badge lh-badge-gold" style="font-size:13px;padding:4px 12px">📍 ' + esc(courseLabel(cur.course)) + ' · ' + esc(labels[cur.term || 'term1']) + ' / W' + esc(cur.week) + '</span>' +
               '<span class="lh-badge">' + (idx + 1) + ' / ' + deck.length + '</span>' +
               statusTag +
             '</div>' +
@@ -567,6 +583,9 @@
           }).join('') +
           '<label style="margin-left:auto;display:inline-flex;align-items:center;gap:6px;font-size:13.5px;cursor:pointer"><input type="checkbox" id="fcUnm"' + (onlyUnmastered ? ' checked' : '') + '> 仅看未掌握</label>' +
         '</div>' +
+        (course==='all'?'':'<div class="lh-tabs" aria-label="闪卡学期">'+termsFor(course).map(function(id){
+          return '<button class="lh-tab'+(semester===id?' active':'')+'" style="min-height:44px" data-fc-term="'+id+'" aria-pressed="'+(semester===id)+'">'+esc(labels[id])+'</button>';
+        }).join('')+'</div>')+
         unitSelectorHtml +
         cardHtml +
       '</div>';
@@ -575,12 +594,21 @@
       app.querySelectorAll('[data-fc-c]').forEach(function (b) {
         b.addEventListener('click', function () {
           course = b.getAttribute('data-fc-c');
+          semester='term1';
           initSelectedWeeks(course, '');
           rebuildDeck(true);
           draw();
         });
       });
 
+      app.querySelectorAll('[data-fc-term]').forEach(function(b){
+        b.addEventListener('click',function(){
+          semester=b.dataset.fcTerm;
+          initSelectedWeeks(course,'');
+          rebuildDeck(true);
+          draw();
+        });
+      });
       /* 单元多选切换 */
       app.querySelectorAll('[data-fc-w]').forEach(function (b) {
         b.addEventListener('click', function () {
@@ -845,6 +873,10 @@
 
     async function draw() {
       var st = await api.loadStudy(true);
+      if (st.unavailable) {
+        app.innerHTML = '<div class="lh-wrap"><p role="alert">暂时读不到学习记录。请检查网络，再点顶栏的重试。</p></div>';
+        return;
+      }
       var all = st.annotations || [];
       var list = all.filter(function (a) {
         var okCourse = filterCourse === 'all' || a.course === filterCourse;
@@ -904,6 +936,7 @@
           var id = b.getAttribute('data-an-jump');
           var rt = b.getAttribute('data-an-route') || '#/';
           try { sessionStorage.setItem('lh_jump_hl', id); } catch (e) {}
+          if (/^#\/c\/[^/?]+\/[^/?]+\/\d+$/.test(rt)) rt += '?view=classic';
           if (rt.indexOf('#') === 0) location.hash = rt;
           else location.href = rt;
         });

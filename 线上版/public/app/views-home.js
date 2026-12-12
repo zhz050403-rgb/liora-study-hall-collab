@@ -50,10 +50,10 @@
 
     var hasSavedToday = !!(st.dailyFocus && st.dailyFocus.day === today && Array.isArray(st.dailyFocus.items));
     var daily = hasSavedToday
-      ? st.dailyFocus.items.slice()
+      ? st.dailyFocus.items.map(item => ({...item}))
       : [
           { id: 'd1', text: '精读本周 1 节主课笔记并完成对应 Tutorial', minutes: 30, done: false },
-          { id: 'd2', text: '清空「全科错题本」今日待复习错题', minutes: 15, done: false },
+          { id: 'd2', text: '回顾一道本周练习，写下仍不确定的地方', minutes: 15, done: false },
           { id: 'd3', text: '英语工作台：精读定位 + 生词复习打卡', minutes: 20, done: false }
         ];
     var editingIdx = -1;
@@ -76,8 +76,7 @@
 
     var mainCourses = (idx.courses || []).filter(function (c) { return !c.extra; });
     var prepCourses = mainCourses.filter(function (c) { return !c.placeholder; });
-    var localPreps = (api.getLocalPrep ? api.getLocalPrep() : {}) || {};
-    var allPreps = Object.assign({}, (st.prepDrafts || {}), localPreps);
+    var allPreps = st.prepDrafts || {};
     var selectedPrepWeek = {};
     prepCourses.forEach(function (c) {
       var t0 = (c.terms && c.terms[0]) ? c.terms[0] : null;
@@ -105,7 +104,7 @@
         if (editingIdx === i) {
           return '<div class="ed-hero-task">' +
             '<div class="ed-task-edit-row">' +
-              '<input id="edEditTaskTxt" class="ed-task-edit-inp" value="' + esc(it.text) + '" placeholder="输入任务内容…">' +
+              '<input id="edEditTaskTxt" maxlength="160" class="ed-task-edit-inp" value="' + esc(it.text) + '" placeholder="输入任务内容…">' +
               '<input id="edEditTaskMin" class="ed-task-min-inp" type="number" min="5" max="240" value="' + (Number(it.minutes) || 25) + '" title="预计分钟数">' +
               '<span style="font-size:11.5px;opacity:.75">m</span>' +
               '<button type="button" class="ed-btn ed-btn-gold ed-btn-sm" data-hsave="' + i + '" style="min-height:26px;padding:2px 8px;font-size:12px">保存</button>' +
@@ -138,8 +137,8 @@
             '<div class="ed-hero-kicker">UNSW FOUNDATION 2026 · PRIVATE STUDY HALL</div>' +
             '<h1>欢迎回到 Liora 的学习小屋</h1>' +
             '<p>' + (curWeek ? '当前推算 <b>Term 1 · Week ' + curWeek + '</b> · ' : '') +
-              '今日已专注 <b>' + focusMins + ' 分钟</b>' +
-              (dueMistakes ? ' · 今日待复习错题 <b>' + dueMistakes + ' 题</b>' : ' · 错题已清零') +
+              (st.unavailable ? '暂时无法统计专注时间' : '今日已专注 <b>' + focusMins + ' 分钟</b>') +
+              (st.unavailable ? ' · 学习记录暂未读取' : dueMistakes ? ' · 今日待复习错题 <b>' + dueMistakes + ' 题</b>' : ' · 错题已清零') +
               '。选好今天最重要的一件事，直接开始。</p>' +
             '<div class="ed-hero-actions">' +
               (last ? '<a class="ed-btn ed-btn-gold" href="' + esc(last.hash) + '">▶ 继续上次：' + esc(last.title.slice(0, 20)) + '</a>'
@@ -156,7 +155,7 @@
             '<div class="ed-hero-card-head"><span>✦ 今日首要焦点（点 ✎ 可编辑）</span><span>' + esc(today) + '</span></div>' +
             taskRows +
             '<div style="display:flex;gap:6px;margin-top:10px;align-items:center">' +
-              '<input id="edNewTask" placeholder="添加今日任务（回车添加）…" style="flex:1;min-width:0;height:32px;padding:0 10px;border-radius:8px;border:1px solid rgba(255,255,255,.28);background:rgba(0,0,0,.28);color:#fff;font-size:13px">' +
+              '<input id="edNewTask" maxlength="160" placeholder="添加今日任务（回车添加）…" style="flex:1;min-width:0;height:32px;padding:0 10px;border-radius:8px;border:1px solid rgba(255,255,255,.28);background:rgba(0,0,0,.28);color:#fff;font-size:13px">' +
               '<input id="edNewTaskMin" class="ed-task-min-inp" type="number" min="5" max="240" value="25" title="预计分钟数" style="height:32px">' +
               '<button id="edAddTask" class="ed-btn ed-btn-gold ed-btn-sm">添加</button>' +
             '</div>' +
@@ -176,11 +175,14 @@
             var rec = allPreps[curKey] || null;
             var sm = rec && rec.summary ? rec.summary : null;
             var watchCnt = sm ? ((sm.watchRead || 0) + (sm.unsure || 0) + (sm.stuck || 0)) : 0;
-            var statusBadge = !sm
+            const finished = sm && (sm.totalRead+sm.totalItems)>0 && sm.doneRead===sm.totalRead &&
+              sm.solved+sm.cleared===sm.totalItems && !watchCnt;
+            var statusBadge = st.unavailable ? '<span class="ed-badge">暂未读取</span>' : !sm
               ? '<span class="ed-badge" style="font-size:11px">待预习</span>'
               : (watchCnt > 0
                 ? '<span class="ed-badge ed-badge-red" style="font-size:11px">🔴 ' + watchCnt + ' 处必盯</span>'
-                : '<span class="ed-badge ed-badge-green" style="font-size:11px">✓ 已预习</span>');
+                : finished ? '<span class="ed-badge ed-badge-green" style="font-size:11px">✓ 已预习</span>' :
+                  '<span class="ed-badge">预习中</span>');
             var optsHtml = [];
             (c.terms || []).forEach(function (t) {
               (t.weeks || []).forEach(function (w) {
@@ -191,7 +193,7 @@
             });
             var parts = curKey.split(':');
             var targetHref = parts.length === 3 ? ('#/c/' + parts[0] + '/' + parts[1] + '/' + parts[2] + '?mode=prep') : ('#/c/' + c.id);
-            var metaTxt = sm
+            var metaTxt = st.unavailable ? '请在顶栏重试' : sm
               ? ('已读 ' + (sm.doneRead || 0) + '/' + (sm.totalRead || 0) + ' · 已做 ' + ((sm.solved || 0) + (sm.unsure || 0) + (sm.stuck || 0) + (sm.cleared || 0)) + '/' + (sm.totalItems || 0) + ' 题')
               : '未开始预习 · 约 20–30 分钟';
             return '<div class="ed-home-prep-item">' +
@@ -227,8 +229,11 @@
         '</div>' +
       '</div>';
 
-      async function persistDaily() {
-        await api.saveFocus({ action: 'set_daily', items: daily }).catch(function () {});
+      if (st.unavailable) {
+        app.querySelector('.ed-hero-card').textContent = '今日任务暂未读取，请稍后重试。';
+      }
+      function persistDaily() {
+        window.LioraSession.stage('daily',{day:today,entries:daily});
       }
 
       var openAiBtn = document.getElementById('edHomeOpenAI');
@@ -270,7 +275,7 @@
         editingIdx = -1;
         draw();
         await persistDaily();
-        api.toast('已更新今日任务并同步云端');
+        api.toast('今日任务已更新，同步状态见顶栏');
       }
       var saveBtn = app.querySelector('[data-hsave]');
       if (saveBtn) {

@@ -41,7 +41,7 @@
       window.renderMathInElement(el, {
         delimiters: [
           { left: '$$', right: '$$', display: true },
-          { left: '$', right: '$', display: false },
+          // A single $ denotes money or an Excel reference in these handouts.
           { left: '\\(', right: '\\)', display: false },
           { left: '\\[', right: '\\]', display: true }
         ],
@@ -50,7 +50,7 @@
     } catch (e) {}
   }
 
-  /* ---------- 1. 智能抽取本周预习包（原文 + 课堂原题 + 必考大题 + 术语） ---------- */
+  /* ---------- 1. 智能抽取本周预习包（原文 + 课堂原题 + 综合练习 + 术语） ---------- */
   function extractBundle(course, term, week) {
     var cid = course.id;
     var rawHtml = String(week.graphicHtml || week.notesHtml || '');
@@ -128,7 +128,7 @@
           readings.push({
             id: 'r-con-' + i,
             kind: 'en-bi',
-            badge: c.mustKnow ? '🔥 必考核心' : '核心概念预读',
+            badge: c.mustKnow ? '核心重点' : '核心概念预读',
             title: c.term,
             enHtml: esc(c.en || ''),
             zhHtml: esc(c.zh || '')
@@ -144,7 +144,7 @@
         readings.push({
           id: 'r-con-' + i,
           kind: 'concept',
-          badge: c.mustKnow ? '🔥 必考必会' : '核心概念 ' + (i + 1),
+          badge: c.mustKnow ? '重点概念' : '核心概念 ' + (i + 1),
           title: c.term,
           enHtml: esc(c.en || ''),
           zhHtml: esc(c.zh || ''),
@@ -204,19 +204,28 @@
       Array.prototype.forEach.call(promptClone.querySelectorAll('details'), function (d) { d.remove(); });
       var blanksCount = promptClone.querySelectorAll('.en-blank').length;
       var promptInner = promptClone.innerHTML;
+      const guided = !stripTags(promptInner) && week.readingLab?.prompts?.[idx];
+      if (guided) promptInner = '<p><small>根据本周教材设计的练习 · 展开后对照课内资料</small></p><p>'+esc(guided)+'</p>';
       if (!stripTags(promptInner)) {
         promptInner = '<p style="margin:0"><strong>' + esc(title) + '</strong></p>' +
           '<p style="font-size:13px;color:var(--muted);margin:6px 0 0">请先结合第 2 步「原文预读」与教材图表，在下方预写作板中独立完成本题要点或改写，写完后再点「🔓 写完了，核对参考答案」。</p>';
       }
       items.push({
         id: 'task-' + idx,
-        kind: 'en-task',
+        kind: 'en-task',guided:!!guided,
         badge: badge,
         title: title,
         promptHtml: promptInner,
         answerHtml: answerParts.join('<hr class="prep-ans-hr">') || '<p>请结合课后解析与范文对照检查。</p>',
         blanksCount: blanksCount
       });
+    });
+
+    // Append only. Earlier r-bi, r-mod and sentence ids carry pupils' notes.
+    (week.readingLab?.texts || []).forEach(function (text,i) {
+      readings.push({id:'r-text-'+i,kind:'en-bi',badge:'课程原文节选 · 阅读提示',title:text.title,
+        enHtml:text.lines.map(x=>'<p>'+esc(x)+'</p>').join(''),
+        zhHtml:esc(text.note || week.readingLab.note)});
     });
 
     /* B2. 通用课堂例题（<p class="c-blue"> + 紧跟的 <details> 解答，覆盖会计 191 / 经济 384 / 数学 444 题！） */
@@ -226,7 +235,7 @@
     for (var i = 0; i < children.length; i++) {
       var node = children[i];
       if (node.tagName === 'H4') { curH4Name = node.textContent.trim(); continue; }
-      if (node.tagName === 'DETAILS' && !node.closest('.en-task-card')) {
+      if (node.tagName === 'DETAILS' && !(cid === 'computing' && node.matches('.cfig-gallery')) && !node.closest('.en-task-card')) {
         /* 向上回溯紧邻的题干块（直到前一个 details / h4 / h3 / 普通理论块） */
         var promptEls = [];
         for (var j = i - 1; j >= 0 && promptEls.length < 4; j--) {
@@ -246,6 +255,24 @@
         var ansClone = node.cloneNode(true);
         var sumEl = ansClone.querySelector('summary');
         if (sumEl) sumEl.remove();
+        var figureKey = 'ex-'+exIdx;
+        var solutionOnly = week.solutionFigures?.includes(figureKey);
+        if (solutionOnly || week.questionFigures?.includes(figureKey)) {
+          var box = document.createElement('div');
+          box.innerHTML = pHtml;
+          var reveal = document.createElement('div');
+          box.querySelectorAll(solutionOnly ? '.diagram' : '.diagram .cap').forEach(function (el) {
+            reveal.appendChild(el);
+          });
+          pHtml = box.innerHTML;
+          if (reveal.childElementCount) ansClone.prepend(reveal);
+        }
+        var supplement = week.supplementaryQuestions?.['ex-'+exIdx];
+        if (supplement) {
+          labelTxt = '补充自测 ' + (exIdx+1);
+          pHtml = '<p>'+esc(supplement.q)+'</p><details class="r-tip"><summary>资料有缺页 · 查看原任务及已知条件</summary>'+pHtml+'</details>';
+          ansClone.innerHTML = '<p>'+esc(supplement.a)+'</p><details class="r-tip"><summary>原任务复习线索</summary>'+ansClone.innerHTML+'</details>';
+        }
 
         items.push({
           id: 'ex-' + exIdx,
@@ -253,7 +280,9 @@
           badge: labelTxt.length <= 24 ? labelTxt : ('课堂例题 ' + (exIdx + 1)),
           title: stripTags(pHtml).slice(0, 72),
           section: curH4Name,
-          promptHtml: pHtml,
+          promptHtml: pHtml + (week.practiceOptions?.['ex-'+exIdx] ?
+            '<p>配对选项 · 据习题册整理</p><ol type="A" style="list-style:upper-alpha">'+
+            week.practiceOptions['ex-'+exIdx].map(v=>'<li>'+esc(v)+'</li>').join('')+'</ol>' : ''),
           answerHtml: ansClone.innerHTML
         });
         exIdx++;
@@ -262,47 +291,48 @@
 
     /* B3. 计算机实操 Activity 块（computing 大多以 <h3 class="gx-h"> 组织活动） */
     if (cid === 'computing' && exIdx === 0) {
-      var actIdx = 0;
-      for (var ci = 0; ci < children.length; ci++) {
-        var cel = children[ci];
-        if (cel.tagName === 'H3' && cel.classList.contains('gx-h')) {
-          var actTitle = cel.textContent.trim();
-          var actParts = [];
-          for (var cj = ci + 1; cj < children.length; cj++) {
-            if (children[cj].tagName === 'H3') break;
-            if (children[cj].classList && children[cj].classList.contains('liora-auto-fig')) continue;
-            actParts.push(children[cj].outerHTML);
-          }
-          if (actParts.length) {
-            items.push({
-              id: 'act-' + actIdx,
-              kind: 'computing-act',
-              badge: '实操任务 ' + (actIdx + 1),
-              title: actTitle,
-              promptHtml: '<p><strong>' + esc(actTitle) + '</strong></p>' + actParts.slice(0, 3).join(''),
-              answerHtml: (week.tutorialAnswers || '') + (actParts.length > 3 ? actParts.slice(3).join('') : '')
-            });
-            actIdx++;
-          }
+      // ID follows the old non-empty heading count, not the visible group number.
+      // Keep the subordinate IDs so the reader can recover earlier step drafts.
+      const headings = children.filter(el=>el.matches('h3.gx-h'));
+      const grouped = headings.some(el=>/^💻/.test(el.textContent.trim()));
+      let ordinal=0, current=null, group=0;
+      for (const heading of headings) {
+        const title = heading.textContent.trim();
+        const parts=[];
+        for (let el=heading.nextElementSibling;el && el.tagName!=='H3';el=el.nextElementSibling) {
+          if (!el.matches('.liora-auto-fig')) parts.push(el.outerHTML);
         }
+        const id=parts.length ? 'act-'+ordinal++ : '';
+        if (/^💻/.test(title) || (!grouped && !current)) {
+          current={id:id || 'activity-'+group,kind:'computing-act',section:title,
+            badge:'实操任务 '+(++group),title,steps:[],promptHtml:'<p><strong>'+esc(title)+'</strong></p>',
+            answerHtml:'<p>按步骤复核最终作品。重新打开文件，检查内容、格式和结果是否保留。把问题记在本题下方。</p>'};
+          items.push(current);
+        }
+        if (!current) continue;
+        if (title!==current.title) {
+          current.steps.push({id,title});
+          current.promptHtml+='<h4>'+esc(title)+'</h4>';
+        }
+        current.promptHtml+=parts.join('');
       }
     }
 
-    /* B4. 本周必考大题 (examQA) */
+    /* B4. 本周综合练习 (examQA) */
     (week.examQA || []).forEach(function (q, qIdx) {
       var pts = (q.points || []).map(function (pt, pi) {
-        return '<div class="prep-qa-pt"><b>得分点 ' + (pi + 1) + '：</b><div class="prep-b-en">' + esc(pt.en) + '</div><div class="prep-b-zh">' + esc(pt.zh) + '</div></div>';
+        return '<div class="prep-qa-pt"><b>参考要点 ' + (pi + 1) + '：</b><div class="prep-b-en">' + esc(pt.en) + '</div><div class="prep-b-zh">' + esc(pt.zh) + '</div></div>';
       }).join('');
       var kws = (q.keywords || []).length
-        ? '<div class="prep-kw-row"><b>考场踩分词：</b>' + q.keywords.map(function (k) { return '<code>' + esc(k) + '</code>'; }).join(' ') + '</div>'
+        ? '<div class="prep-kw-row"><b>关键词 · </b>' + q.keywords.map(function (k) { return '<code>' + esc(k) + '</code>'; }).join(' ') + '</div>'
         : '';
       items.push({
         id: 'qa-' + qIdx,
         kind: 'exam-qa',
-        badge: '必考大题 Q' + (qIdx + 1),
+        badge: '综合练习 Q' + (qIdx + 1),
         title: (q.qZh || q.qEn || '').slice(0, 72),
         tag: q.tag || '',
-        promptHtml: '<div class="prep-qa-en">🇬🇧 ' + esc(q.qEn || '') + '</div>' + (q.qZh ? '<div class="prep-qa-zh">🇨🇳 ' + esc(q.qZh) + '</div>' : ''),
+        promptHtml: '<div class="prep-qa-en" lang="en">' + esc(q.qEn || '') + '</div>' + (q.qZh ? '<div class="prep-qa-zh" lang="zh">' + esc(q.qZh) + '</div>' : ''),
         answerHtml: pts + kws
       });
     });
@@ -317,12 +347,12 @@
         badge: '课前思考 ' + (pIdx + 1),
         title: qTxt.slice(0, 72),
         promptHtml: '<p class="prep-pq-text">💡 <strong>课前自问：</strong>' + esc(qTxt) + '</p><p style="font-size:12.5px;color:var(--muted);margin:6px 0 0">先用 2–3 句话写下你的直觉判断，上课时专门核对老师怎么解释这个问题。</p>',
-        answerHtml: week.tutorialAnswers || '<p>请对照本周「核心概念」与「课后解析」核验你的思考要点。</p>'
+        answerHtml: week.prepAnswers?.[pIdx] ? '<p>'+esc(week.prepAnswers[pIdx])+'</p>' : '<p>请对照本周「核心概念」与「课后解析」核验你的思考要点。</p>'
       });
     });
 
     var glossary = (week.glossary && week.glossary.length) ? week.glossary : (week.terms || []).map(function (t) {
-      return { term: t.en || t.term || '', zh: t.cn || t.zh || '', def: t.def || '' };
+      return { term: t.en || t.term || '', zh: t.cn || t.zh || '', def: t.def || t.supplementaryDef || '' };
     });
 
     return {
@@ -419,26 +449,26 @@
     var onExit = ctx.onExit || function () {};
     var cid = course.id;
     var weekKey = cid + ':' + term.id + ':' + week.num;
+    if (studyState.unavailable) {
+      mountEl.innerHTML='<div class="ed-card" role="alert">未能读取本周草稿，暂时不能作答。请在顶栏重试。</div>';
+      return {destroy(){}};
+    }
 
     var bundle = extractBundle(course, term, week);
 
-    /* 合并云端 KV 草稿与本地兜底草稿（取 updatedAt 较新的） */
-    var serverDraft = (studyState.prepDrafts && studyState.prepDrafts[weekKey]) || null;
-    var localDraft = api.getLocalPrep ? api.getLocalPrep(weekKey) : null;
-    var draft = (localDraft && (!serverDraft || (localDraft.updatedAt || 0) > (serverDraft.updatedAt || 0)))
-      ? JSON.parse(JSON.stringify(localDraft))
-      : JSON.parse(JSON.stringify(serverDraft || { step: 1, readChecks: {}, readNotes: {}, items: {} }));
+    // loadStudy 已按账号叠加尚未确认的字段。
+    studyState.prepDrafts ||= {};
+    var draft = JSON.parse(JSON.stringify(studyState.prepDrafts[weekKey] || {step:1}));
     draft.readChecks = draft.readChecks || {};
     draft.readNotes = draft.readNotes || {};
     draft.items = draft.items || {};
 
     var activeStep = Number(draft.step) || (bundle.readings.length ? 2 : 3);
     if (activeStep < 1 || activeStep > 4) activeStep = 2;
-    var activeItemIdx = 0;
+    var activeItemIdx = Math.max(0,bundle.items.findIndex(it => it.id === draft.activeItemId));
     var itemFilter = 'all'; // all | todo | watch
     var readShowAllZh = false;
-    var saveTimer = null;
-    var syncStatus = '已就绪';
+    var syncStatus = studyState.unavailable ? '云端未读取' : window.LioraSession.slots().includes(weekKey) ? '待同步' : '已就绪';
 
     /* 课堂模拟计时器状态 */
     var timerTotalSec = 25 * 60;
@@ -457,27 +487,31 @@
       if (timerIv) { clearInterval(timerIv); timerIv = null; }
     }
 
+    // 输入当天即可恢复；仅网络写入延迟，按字段提交，避免冲掉另一标签的答案。
+    let baseline = JSON.parse(JSON.stringify(draft));
+    function showStatus(value) {
+      syncStatus = value;
+      const badge = mountEl.querySelector('#prepSyncBadge');
+      if (badge) badge.textContent = value;
+    }
+    function onSync(e) {
+      if (e.detail.slot === weekKey) showStatus(e.detail.text);
+    }
+    window.addEventListener('liora:sync',onSync);
     function scheduleSave(immediate) {
-      var sum = computeSummary(bundle, draft);
+      draft.summary = computeSummary(bundle,draft);
       draft.step = activeStep;
-      draft.summary = sum;
-      draft.updatedAt = Date.now();
-      var badge = mountEl.querySelector('#prepSyncBadge');
-      if (badge) badge.textContent = '💾 同步中…';
-      clearTimeout(saveTimer);
-      var run = function () {
-        api.savePrep(weekKey, draft).then(function () {
-          syncStatus = '✓ 已云端同步';
-          var b = mountEl.querySelector('#prepSyncBadge');
-          if (b) b.textContent = syncStatus;
-        }).catch(function () {
-          syncStatus = '💾 本地已暂存';
-          var b = mountEl.querySelector('#prepSyncBadge');
-          if (b) b.textContent = syncStatus;
-        });
-      };
-      if (immediate) run();
-      else saveTimer = setTimeout(run, 650);
+      draft.activeItemId = bundle.items[activeItemIdx]?.id || '';
+      const delta = {step:activeStep,activeItemId:draft.activeItemId,summary:draft.summary};
+      for (const field of ['readChecks','readNotes','items']) {
+        delta[field] = {};
+        for (const [key,value] of Object.entries(draft[field])) {
+          if (JSON.stringify(value) !== JSON.stringify(baseline[field]?.[key])) delta[field][key] = value;
+        }
+      }
+      studyState.prepDrafts[weekKey] = draft;
+      api.savePrep(weekKey,delta,immediate);
+      baseline = JSON.parse(JSON.stringify(draft));
     }
 
     function getItemDraft(id) {
@@ -487,6 +521,9 @@
 
     /* ---------- 5 科定制答题板 HTML ---------- */
     function renderSubjectPad(item, itemDraft) {
+      if (weekKey === 'accounting:term1:1' && !itemDraft.journal?.length && !['ex-11','ex-14','ex-18','ex-21','ex-25'].includes(item.id)) {
+        return '<label for="prepAnsMain">我的回答</label><textarea class="prep-ta" id="prepAnsMain" maxlength="3500" rows="5" placeholder="写下判断、依据和例子…">'+esc(itemDraft.answer || '')+'</textarea>';
+      }
       if (cid === 'accounting') {
         var rows = (Array.isArray(itemDraft.journal) && itemDraft.journal.length)
           ? itemDraft.journal
@@ -518,7 +555,7 @@
             '<span style="font-size:12px;color:var(--muted)">提示：贷方书写规范记得缩进 + 写 Narration 摘要</span>' +
           '</div>' +
           '<label class="prep-lbl">交易分析 / 计算过程 / 摘要（Narration）</label>' +
-          '<textarea class="prep-ta" id="prepAnsMain" rows="3" placeholder="写出你的要素增减分析（A / L / OE / Rev / Exp）或计算过程…">' + esc(itemDraft.answer || '') + '</textarea>' +
+          '<textarea class="prep-ta" id="prepAnsMain" maxlength="3500" rows="3" placeholder="写出你的要素增减分析（A / L / OE / Rev / Exp）或计算过程…">' + esc(itemDraft.answer || '') + '</textarea>' +
         '</div>';
       }
 
@@ -592,7 +629,7 @@
           }).join('') +
         '</div>' +
         '<label class="prep-lbl">我的答案 / 改写句 / 课堂口语发言要点（上课时直接对照着说！）</label>' +
-        '<textarea class="prep-ta" id="prepAnsMain" rows="5" placeholder="先自己写一遍完整英文句子、要点提纲或改写版本；写完再点下方「核对参考答案」…">' + esc(itemDraft.answer || '') + '</textarea>' +
+        '<textarea class="prep-ta" id="prepAnsMain" maxlength="3500" rows="5" placeholder="先自己写一遍完整英文句子、要点提纲或改写版本；写完再点下方「核对参考答案」…">' + esc(itemDraft.answer || '') + '</textarea>' +
       '</div>';
     }
 
@@ -644,7 +681,7 @@
               '<span class="n">3</span><div><b>✍️ 提前做一遍（锁答案）</b><small>已做 ' + sum.touched + '/' + sum.totalItems + ' 题</small></div>' +
             '</button>' +
             '<button type="button" class="prep-step-tab' + (activeStep === 4 ? ' active' : '') + '" data-pstep="4">' +
-              '<span class="n">4</span><div><b>🎯 课堂听讲雷达卡</b><small>' + (watchTotal ? '🔴 ' + watchTotal + ' 处上课必盯' : '🟢 全部已就绪') + '</small></div>' +
+              '<span class="n">4</span><div><b>🎯 课堂听讲雷达卡</b><small>' + (watchTotal ? '🔴 ' + watchTotal + ' 处上课必盯' : (sum.doneRead === sum.totalRead && sum.totalItems && sum.solved + sum.cleared === sum.totalItems ? '本周预习已完成' : '暂无标记，继续预习')) + '</small></div>' +
             '</button>' +
           '</div>' +
 
@@ -743,7 +780,7 @@
             '<h3 style="margin:0 0 8px;font-family:var(--serif);color:var(--navy-900)">🗺️ 明天这节课要讲什么（预习全景）</h3>' +
             '<div class="prep-stat-row">' +
               '<div class="prep-stat-box"><b>' + sum.totalRead + '</b><span>段原文 / 概念待预读</span></div>' +
-              '<div class="prep-stat-box"><b>' + sum.totalItems + '</b><span>道课堂原题可提前做</span></div>' +
+              '<div class="prep-stat-box"><b>' + sum.totalItems + '</b><span>道预习练习</span></div>' +
               '<div class="prep-stat-box"><b>' + bundle.glossary.length + '</b><span>个高频专业术语</span></div>' +
               '<div class="prep-stat-box"><b>~' + Math.max(15, Math.min(45, sum.totalItems * 3 + sum.totalRead * 2)) + 'm</b><span>建议预习耗时</span></div>' +
             '</div>' +
@@ -828,7 +865,7 @@
           '</div>' +
           bodyHtml +
           '<div class="prep-read-note-row">' +
-            '<input type="text" class="prep-in" data-rnote="' + esc(r.id) + '" placeholder="顺手记一句预读疑问（如：这句话为什么用 would？/ 哪一步没看懂）…" value="' + esc(note) + '">' +
+            '<input type="text" class="prep-in" maxlength="600" data-rnote="' + esc(r.id) + '" placeholder="顺手记一句预读疑问（如：这句话为什么用 would？/ 哪一步没看懂）…" value="' + esc(note) + '">' +
           '</div>' +
         '</article>';
       }).join('') : '<div class="ed-card">本周无独立原文段落，直接进入「第 3 步：提前做一遍」。</div>';
@@ -965,6 +1002,7 @@
       stage.querySelectorAll('[data-qidx]').forEach(function (b) {
         b.addEventListener('click', function () {
           activeItemIdx = Number(b.getAttribute('data-qidx'));
+          scheduleSave(false);
           renderStep3(stage);
         });
       });
@@ -976,8 +1014,8 @@
       });
       var prevB = stage.querySelector('#prepPrevQ');
       var nextB = stage.querySelector('#prepNextQ');
-      if (prevB) prevB.addEventListener('click', function () { if (activeItemIdx > 0) { activeItemIdx--; renderStep3(stage); } });
-      if (nextB) nextB.addEventListener('click', function () { if (activeItemIdx < bundle.items.length - 1) { activeItemIdx++; renderStep3(stage); } });
+      if (prevB) prevB.addEventListener('click', function () { if (activeItemIdx > 0) { activeItemIdx--; scheduleSave(false); renderStep3(stage); } });
+      if (nextB) nextB.addEventListener('click', function () { if (activeItemIdx < bundle.items.length - 1) { activeItemIdx++; scheduleSave(false); renderStep3(stage); } });
 
       /* 绑定英语行内填空 input */
       stage.querySelectorAll('.prep-blank-in').forEach(function (inp) {
@@ -1013,7 +1051,7 @@
       });
 
       /* 绑定会计借贷分录格 */
-      if (cid === 'accounting') {
+      if (cid === 'accounting' && stage.querySelector('[data-jrow]')) {
         var syncJournal = function () {
           var jRows = [];
           var drS = 0, crS = 0;
@@ -1173,7 +1211,7 @@
 
       var watchHtml = '';
       if (!watchReads.length && !watchItems.length) {
-        watchHtml = '<div class="prep-empty-ok">🎉 目前没有标红/半懂的卡壳项！明天上课只需按正常节奏核对，或回第 3 步把没把握的题点一下「🔴 不会·进雷达」。</div>';
+        watchHtml = '<div class="prep-empty-ok">还没有标记的疑问。可回到预读和练习，把没有把握的地方加入这里。</div>';
       } else {
         watchHtml =
           watchReads.map(function (r) {
@@ -1250,17 +1288,25 @@
         b.addEventListener('click', function () {
           activeItemIdx = Number(b.getAttribute('data-jump-q'));
           activeStep = 3;
+          scheduleSave(false);
           paint();
         });
       });
     }
 
     paint();
-    return { destroy: stopTimer };
+    function destroy() {
+      stopTimer();
+      window.removeEventListener('liora:sync',onSync);
+      window.removeEventListener('hashchange',destroy);
+    }
+    window.addEventListener('hashchange',destroy);
+    return {destroy};
   }
 
   window.LioraPreClassStudio = {
     render: render,
+    computeSummary,
     extractBundle: extractBundle
   };
 })();

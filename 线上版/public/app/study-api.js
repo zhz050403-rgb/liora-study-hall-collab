@@ -24,34 +24,84 @@
     el._t = setTimeout(function () { el.style.display = 'none'; }, 3200);
   }
 
-  async function apiGet(path) {
-    var r = await fetch(path, { credentials: 'same-origin', headers: { Accept: 'application/json' } });
-    var j = await r.json().catch(function () { return {}; });
-    if (!r.ok) throw new Error(j.error || ('请求失败 HTTP ' + r.status));
-    return j;
-  }
-
+  const sync = window.LioraSession;
+  let loading, generation = 0;
+  async function apiGet(path) { return sync.request(path); }
   async function apiPost(path, body) {
-    var r = await fetch(path, {
-      method: 'POST',
-      credentials: 'same-origin',
-      headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-      body: JSON.stringify(body || {})
-    });
-    var j = await r.json().catch(function () { return {}; });
-    if (!r.ok || j.ok === false) throw new Error(j.error || ('保存失败 HTTP ' + r.status));
-    return j;
+    try {
+      const result = await sync.write('study',() => sync.post(path,body || {}));
+      generation++;
+      cache.study = null;
+      sync.status('write','已同步');
+      return result;
+    } catch (e) {
+      sync.status('write','保存失败',true);
+      toast('保存失败，保留页面并重试。' + e.message);
+      throw e;
+    }
+  }
+  function localDrafts() {
+    const records = {};
+    for (const k of sync.slots()) {
+      if (k !== 'state' && k !== 'daily') records[k] = sync.pending(k).patch;
+    }
+    return records;
+  }
+  function mergeDraft(a,b) {
+    const obj = {...a,...b};
+    for (const field of ['readNotes','readChecks','items']) {
+      obj[field] = {...a?.[field],...b?.[field]};
+    }
+    return obj;
+  }
+  function withPending(st) {
+    const copies = {...st.prepDrafts};
+    for (const [k,patch] of Object.entries(localDrafts())) copies[k] = mergeDraft(copies[k],patch);
+    const daily = sync.pending('daily').patch;
+    const dailyFocus = daily.entries ? {day:daily.day,items:daily.entries} : st.dailyFocus;
+    return {...st,dailyFocus,prepDrafts:copies};
+  }
+  async function loadStudy(force) {
+    if (!force && cache.study) return withPending(cache.study);
+    if (!loading) {
+      const start = generation;
+      loading = apiGet('/__api/study').then(data => {
+        if (start === generation) cache.study = data;
+        sync.status('read','已同步');
+        return data;
+      }).catch(() => {
+        sync.status('read','读取失败',true);
+        return {...(cache.study || {mistakes:[],annotations:[],grades:[],flashcards:{},dailyFocus:{day:'',items:[]},focusSessions:[],prepDrafts:{}}),unavailable:true};
+      }).finally(() => { loading = null; });
+    }
+    return withPending(await loading);
+  }
+  window.addEventListener('liora:saved',e => {
+    if (e.detail.data.dailyFocus) {
+      generation++;
+      if (cache.study) cache.study.dailyFocus = e.detail.data.dailyFocus;
+    }
+    if (!e.detail.data.record) return;
+    generation++;
+    if (cache.study) {
+      cache.study.prepDrafts ||= {};
+      cache.study.prepDrafts[e.detail.slot] = e.detail.data.record;
+    }
+  });
+  window.addEventListener('storage',e=>{
+    if (e.key===sync.prefix+'wrote:study') {
+      generation++;
+      cache.study=null;
+    }
+  });
+  function savePrep(key, patch, immediate) {
+    sync.stage(key,patch,immediate);
+  }
+  function getLocalPrep(key) {
+    const drafts = localDrafts();
+    return key ? drafts[key] || null : drafts;
   }
 
-  async function loadStudy(force) {
-    if (cache.study && !force) return cache.study;
-    try {
-      cache.study = await apiGet('/__api/study');
-    } catch (e) {
-      cache.study = { mistakes: [], annotations: [], focusSessions: [], grades: [], flashcards: {}, dailyFocus: { day: '', items: [] } };
-    }
-    return cache.study;
-  }
 
   async function loadJsonChunk(key, url) {
     if (cache[key]) return cache[key];
@@ -89,33 +139,6 @@
     var res = await apiPost('/__api/study/flashcards', { termId: termId, status: status });
     cache.study = null;
     return res;
-  }
-
-  async function savePrep(weekKey, patch) {
-    try {
-      var localAll = JSON.parse(localStorage.getItem('liora-prep-drafts-v1') || '{}');
-      var prev = localAll[weekKey] || {};
-      localAll[weekKey] = Object.assign({}, prev, patch || {}, {
-        readChecks: Object.assign({}, prev.readChecks || {}, (patch && patch.readChecks) || {}),
-        readNotes: Object.assign({}, prev.readNotes || {}, (patch && patch.readNotes) || {}),
-        items: Object.assign({}, prev.items || {}, (patch && patch.items) || {}),
-        updatedAt: Date.now()
-      });
-      localStorage.setItem('liora-prep-drafts-v1', JSON.stringify(localAll));
-    } catch (e) {}
-    var res = await apiPost('/__api/study/prep', { weekKey: weekKey, patch: patch });
-    if (cache.study) {
-      cache.study.prepDrafts = cache.study.prepDrafts || {};
-      if (res && res.record) cache.study.prepDrafts[weekKey] = res.record;
-    }
-    return res;
-  }
-
-  function getLocalPrep(weekKey) {
-    try {
-      var localAll = JSON.parse(localStorage.getItem('liora-prep-drafts-v1') || '{}');
-      return weekKey ? (localAll[weekKey] || null) : localAll;
-    } catch (e) { return weekKey ? null : {}; }
   }
 
   async function importBackup(jsonObj) {
@@ -213,7 +236,7 @@
     toast: toast,
     loadStudy: loadStudy,
     loadHandbooks: function () { return loadJsonChunk('handbooks', '/data-chunks/handbooks.json?v=20261209-v21'); },
-    loadGlossary: function () { return loadJsonChunk('glossary', '/data-chunks/glossary.json?v=20261207-v19'); },
+    loadGlossary: function () { return loadJsonChunk('glossary', '/data-chunks/glossary.json?v=20261212-v32'); },
     loadExamPacks: function () { return loadJsonChunk('examPacks', '/data-chunks/exam-packs.json?v=20261207-v19'); },
     loadVideosExtra: function () { return loadJsonChunk('videosExtra', '/data-chunks/videos-extra.json?v=20261122-v2'); },
     loadWishlist: function () { return loadJsonChunk('wishlist', '/data-chunks/wishlist-books.json?v=20261122-v2'); },

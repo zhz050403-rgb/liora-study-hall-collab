@@ -22,7 +22,7 @@
         delimiters: [
           { left: '$$', right: '$$', display: true },
           { left: '\\[', right: '\\]', display: true },
-          { left: '$', right: '$', display: false },
+          // A single $ denotes money or an Excel reference in these handouts.
           { left: '\\(', right: '\\)', display: false }
         ],
         ignoredTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code', 'option', 'svg'],
@@ -295,6 +295,10 @@
   function orderConceptsByPpt(concepts, week, pptOrderOn) {
     var list = (concepts || []).map(function (c, i) { return { item: c, origIdx: i }; });
     if (!pptOrderOn || list.length <= 1) return list;
+    if (week?.conceptOrder?.length===list.length) {
+      const order = week.conceptOrder;
+      return list.sort((a,b)=>order.indexOf(a.origIdx)-order.indexOf(b.origIdx));
+    }
     var topics = Array.isArray(week && week.topics) ? week.topics.map(function (t) { return String(t || '').toLowerCase(); }) : [];
     var notesPlain = String((week && week.notesHtml) || '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').toLowerCase();
     var graphicPlain = String((week && week.graphicHtml) || '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').toLowerCase();
@@ -375,7 +379,7 @@
         ordered.map(function (entry, dispIdx) {
           var c = entry.item;
           var origIdx = entry.origIdx;
-          var isOfficial = /课件原话|真题|官方核心文本|Lecture Slides/.test(c.src || '');
+          var isOfficial = !/讲义提炼/.test(c.src || '') && /课件原话|真题|官方核心文本|Lecture Slides/.test(c.src || '');
           var isMustKnow = Boolean(c && c.mustKnow);
           var enHtml = (isCloze && !isRecall) ? makeClozeEn(c.en, c.term, glossTerms) : esc(c.en);
           var zhHtml = isCloze ? makeClozeZh(c.zh, c.term) : esc(c.zh);
@@ -708,6 +712,7 @@
   }
 
   async function renderCourse(app, courseId, termId, weekNum) {
+    const startHash=location.hash;
     app.innerHTML = '<div class="ed-container"><div class="ed-card">正在按需加载课程数据…</div></div>';
     var course;
     try {
@@ -717,6 +722,7 @@
       return;
     }
 
+    if (startHash !== location.hash) return;
     var terms = course.terms || [];
     var term = terms.find(function (t) { return t.id === termId; }) || terms[0];
     if (!term) return;
@@ -725,8 +731,32 @@
     if (!week) return;
 
     var route = '#/c/' + course.id + '/' + term.id + '/' + week.num;
-    window.LioraStore.setLastVisit(route, (course.nameCn || course.id) + ' · ' + (week.title || 'Week ' + week.num));
-
+    const isSample = route === '#/c/accounting/term1/1';
+    const options = new URLSearchParams(location.hash.split('?')[1]);
+    if (isSample && options.get('mode') !== 'prep' && options.get('view') !== 'classic' && window.LioraWeekOne) {
+      try {
+        await window.LioraWeekOne.open(app,course,term,week);
+        return;
+      } catch {
+        window.LioraStudyApi.toast('跟课页暂时未打开，已切回原版精读');
+      }
+    }
+    const hasRoom = !isSample && window.LioraCourseRoom?.supports(course.id);
+    if (hasRoom && options.get('mode') !== 'prep' && options.get('view') !== 'classic') {
+      try {
+        await window.LioraCourseRoom.open(app,course,term,week);
+        return;
+      } catch {
+        window.LioraCourseRoom.close();
+        if (startHash !== location.hash) return;
+        window.LioraStudyApi.toast('跟课页暂时未打开，已切回原版精读');
+      }
+    }
+    const hasReader = isSample || hasRoom;
+    const switcher = hasReader ? '<div class="week-switch"><a href="'+route+'">← 返回跟课</a></div>' : '';
+    function remember() {
+      window.LioraStore.setLastVisit(route + (prepMode ? '?mode=prep' : hasReader ? '?view=classic' : ''), (course.nameCn || course.id) + ' · ' + (week.title || 'Week ' + week.num));
+    }
     var noteMode = 'full';   // full | mindmap | cloze | outline
     var biMode = 'both';     // both | en | recall
     var prepMode = (location.hash.indexOf('mode=prep') >= 0);
@@ -744,6 +774,7 @@
     var adj = findAdjacentWeeks(course, term.id, week.num);
 
     function draw() {
+      remember();
       if (activePrepInst && typeof activePrepInst.destroy === 'function') {
         activePrepInst.destroy();
         activePrepInst = null;
@@ -775,7 +806,7 @@
 
       /* 🎒 课前预习工作室模式（独立聚焦流：5分钟扫盲 → 原文预读 → 锁答案提前做一遍 → 课堂听讲雷达卡） */
       if (prepMode && window.LioraPreClassStudio) {
-        app.innerHTML = '<div class="ed-container">' +
+        app.innerHTML = '<div class="ed-container">' + switcher +
           '<div class="ed-study-layout">' +
             '<aside class="ed-sidebar">' +
               '<div class="ed-sidebar-title">' + esc(course.nameCn || course.name) + '</div>' +
@@ -805,7 +836,7 @@
         var exitTop = document.getElementById('edTogglePrepBtn');
         if (exitTop) exitTop.addEventListener('click', function () {
           prepMode = false;
-          if (location.hash.indexOf('mode=prep') >= 0) history.replaceState(null, '', route);
+          if (location.hash.indexOf('mode=prep') >= 0) history.replaceState(null, '', route + (hasReader ? '?view=classic' : ''));
           draw();
         });
         var doneTop = document.getElementById('edToggleDoneTop');
@@ -823,7 +854,7 @@
           studyState: st,
           onExit: function () {
             prepMode = false;
-            if (location.hash.indexOf('mode=prep') >= 0) history.replaceState(null, '', route);
+            if (location.hash.indexOf('mode=prep') >= 0) history.replaceState(null, '', route + (hasReader ? '?view=classic' : ''));
             draw();
           }
         });
@@ -856,7 +887,7 @@
 
       var biCls = (biMode === 'en' ? ' ed-bi-en-only' : (biMode === 'recall' ? ' ed-bi-recall' : '')) + (adhdMode ? ' ed-adhd' : '');
 
-      app.innerHTML = '<div class="ed-container">' +
+      app.innerHTML = '<div class="ed-container">' + switcher +
         '<div class="ed-study-layout">' +
           '<aside class="ed-sidebar">' +
             '<div class="ed-sidebar-title">' + esc(course.nameCn || course.name) + '</div>' +
@@ -991,7 +1022,7 @@
             '<div class="ed-card" style="margin-bottom:14px">' +
               '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;gap:8px;flex-wrap:wrap">' +
                 '<h3 style="margin:0;font-family:var(--serif);font-size:15.5px;color:var(--navy-900)">🃏 本周核心中英术语（' + gloss.length + ' 条）</h3>' +
-                '<a class="ed-btn ed-btn-sm ed-btn-gold" href="#/flashcards?course=' + esc(course.id) + '&week=' + esc(week.num) + '">去闪卡模式速背本单元 →</a>' +
+                '<a class="ed-btn ed-btn-sm ed-btn-gold" href="#/flashcards?course=' + esc(course.id) + '&term=' + esc(term.id) + '&week=' + esc(week.num) + '">去闪卡模式速背本单元 →</a>' +
               '</div>' +
               (gloss.length
                 ? '<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px">' + gloss.map(function (g) {
@@ -1120,7 +1151,7 @@
 
       app.querySelectorAll('[data-task-key]').forEach(function (chk) {
         chk.addEventListener('change', function () {
-          window.LioraStore.toggleTaskDone(chk.getAttribute('data-task-key'));
+          window.LioraStore.setTaskDone(chk.getAttribute('data-task-key'),chk.checked);
           draw();
         });
       });

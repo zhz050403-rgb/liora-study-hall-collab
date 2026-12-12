@@ -1,0 +1,636 @@
+{
+  "term1:1": {
+    "en": "Linear equations",
+    "zh": "移项和验根",
+    "formula": "3(x-2)=2x+5",
+    "ask": "求 x 的值。",
+    "hint": "展开左侧，注意括号前的 3。",
+    "line1": "3x-6=2x+5",
+    "line2": "x=5+6=11",
+    "check": "两边代回都得到 27。",
+    "value": 11.0,
+    "graph": "linear",
+    "refs": [
+      {
+        "path": "sources/math-reference/22c03bad28e5.pdf",
+        "name": "L1 · Basic Algebra · 5 页"
+      },
+      {
+        "path": "sources/math-reference/7f18f214473f.pdf",
+        "name": "L2 · Surds and Indices · 5 页"
+      },
+      {
+        "path": "sources/math-reference/1d30e037995c.pdf",
+        "name": "L3 · Equations · 6 页"
+      },
+      {
+        "path": "sources/math-reference/f033b8a80808.pdf",
+        "name": "Term 1 · Tutorial Guide（整学期）"
+      }
+    ]
+  },
+  "term1:2": {
+    "en": "Gradient of a line",
+    "zh": "两点确定直线",
+    "formula": "A(1,3),\\quad B(5,11)",
+    "ask": "从 A 到 B，直线的斜率是多少？",
+    "hint": "纵坐标的变化量除以横坐标的变化量，顺序要一致。",
+    "line1": "m=\\frac{11-3}{5-1}",
+    "line2": "m=\\frac84=2",
+    "check": "向右走 4 格，高度增加 8 格。",
+    "value": 2.0,
+    "graph": "slope",
+    "refs": [
+      {
+        "path": "sources/math-reference/8dd67e4d6c5b.pdf",
+        "name": "L4 · Coordinate Geometry · 5 页"
+      },
+      {
+        "path": "sources/math-reference/34257eb010b6.pdf",
+        "name": "L5 · Relations and Functions · 6 页"
+      },
+      {
+        "path": "sources/math-reference/9fa2013420c6.pdf",
+        "name": "L6 · Basic Graphs and Transformations · 5 页"
+      },
+      {
+        "path": "sources/math-reference/f033b8a80808.pdf",
+        "name": "Term 1 · Tutorial Guide（整学期）"
+      }
+    ]
+  },
+  "term1:3": {
+    "en": "The turning point",
+    "zh": "从抛物线找到最低点",
+    "formula": "y=x^2-6x+5",
+    "ask": "求函数的最小值。",
+    "hint": "把前两项配成完全平方，补 9 后还要减 9。",
+    "line1": "y=(x-3)^2-9+5",
+    "line2": "y=(x-3)^2-4",
+    "check": "平方项最小是 0。顶点横坐标为 3，题目要的是纵坐标。",
+    "value": -4.0,
+    "graph": "vertex",
+    "refs": [
+      {
+        "path": "sources/math-reference/58eae3800ce2.pdf",
+        "name": "L7 · Graphs of Parabolas and Hyperbolas · 5 页"
+      },
+      {
+        "path": "sources/math-reference/e7057c7d723e.pdf",
+        "name": "L8 · More Parabolas Max Min Quadratic Inequalities · 4 页"
+      },
+      {
+        "path": "sources/math-reference/a2f2841a7088.pdf",
+        "name": "L9 · Absolute Value Graphs · 3 页"
+      },
+      {
+        "path": "sources/math-reference/f033b8a80808.pdf",
+        "name": "Term 1 · Tutorial Guide（整学期）"
+      }
+    ]
+  },
+  "term1:4": {
+    "en": "Inverse functions",
+    "zh": "交换输入和输出",
+    "formula": "f(x)=2^x",
+    "ask": "求 f 的反函数在 8 处的值。",
+    "hint": "问自己，2 的几次方是 8？",
+    "line1": "f^{-1}(x)=\\log_2 x",
+    "line2": "\\log_2 8=3",
+    "check": "把 3 代回原函数，得到 8。",
+    "value": 3.0,
+    "graph": "exp",
+    "refs": [
+      {
+        "path": "sources/math-reference/c9378337f235.pdf",
+        "name": "L10 · Inverse Functions · 7 页"
+      },
+      {
+        "path": "sources/math-reference/5681c7286021.pdf",
+        "name": "L11 · Logarithms · 7 页"
+      },
+      {
+        "path": "sources/math-reference/5909771e3b13.pdf",
+        "name": "L12 · Graphs of Exponential Functions · 4 页"
+      },
+      {
+        "path": "sources/math-reference/f033b8a80808.pdf",
+        "name": "Term 1 · Tutorial Guide（整学期）"
+      }
+    ]
+  },
+  "term1:5": {
+    "en": "Domain of a logarithm",
+    "zh": "对数函数的定义域",
+    "formula": "y=\\ln(2x-6)",
+    "ask": "定义域写成 x > a，求 a。",
+    "hint": "真数必须严格大于 0。",
+    "line1": "2x-6>0",
+    "line2": "x>3",
+    "check": "3 是边界，不能代入原式。",
+    "value": 3.0,
+    "graph": "log",
+    "refs": [
+      {
+        "path": "sources/math-reference/58a6da4ee9f7.pdf",
+        "name": "L13 · Graphs of Logarithmic Functions · 4 页"
+      },
+      {
+        "path": "sources/math-reference/470b758521cd.pdf",
+        "name": "L14 · More on Domain and Piecemeal Functions · 6 页"
+      },
+      {
+        "path": "sources/math-reference/5541c033d11c.pdf",
+        "name": "L15 · Use of Graphs · 4 页"
+      },
+      {
+        "path": "sources/math-reference/f033b8a80808.pdf",
+        "name": "Term 1 · Tutorial Guide（整学期）"
+      }
+    ]
+  },
+  "term1:6": {
+    "en": "Break-even output",
+    "zh": "用交点解释盈亏平衡",
+    "formula": "R=15q,\\quad C=60+9q",
+    "ask": "销售多少件时收入恰好等于总成本？",
+    "hint": "令 R 和 C 相等。",
+    "line1": "15q=60+9q",
+    "line2": "q=60/6=10",
+    "check": "收入和总成本均为 150。",
+    "value": 10.0,
+    "graph": "cross",
+    "refs": [
+      {
+        "path": "sources/math-reference/37e1c16d2d2f.pdf",
+        "name": "L16 · Application of Functions and Graphs 1 · 5 页"
+      },
+      {
+        "path": "sources/math-reference/6e8c21c64feb.pdf",
+        "name": "L17 · Application of Functions and Graphs 2 (Exp and Log) · 5 页"
+      },
+      {
+        "path": "sources/math-reference/f033b8a80808.pdf",
+        "name": "Term 1 · Tutorial Guide（整学期）"
+      }
+    ]
+  },
+  "term1:7": {
+    "en": "From secant to tangent",
+    "zh": "从割线走向切线",
+    "formula": "f(x)=x^2,\\quad x=2",
+    "ask": "把第二个点移近第一个点。x = 2 处切线斜率是多少？",
+    "hint": "用两点的平均变化率，消去分母中的 h。",
+    "line1": "\\frac{(2+h)^2-4}{h}=4+h",
+    "line2": "f'(2)=\\lim_{h\\to0}(4+h)=4",
+    "check": "也可用 f′(x) = 2x 检查。h 接近 0 时不能直接用 0 作分母。",
+    "value": 4.0,
+    "graph": "tangent",
+    "refs": [
+      {
+        "path": "sources/math-reference/7acac4e6412e.pdf",
+        "name": "L19 · Intro Calculus · 4 页"
+      },
+      {
+        "path": "sources/math-reference/e25d2c5f670e.pdf",
+        "name": "L20 · Basic Differentiation · 4 页"
+      },
+      {
+        "path": "sources/math-reference/c8b68d96a42a.pdf",
+        "name": "L21 · Further Differentiation · 4 页"
+      },
+      {
+        "path": "sources/math-reference/f033b8a80808.pdf",
+        "name": "Term 1 · Tutorial Guide（整学期）"
+      }
+    ]
+  },
+  "term1:8": {
+    "en": "The normal line",
+    "zh": "切线与法线",
+    "formula": "f(x)=x^2+1,\\quad x=1",
+    "ask": "求该点的法线斜率。",
+    "hint": "先求切线斜率，再取负倒数。",
+    "line1": "f'(1)=2",
+    "line2": "m_n=-\\frac{1}{2}",
+    "check": "两条互相垂直、斜率都存在的直线，斜率乘积为 −1。",
+    "value": -0.5,
+    "graph": "normal",
+    "refs": [
+      {
+        "path": "sources/math-reference/3690d31653fa.pdf",
+        "name": "L22 · Tangents Normals · 4 页"
+      },
+      {
+        "path": "sources/math-reference/4fde761c07ea.pdf",
+        "name": "L23 · Sign of First Derivative · 4 页"
+      },
+      {
+        "path": "sources/math-reference/7dfe548a8b74.pdf",
+        "name": "L24 · Sign of Second Derivative · 5 页"
+      },
+      {
+        "path": "sources/math-reference/f033b8a80808.pdf",
+        "name": "Term 1 · Tutorial Guide（整学期）"
+      }
+    ]
+  },
+  "term1:9": {
+    "en": "Maximum profit",
+    "zh": "用导数找最大值",
+    "formula": "P(x)=-x^2+8x-7",
+    "ask": "当产量 x 为多少时利润最大？",
+    "hint": "先找驻点，再检查二阶导数。",
+    "line1": "P'(x)=-2x+8=0",
+    "line2": "x=4,\\quad P''(x)=-2",
+    "check": "开口向下，驻点是最大值点。最优产量是 4，最大利润是 9。",
+    "value": 4.0,
+    "graph": "peak",
+    "refs": [
+      {
+        "path": "sources/math-reference/ca75dcf0910f.pdf",
+        "name": "L25 · Curve Sketching · 5 页"
+      },
+      {
+        "path": "sources/math-reference/49eef9f1698a.pdf",
+        "name": "L26 · Max Min Problems · 4 页"
+      },
+      {
+        "path": "sources/math-reference/f03723104fff.pdf",
+        "name": "L27 · Indefinite Integrals · 4 页"
+      },
+      {
+        "path": "sources/math-reference/f033b8a80808.pdf",
+        "name": "Term 1 · Tutorial Guide（整学期）"
+      }
+    ]
+  },
+  "term1:10": {
+    "en": "Area under a curve",
+    "zh": "用定积分求面积",
+    "formula": "\\int_0^3 2x\\,dx",
+    "ask": "计算阴影区域的面积。",
+    "hint": "求一个导数为 2x 的原函数。",
+    "line1": "\\left[x^2\\right]_0^3",
+    "line2": "3^2-0^2=9",
+    "check": "也可按底 3、高 6 的三角形验算。",
+    "value": 9.0,
+    "graph": "area",
+    "refs": [
+      {
+        "path": "sources/math-reference/c5ac46928dd3.pdf",
+        "name": "L28 · Definite Integrals · 5 页"
+      },
+      {
+        "path": "sources/math-reference/5f1436530aa0.pdf",
+        "name": "L29 · Integration  Area · 4 页"
+      },
+      {
+        "path": "sources/math-reference/8d73356031fb.pdf",
+        "name": "L30 · Further Areas · 6 页"
+      },
+      {
+        "path": "sources/math-reference/f033b8a80808.pdf",
+        "name": "Term 1 · Tutorial Guide（整学期）"
+      }
+    ]
+  },
+  "term1:11": {
+    "en": "The chain rule",
+    "zh": "指数函数求导",
+    "formula": "f(x)=e^{3x}",
+    "ask": "求 f′(0)。",
+    "hint": "外层指数求导后，乘内层 3x 的导数。",
+    "line1": "f'(x)=3e^{3x}",
+    "line2": "f'(0)=3e^0=3",
+    "check": "若得到 1，检查是否漏乘内层导数。",
+    "value": 3.0,
+    "graph": "steps",
+    "refs": [
+      {
+        "path": "sources/math-reference/8a93942d2f75.pdf",
+        "name": "L31 · Exponential Functions Differentiation · 5 页"
+      },
+      {
+        "path": "sources/math-reference/3cd17cf2b434.pdf",
+        "name": "L32 · Exponential Functions Integration · 4 页"
+      },
+      {
+        "path": "sources/math-reference/cf98e2d74892.pdf",
+        "name": "L33 · Log Functions Differentiation · 3 页"
+      },
+      {
+        "path": "sources/math-reference/f033b8a80808.pdf",
+        "name": "Term 1 · Tutorial Guide（整学期）"
+      }
+    ]
+  },
+  "term1:12": {
+    "en": "A logarithmic integral",
+    "zh": "识别对数积分",
+    "formula": "\\int_1^{e^2}\\frac{1}{x}\\,dx",
+    "ask": "求定积分的值。",
+    "hint": "在正数范围，1/x 的原函数可用 ln x。",
+    "line1": "\\left[\\ln x\\right]_1^{e^2}",
+    "line2": "\\ln(e^2)-\\ln1=2",
+    "check": "本题积分区间没有经过 0。",
+    "value": 2.0,
+    "graph": "steps",
+    "refs": [
+      {
+        "path": "sources/math-reference/eb85783c7e23.pdf",
+        "name": "L34 · Log Functions Integration · 3 页"
+      },
+      {
+        "path": "sources/math-reference/516cd24121f3.pdf",
+        "name": "L35 · Exam Revision I · 4 页"
+      },
+      {
+        "path": "sources/math-reference/8bbfad23a44d.pdf",
+        "name": "L36 · Exam Revision II · 7 页"
+      },
+      {
+        "path": "sources/math-reference/f033b8a80808.pdf",
+        "name": "Term 1 · Tutorial Guide（整学期）"
+      }
+    ]
+  },
+  "term1:13": {
+    "en": "Choose the right tool",
+    "zh": "期末复习 · 先辨题型",
+    "formula": "C(q)=q^2+5q+20",
+    "ask": "产量为 3 时的边际成本是多少？",
+    "hint": "边际成本对应总成本的导数。",
+    "line1": "C'(q)=2q+5",
+    "line2": "C'(3)=11",
+    "check": "原式代入算出的是总成本，先检查问题要哪一个量。",
+    "value": 11.0,
+    "graph": "steps",
+    "refs": [
+      {
+        "path": "sources/math-reference/d884c40dfffc.pdf",
+        "name": "公式表 · 2 页"
+      },
+      {
+        "path": "sources/math-reference/f033b8a80808.pdf",
+        "name": "Term 1 · Tutorial Guide（整学期）"
+      }
+    ]
+  },
+  "term2:1": {
+    "en": "Arithmetic sequences",
+    "zh": "等差数列与项数",
+    "formula": "a_1=4,\\quad d=3",
+    "ask": "求第 8 项。",
+    "hint": "从第 1 项到第 8 项只有 7 个间隔。",
+    "line1": "a_n=a_1+(n-1)d",
+    "line2": "a_8=4+7\\times3=25",
+    "check": "写出前两项 4、7，确认公差方向。",
+    "value": 25.0,
+    "graph": "sequence",
+    "refs": [
+      {
+        "path": "sources/math-reference/e54648699513.pdf",
+        "name": "Term 2 · Tutorial Guide（整学期）"
+      }
+    ]
+  },
+  "term2:2": {
+    "en": "Infinite geometric series",
+    "zh": "无限等比级数",
+    "formula": "12+6+3+\\cdots",
+    "ask": "求无穷和。",
+    "hint": "确认公比绝对值小于 1。",
+    "line1": "r=\\frac12,\\qquad S=\\frac{a}{1-r}",
+    "line2": "S=\\frac{12}{1-0.5}=24",
+    "check": "前几项部分和为 12、18、21，逐渐接近 24。",
+    "value": 24.0,
+    "graph": "geometric",
+    "refs": [
+      {
+        "path": "sources/math-reference/e54648699513.pdf",
+        "name": "Term 2 · Tutorial Guide（整学期）"
+      }
+    ]
+  },
+  "term2:3": {
+    "en": "Present value",
+    "zh": "把金额折算到同一时点",
+    "formula": "FV=121,\\quad i=10\\%,\\quad n=2",
+    "ask": "按年复利，求当前等值金额。",
+    "hint": "从未来折回现在，要除以复利因子。",
+    "line1": "PV=\\frac{FV}{(1+i)^n}",
+    "line2": "PV=121/1.1^2=100",
+    "check": "向前验算，每年乘 1.1，两年后回到 121。",
+    "value": 100.0,
+    "graph": "steps",
+    "refs": [
+      {
+        "path": "sources/math-reference/e54648699513.pdf",
+        "name": "Term 2 · Tutorial Guide（整学期）"
+      }
+    ]
+  },
+  "term2:4": {
+    "en": "Counting arrangements",
+    "zh": "有序选择与排列",
+    "formula": "{}_{5}P_{2}",
+    "ask": "从 5 人中选一位主持和一位记录员，同一人不能兼任。有几种选法？",
+    "hint": "先确定两个岗位是否有区别。",
+    "line1": "5\\times(5-1)",
+    "line2": "5\\times4=20",
+    "check": "两个人互换职责会得到另一种安排。",
+    "value": 20.0,
+    "graph": "steps",
+    "refs": [
+      {
+        "path": "sources/math-reference/e54648699513.pdf",
+        "name": "Term 2 · Tutorial Guide（整学期）"
+      }
+    ]
+  },
+  "term2:5": {
+    "en": "The addition rule",
+    "zh": "相交事件的概率",
+    "formula": "P(A)=0.5,\\ P(B)=0.4,\\ P(A\\cap B)=0.1",
+    "ask": "求至少发生一个事件的概率，填小数或分数。",
+    "hint": "交集被加了两次，需要减去一次。",
+    "line1": "P(A\\cup B)=P(A)+P(B)-P(A\\cap B)",
+    "line2": "0.5+0.4-0.1=0.8",
+    "check": "结果大于单个事件的概率，且不超过 1。",
+    "value": 0.8,
+    "graph": "steps",
+    "refs": [
+      {
+        "path": "sources/math-reference/e54648699513.pdf",
+        "name": "Term 2 · Tutorial Guide（整学期）"
+      }
+    ]
+  },
+  "term2:6": {
+    "en": "Conditional probability",
+    "zh": "条件改变了分母",
+    "formula": "P(A\\cap B)=0.18,\\quad P(B)=0.6",
+    "ask": "已知 B 发生，求 A 发生的概率。",
+    "hint": "把观察范围缩小到 B。",
+    "line1": "P(A\\mid B)=\\frac{P(A\\cap B)}{P(B)}",
+    "line2": "0.18/0.6=0.3",
+    "check": "100 个样本里有 60 个属于 B，其中 18 个也属于 A。",
+    "value": 0.3,
+    "graph": "steps",
+    "refs": [
+      {
+        "path": "sources/math-reference/57e89ca8ba70.pdf",
+        "name": "L18 · Review · 6 页"
+      },
+      {
+        "path": "sources/math-reference/e54648699513.pdf",
+        "name": "Term 2 · Tutorial Guide（整学期）"
+      }
+    ]
+  },
+  "term2:7": {
+    "en": "The median",
+    "zh": "中位数与极端值",
+    "formula": "2,\\ 3,\\ 4,\\ 5,\\ 46",
+    "ask": "这组数据的中位数是多少？",
+    "hint": "先排序，再找正中间的位置。",
+    "line1": "k=\\frac{5+1}{2}=3",
+    "line2": "x_{(3)}=4",
+    "check": "把 46 改成 100，位置不变，中位数仍为 4。",
+    "value": 4.0,
+    "graph": "median",
+    "refs": [
+      {
+        "path": "sources/math-reference/e54648699513.pdf",
+        "name": "Term 2 · Tutorial Guide（整学期）"
+      }
+    ]
+  },
+  "term2:8": {
+    "en": "Measuring spread",
+    "zh": "总体方差",
+    "formula": "2,\\ 4,\\ 6",
+    "ask": "把这三个值看成整个总体，求总体方差。",
+    "hint": "先找均值，再求离差平方的平均数。",
+    "line1": "\\mu=4,\\quad \\sum (x_i-4)^2=8",
+    "line2": "\\sigma^2=\\frac83",
+    "check": "若题目指定样本方差，分母将改成 2。",
+    "value": 2.6666666666666665,
+    "graph": "spread",
+    "refs": [
+      {
+        "path": "sources/math-reference/e54648699513.pdf",
+        "name": "Term 2 · Tutorial Guide（整学期）"
+      }
+    ]
+  },
+  "term2:9": {
+    "en": "Linear regression",
+    "zh": "读懂预测值",
+    "formula": "\\hat y=3+2x",
+    "ask": "当 x = 4 时，模型的预测值是多少？",
+    "hint": "先辨认截距与斜率。",
+    "line1": "\\hat y=3+2(4)",
+    "line2": "\\hat y=11",
+    "check": "预测值不一定等于观测值。若观测值为 12，残差为 1。",
+    "value": 11.0,
+    "graph": "regression",
+    "refs": [
+      {
+        "path": "sources/math-reference/e54648699513.pdf",
+        "name": "Term 2 · Tutorial Guide（整学期）"
+      }
+    ]
+  },
+  "term2:10": {
+    "en": "Expected value",
+    "zh": "离散随机变量的期望",
+    "formula": "x=0,1,2\\quad p=0.2,0.5,0.3",
+    "ask": "求 E(X)。",
+    "hint": "把每个取值乘以对应概率，再相加。",
+    "line1": "E(X)=\\sum xP(X=x)",
+    "line2": "0(0.2)+1(0.5)+2(0.3)=1.1",
+    "check": "概率之和为 1，期望可以不是实际取值。",
+    "value": 1.1,
+    "graph": "discrete",
+    "refs": [
+      {
+        "path": "sources/math-reference/e54648699513.pdf",
+        "name": "Term 2 · Tutorial Guide（整学期）"
+      }
+    ]
+  },
+  "term2:11": {
+    "en": "Binomial probability",
+    "zh": "二项分布",
+    "formula": "X\\sim B(4,0.5)",
+    "ask": "四次独立试验中恰好成功两次的概率是多少？",
+    "hint": "先确定成功位置的选法，再乘一种次序的概率。",
+    "line1": "P(X=2)=\\binom42(0.5)^2(0.5)^2",
+    "line2": "6/16=0.375",
+    "check": "左右对称，恰好两次的柱子最高。",
+    "value": 0.375,
+    "graph": "binomial",
+    "refs": [
+      {
+        "path": "sources/math-reference/e54648699513.pdf",
+        "name": "Term 2 · Tutorial Guide（整学期）"
+      }
+    ]
+  },
+  "term2:12": {
+    "en": "Probability as area",
+    "zh": "密度曲线下的面积",
+    "formula": "f(x)=kx,\\quad 0\\le x\\le 2",
+    "ask": "区间外密度为 0。求常数 k。",
+    "hint": "整条密度曲线下的面积必须为 1。",
+    "line1": "\\int_0^2 kx\\,dx=2k=1",
+    "line2": "k=0.5",
+    "check": "三角形底为 2，高为 1，总面积等于 1。",
+    "value": 0.5,
+    "graph": "density",
+    "refs": [
+      {
+        "path": "sources/math-reference/e54648699513.pdf",
+        "name": "Term 2 · Tutorial Guide（整学期）"
+      }
+    ]
+  },
+  "term2:13": {
+    "en": "The normal distribution",
+    "zh": "标准化与标准差",
+    "formula": "X\\sim N(60,5^2)",
+    "ask": "观测值为 70，求对应的 z 值。",
+    "hint": "先减均值，再除以标准差。",
+    "line1": "z=\\frac{x-\\mu}{\\sigma}",
+    "line2": "(70-60)/5=2",
+    "check": "70 位于均值右侧两个标准差的位置。",
+    "value": 2.0,
+    "graph": "normalDist",
+    "refs": [
+      {
+        "path": "sources/math-reference/e54648699513.pdf",
+        "name": "Term 2 · Tutorial Guide（整学期）"
+      }
+    ]
+  },
+  "term2:14": {
+    "en": "Which model fits?",
+    "zh": "期末复习 · 分布选择",
+    "formula": "n=10,\\quad p=0.3",
+    "ask": "有 10 次独立试验，成功率固定。成功次数的期望是多少？",
+    "hint": "先选二项分布，再求均值。",
+    "line1": "X\\sim B(10,0.3)",
+    "line2": "E(X)=np=3",
+    "check": "如果题目问的是恰好成功 3 次的概率，应另用概率公式。",
+    "value": 3.0,
+    "graph": "steps",
+    "refs": [
+      {
+        "path": "sources/math-reference/e54648699513.pdf",
+        "name": "Term 2 · Tutorial Guide（整学期）"
+      }
+    ]
+  }
+}

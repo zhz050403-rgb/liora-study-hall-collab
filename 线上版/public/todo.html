@@ -16,10 +16,7 @@
 <link rel="icon" type="image/png" sizes="192x192" href="/cabin-art/crest-icon-192.png?v=20261106-crest1&sharecode=L4NKT6REQ6">
 <link rel="apple-touch-icon" href="/cabin-art/crest-apple-touch-180.png?v=20261106-crest1&sharecode=L4NKT6REQ6">
 <link rel="stylesheet" href="/todo-widget.css?v=20261108-banner-repair">
-<!-- 与主站共用账号与云同步：待办打勾后，网站、平板、桌面小组件自动一致 -->
-<script src="https://cdn.jsdelivr.net/npm/@tencent-ai/workbuddy-cloud-sdk@0.1.4-dev.ca27990.202610161713/lib/index.global.js"></script>
-<script src="/cloud-config.js?v=1"></script>
-<script src="/cloud-sync.js?v=20261107c&sharecode=L4NKT6REQ6"></script>
+<!-- 账号由 Cloudflare 注入，本机待办通过 learning-session 区分。 -->
 <link rel="stylesheet" href="section-banners.css?v=20261108-banner-repair">
 <link rel="stylesheet" href="/blocks/site-tokens.css?v=20261107-polish1">
 <link rel="stylesheet" href="styles/theme.css?v=20261122-v2">
@@ -69,7 +66,7 @@
     <!-- ① APP 模式（首选）：由浏览器自己安装成应用，启动的是系统已信任的浏览器，
          不运行我们提供的任何脚本，所以 Windows 保护提示 / Mac 隔离都不会拦。 -->
     <button class="td-install is-app" id="tdInstall" type="button"><span class="td-app-title">🪟 安装成应用（APP 模式）</span><span class="td-app-sub">推荐 · 系统不会拦截 · 点一下就有独立小窗，不用下载文件</span></button>
-    <div class="td-installed" id="tdInstalled" hidden>✓ 已经运行在应用模式，打勾会自动同步到网站</div>
+    <div class="td-installed" id="tdInstalled" hidden>✓ 已经运行在应用模式，待办保存在本机当前账号</div>
 
     <!-- ② 可选：想要一直贴在桌面上、不用点开的小卡片，才需要下载。两个入口始终都在。 -->
     <div class="td-optional">下载桌面待办小窗</div>
@@ -85,11 +82,11 @@
       <b>手机 / 平板</b>：浏览器菜单 → <b>添加到主屏幕</b>。<br>
       <b>想要一直贴在桌面、不用点开的小卡片？</b><br>
       用下面「下载 Windows 版」，解压后双击 <b>打开待办网页.url</b>（纯文本，系统不拦），再点页面上的「安装成应用」；Mac 则下载真正的 <b>.app</b> 应用包。两个入口都在，想给别的电脑下包直接点另一个。<br>
-      <span style="color:#68788c">不管用哪种方式，待办都是同一份，打勾会同步到网站（同一账号）。</span>
+      <span style="color:#68788c">待办保存在当前账号的本机浏览器中。</span>
     </div>
     <div class="td-foot-row">
       <button class="td-link" id="tdClearDone" type="button">清除已完成</button>
-      <span class="td-foot-note" style="margin-top:0">☁ 与学习小屋自动同步 · 双击文字可修改</span>
+      <span class="td-foot-note" style="margin-top:0">当前账号 · 仅保存在本机 · 双击文字可修改</span>
     </div>
   </footer>
 </div>
@@ -97,13 +94,14 @@
 <div class="td-toast" id="tdToast" role="status"></div>
 
 <script src="/prep-data.js?v=20261106d&sharecode=L4NKT6REQ6"></script>
-<script src="/todo-widget.js?v=20261108-tabletmob&sharecode=L4NKT6REQ6"></script>
+<script src="/app/learning-session.js?v=20261211-v30"></script>
+<script src="/todo-widget.js?v=20261211-v30&sharecode=L4NKT6REQ6"></script>
 <script>
 /* 让页面具备「可安装到桌面」的能力；只缓存小组件自己的几个小文件，
    绝不碰主站的数据文件与接口，所以不会影响学习小屋本身的加载。 */
 if ('serviceWorker' in navigator && location.protocol.indexOf('http') === 0) {
   window.addEventListener('load', function () {
-    navigator.serviceWorker.register('/sw.js?v=9&sharecode=L4NKT6REQ6').catch(function () {});
+    navigator.serviceWorker.register('/sw.js?v=11&sharecode=L4NKT6REQ6').catch(function () {});
   });
 }
 </script>

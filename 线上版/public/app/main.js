@@ -89,9 +89,11 @@
       syncEl.title = boot.user ? ('学习进度自动同步云端 · 当前登录：' + boot.user) : '点击切换或退出当前登录账号';
       syncEl.innerHTML =
         '<i id="edSyncDot"></i>' +
-        '<span id="edSyncText" style="display:none">已同步云端</span>' +
+        '<span id="edSyncText" role="status">读取中</span><button type="button" id="lhRetrySync" hidden>重试</button>' +
         (boot.user ? ('<span class="ed-user-name">' + (isAdmin ? '🛡️ ' : '👤 ') + esc(boot.user) + '</span>') : '') +
         '<a class="ed-logout-link" href="/__logout" title="退出当前账号并切换登录">退出</a>';
+      document.getElementById('lhRetrySync').onclick = window.LioraSession.retry;
+      window.LioraSession.reflect();
     }
   }
 
@@ -173,10 +175,10 @@
       '<div class="lh-drawer-head"><h3>💾 账号与个人数据备份</h3><button class="lh-btn lh-btn-sm" data-close>关闭</button></div>' +
       '<div class="lh-drawer-body">' +
         (boot.user ? '<div style="padding:8px 10px;border-radius:8px;background:var(--navy-050);font-size:13px;margin-bottom:10px;display:flex;justify-content:space-between;align-items:center"><span>当前登录：<b>' + esc(boot.user) + '</b>（' + (isAdmin ? '超级管理员' : '普通学员 · 数据独立隔离') + '）</span><a href="/__logout" style="color:#a92a2a;font-weight:600">退出登录</a></div>' : '') +
-        '<p style="font-size:13.5px;color:var(--ink-2);margin-top:0">一键导出你的<b>全部学习进度、4 色高光批注、错题本、成绩簿与专注记录</b>，换设备随时无损恢复。</p>' +
+        '<p style="font-size:13.5px;color:var(--ink-2);margin-top:0">云端备份包含进度、预习、批注、错题、闪卡、成绩与专注记录。独立待办仅存本机，<a href="english/index.html">英语工作台</a>请在设置里单独导出。</p>' +
         '<div style="display:flex;flex-direction:column;gap:9px">' +
-          '<a class="lh-btn lh-btn-primary" href="/__api/backup/export">⬇️ 下载我的学习备份 (.json)</a>' +
-          '<label class="lh-btn" style="cursor:pointer">⬆️ 从 JSON 备份恢复 <input type="file" id="lhRestore" accept="application/json" style="display:none"></label>' +
+          '<button class="lh-btn lh-btn-primary" id="lhExport">下载云端学习备份 (.json)</button>' +
+          '<label class="lh-btn" style="cursor:pointer">选择同账号备份并预览 <input type="file" id="lhRestore" accept="application/json" style="display:none"></label><span id="lhRestoreInfo" role="status"></span>' +
           '<hr style="border:none;border-top:1px solid var(--line);margin:4px 0">' +
           '<div style="display:flex;gap:8px;flex-wrap:wrap">' +
             '<a class="lh-btn lh-btn-sm" href="#/annotations" data-close>🖍️ 我的高光集</a>' +
@@ -217,8 +219,10 @@
           clearInterval(timer); timer = null; btn.textContent = '▶ 开始专注';
           var mins = Math.round(total / 60);
           var task = (document.getElementById('lhPomoTask').value || '').trim();
-          await window.LioraStudyApi.saveFocus({ minutes: mins, course: 'general', task: task || '番茄钟专注' }).catch(function () {});
-          window.LioraStudyApi.toast('🎉 完成 ' + mins + ' 分钟专注，已自动记入学习档案');
+          try {
+            await window.LioraStudyApi.saveFocus({ minutes: mins, course: 'general', task: task || '番茄钟专注' });
+            window.LioraStudyApi.toast('已将 ' + mins + ' 分钟专注记入学习档案');
+          } catch { window.LioraStudyApi.toast('专注结束，未能写入档案。请保留本次时长 '+mins+' 分钟。'); }
           left = total; syncP();
         }
       }, 1000);
@@ -254,18 +258,7 @@
 
     /* 备份恢复 */
     document.getElementById('lhDockBackup').addEventListener('click', function () { toggle(bkDrawer); });
-    document.getElementById('lhRestore').addEventListener('change', function (ev) {
-      var f = ev.target.files && ev.target.files[0]; if (!f) return;
-      var rd = new FileReader();
-      rd.onload = async function () {
-        try {
-          await window.LioraStudyApi.importBackup(JSON.parse(String(rd.result || '{}')));
-          window.LioraStudyApi.toast('✅ 恢复成功，正在刷新…');
-          setTimeout(function () { location.reload(); }, 800);
-        } catch (e) { window.LioraStudyApi.toast('恢复失败：' + (e.message || '格式错误')); }
-      };
-      rd.readAsText(f, 'utf-8');
-    });
+    window.LioraBackup.install(bkDrawer);
 
     /* AI 抽屉与通道自检 */
     var aiMode = 'socratic', aiHist = [], pinged = false;
@@ -615,6 +608,8 @@
     if (hash === '#' || hash === '') hash = '#/';
     var app = document.getElementById('app');
     if (!app) return;
+    window.LioraWeekOne?.close();
+    window.LioraCourseRoom?.close();
     highlightNav(hash);
     window.scrollTo(0, 0);
 

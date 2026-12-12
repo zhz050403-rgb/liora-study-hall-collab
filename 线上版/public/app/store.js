@@ -4,99 +4,64 @@
 
   var STATE_KEY = 'xinnan-portal-state-v1';
   var boot = window.__CLOUD_BOOT__ || {};
-  /* 按当前登录账号严格隔离本机缓存，防止同一浏览器切换账号串数据 */
-  var LOCAL_KEY = STATE_KEY + ':' + (boot.uid || boot.user || 'anon');
-  var state = { weeks: {}, tasks: {}, lastVisit: null };
-  var stateUpdatedAt = Number(boot.updatedAt) || 0;
-  var syncTimer = null;
-
-  var chunks = {
-    index: null,
-    courses: {},
-    books: {}
-  };
-
-  /* 从云端 boot 与本账号专属 localStorage 合并初始进度 */
-  (function initProgress() {
-    var local = null;
-    try { local = JSON.parse(localStorage.getItem(LOCAL_KEY) || 'null'); } catch (e) {}
-    var cloudRaw = boot.data && boot.data[STATE_KEY];
-    var cloud = null;
-    try { if (cloudRaw) cloud = JSON.parse(cloudRaw); } catch (e) {}
-    var merged = Object.assign({ weeks: {}, tasks: {}, lastVisit: null }, local || {}, cloud || {});
-    if (local && cloud) {
-      merged.weeks = Object.assign({}, local.weeks || {}, cloud.weeks || {});
-      merged.tasks = Object.assign({}, local.tasks || {}, cloud.tasks || {});
-      merged.lastVisit = cloud.lastVisit || local.lastVisit || null;
-    }
-    state = merged;
-  })();
-
-  function setSyncLabel(text, ok) {
-    var el = document.getElementById('edSyncText');
-    var dot = document.getElementById('edSyncDot');
-    if (el) el.textContent = text;
-    if (dot) dot.style.background = ok === false ? '#a92a2a' : '#1d6b48';
+  var sync = window.LioraSession;
+  var LOCAL_KEY = sync.prefix + 'progress';
+  var chunks = {index:null, courses:{}, books:{}};
+  function decode(raw) {
+    try { return JSON.parse(raw || 'null'); } catch { return null; }
   }
-
-  function scheduleSync() {
-    try { localStorage.setItem(LOCAL_KEY, JSON.stringify(state)); } catch (e) {}
-    setSyncLabel('同步中…', true);
-    clearTimeout(syncTimer);
-    syncTimer = setTimeout(async function () {
-      try {
-        var payloadData = Object.assign({}, (boot.data || {}));
-        payloadData[STATE_KEY] = JSON.stringify(state);
-        var r = await fetch('/__api/state', {
-          method: 'POST',
-          credentials: 'same-origin',
-          headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-          body: JSON.stringify({ base: stateUpdatedAt, data: payloadData })
-        });
-        var j = await r.json().catch(function () { return {}; });
-        if (r.status === 409 && j.updatedAt) {
-          stateUpdatedAt = j.updatedAt;
-          if (j.data && j.data[STATE_KEY]) {
-            try {
-              var remote = JSON.parse(j.data[STATE_KEY]);
-              state.weeks = Object.assign({}, remote.weeks || {}, state.weeks || {});
-              state.tasks = Object.assign({}, remote.tasks || {}, state.tasks || {});
-            } catch (e) {}
-          }
-          scheduleSync();
-          return;
-        }
-        if (r.ok && j.updatedAt) {
-          stateUpdatedAt = j.updatedAt;
-          setSyncLabel('已同步云端', true);
-        }
-      } catch (e) {
-        setSyncLabel('已存本机', false);
+  function overlay(base,patch) {
+    const copy = Object.assign({lastVisit:null},base,patch);
+    for (const name of ['tasks','weeks']) {
+      copy[name] = Object.assign({},base?.[name]);
+      for (const [k,v] of Object.entries(patch[name] || {})) {
+        if (v) copy[name][k] = true;
+        else delete copy[name][k];
       }
-    }, 700);
+    }
+    return copy;
   }
-
-  function weekKey(cid, tid, wnum) { return cid + ':' + tid + ':' + wnum; }
-  function isWeekDone(cid, tid, wnum) { return !!state.weeks[weekKey(cid, tid, wnum)]; }
-  function toggleWeekDone(cid, tid, wnum) {
-    var k = weekKey(cid, tid, wnum);
-    if (state.weeks[k]) delete state.weeks[k];
-    else state.weeks[k] = true;
-    scheduleSync();
-    return !!state.weeks[k];
+  function snapshot(base) {
+    const next = overlay(base,sync.pending('state').patch);
+    sync.put(LOCAL_KEY,JSON.stringify(next));
+    return next;
   }
-  function isTaskDone(taskKey) { return !!state.tasks[taskKey]; }
-  function toggleTaskDone(taskKey) {
-    if (state.tasks[taskKey]) delete state.tasks[taskKey];
-    else state.tasks[taskKey] = true;
-    scheduleSync();
-    return !!state.tasks[taskKey];
+  const cloud = decode(boot.data?.[STATE_KEY]);
+  const local = decode(sync.read(LOCAL_KEY)) || decode(sync.read(STATE_KEY + ':' + boot.uid));
+  // 老版同账号缓存只作首次离线兜底。未确认的编辑另存队列，优先于旧云副本。
+  var state = snapshot(cloud || local || {});
+  window.addEventListener('liora:saved', e => {
+    if (e.detail.slot !== 'state') return;
+    const fresh = decode(e.detail.data.data?.[STATE_KEY]);
+    if (fresh) state = snapshot(fresh);
+  });
+  window.addEventListener('storage', e => {
+    if (e.key === LOCAL_KEY && e.newValue) state = overlay(decode(e.newValue),sync.pending('state').patch);
+  });
+  function update(patch) {
+    sync.stage('state',patch);
+    state = snapshot(overlay(state,patch));
   }
-  function setLastVisit(hash, title) {
-    state.lastVisit = { hash: hash, title: String(title || '').slice(0, 80), at: Date.now() };
-    scheduleSync();
+  function weekKey(cid,tid,w) { return cid+':'+tid+':'+w; }
+  function isWeekDone(cid,tid,w) { return !!state.weeks[weekKey(cid,tid,w)]; }
+  function setWeekDone(cid,tid,w,value) {
+    update({weeks:{[weekKey(cid,tid,w)]:!!value}});
+    return !!value;
+  }
+  function toggleWeekDone(cid,tid,w) { return setWeekDone(cid,tid,w,!isWeekDone(cid,tid,w)); }
+  function isTaskDone(k) { return !!state.tasks[k]; }
+  function setTaskDone(k,value) {
+    update({tasks:{[k]:!!value}});
+    return !!value;
+  }
+  function toggleTaskDone(k) { return setTaskDone(k,!isTaskDone(k)); }
+  function setLastVisit(hash,title) {
+    const last = state.lastVisit;
+    if (last && last.hash === hash && last.title === title) return;
+    update({lastVisit:{hash:hash,title:String(title || '').slice(0,80),at:Date.now()}});
   }
   function getLastVisit() { return state.lastVisit; }
+
 
   function courseProgress(courseMeta) {
     var total = 0, done = 0;
@@ -112,7 +77,7 @@
   /* 轻索引按需加载（首屏仅 ~32 KB） */
   async function loadIndex() {
     if (chunks.index) return chunks.index;
-    var r = await fetch('/data-chunks/index.json?v=20261209-v21', { credentials: 'same-origin' });
+    var r = await fetch('/data-chunks/index.json?v=20261212-v32', { credentials: 'same-origin' });
     if (!r.ok) throw new Error('无法加载课程索引');
     chunks.index = await r.json();
     return chunks.index;
@@ -120,9 +85,19 @@
 
   async function loadCourse(courseId) {
     if (chunks.courses[courseId]) return chunks.courses[courseId];
-    var r = await fetch('/data-chunks/courses/' + encodeURIComponent(courseId) + '.json?v=20261209-v21', { credentials: 'same-origin' });
+    var r = await fetch('/data-chunks/courses/' + encodeURIComponent(courseId) + '.json?v=20261212-v32', { credentials: 'same-origin' });
     if (!r.ok) throw new Error('课程数据加载失败：' + courseId);
-    chunks.courses[courseId] = await r.json();
+    const course = await r.json();
+    // Pre-class and the new reader use the very same excerpts and task IDs.
+    if (courseId === 'english' && window.LioraCourseRoom) {
+      try {
+        const models = await window.LioraCourseRoom.load(courseId);
+        for (const t of course.terms) for (const w of t.weeks) {
+          w.readingLab = models[t.id+':'+w.num];
+        }
+      } catch { /* Original course remains usable offline or during a partial rollout. */ }
+    }
+    chunks.courses[courseId] = course;
     return chunks.courses[courseId];
   }
 
@@ -139,7 +114,7 @@
   async function loadSearchIndex() {
     if (searchIdxCache) return searchIdxCache;
     try {
-      var r = await fetch('/data-chunks/search-index.json?v=20261209-v21', { credentials: 'same-origin' });
+      var r = await fetch('/data-chunks/search-index.json?v=20261212-v32', { credentials: 'same-origin' });
       if (r.ok) searchIdxCache = await r.json();
     } catch (e) {}
     return searchIdxCache;
@@ -239,6 +214,7 @@
     loadCourse: loadCourse,
     loadBook: loadBook,
     isWeekDone: isWeekDone,
+    setWeekDone, setTaskDone,
     toggleWeekDone: toggleWeekDone,
     isTaskDone: isTaskDone,
     toggleTaskDone: toggleTaskDone,

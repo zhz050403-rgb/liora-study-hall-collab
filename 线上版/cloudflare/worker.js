@@ -497,12 +497,14 @@ async function readStateKV(env, uid, legacyAdminName) {
   if (!raw && uid === ADMIN_UID && legacyAdminName) {
     raw = await env.STUDY_KV.get(`state:${safeKey(legacyAdminName)}`, 'json');
   }
-  if (!raw || typeof raw !== 'object') return emptyState();
-  return { updatedAt: Number(raw.updatedAt) || 0, data: raw.data && typeof raw.data === 'object' ? raw.data : {} };
+  if (raw == null) return emptyState();
+  if (!record(raw) || !record(raw.data)) throw new Error('Unreadable saved state');
+  progressFrom(raw);
+  return { updatedAt: Number(raw.updatedAt) || 0, data: raw.data };
 }
 
 async function writeStateKV(env, uid, obj) {
-  if (!env.STUDY_KV) return;
+  if (!env.STUDY_KV) throw new Error('Storage unavailable');
   await env.STUDY_KV.put(`state:${safeKey(uid)}`, JSON.stringify(obj));
 }
 
@@ -513,22 +515,181 @@ async function readStudyKV(env, uid, legacyAdminName) {
   if (!raw && uid === ADMIN_UID && legacyAdminName) {
     raw = await env.STUDY_KV.get(`study:${safeKey(legacyAdminName)}`, 'json');
   }
-  if (!raw || typeof raw !== 'object') return base;
-  base.updatedAt = Number(raw.updatedAt) || 0;
-  if (Array.isArray(raw.mistakes)) base.mistakes = raw.mistakes;
-  if (Array.isArray(raw.annotations)) base.annotations = raw.annotations;
-  if (Array.isArray(raw.focusSessions)) base.focusSessions = raw.focusSessions;
-  if (Array.isArray(raw.grades)) base.grades = raw.grades;
-  if (raw.flashcards && typeof raw.flashcards === 'object' && !Array.isArray(raw.flashcards)) base.flashcards = raw.flashcards;
-  if (raw.dailyFocus && typeof raw.dailyFocus === 'object') base.dailyFocus = raw.dailyFocus;
-  if (raw.prepDrafts && typeof raw.prepDrafts === 'object' && !Array.isArray(raw.prepDrafts)) base.prepDrafts = raw.prepDrafts;
-  return base;
+  if (raw == null) return base;
+  if (!record(raw) || (raw.version != null && raw.version !== 1)) throw new Error('Unreadable study version');
+  for (const k of ['mistakes','annotations','focusSessions','grades']) {
+    if (k in raw && !Array.isArray(raw[k])) throw new Error('Unreadable study list');
+  }
+  for (const k of ['flashcards','dailyFocus','prepDrafts']) {
+    if (k in raw && !record(raw[k])) throw new Error('Unreadable study section');
+  }
+  return {...base,...raw,updatedAt:Number(raw.updatedAt)||0};
 }
 
 async function writeStudyKV(env, uid, d) {
-  if (!env.STUDY_KV) return;
-  d.updatedAt = Date.now();
+  if (!env.STUDY_KV) throw new Error('Storage unavailable');
+  d.updatedAt = Math.max(Date.now(), (Number(d.updatedAt)||0)+1);
   await env.STUDY_KV.put(`study:${safeKey(uid)}`, JSON.stringify(d));
+}
+
+const PORTAL_KEY = 'xinnan-portal-state-v1';
+const record = v => !!v && typeof v === 'object' && !Array.isArray(v);
+const validKey = key => typeof key === 'string' && key.length > 0 && key.length < 180 &&
+  !['__proto__','prototype','constructor'].includes(key) && !/[\x00-\x1f]/.test(key);
+function validProgress(x) {
+  if (!record(x) || Object.keys(x).some(k => !['weeks','tasks','lastVisit'].includes(k))) return false;
+  for (const name of ['weeks','tasks']) {
+    if (name in x && (!record(x[name]) || !Object.entries(x[name]).every(([k,v]) => validKey(k) && typeof v === 'boolean'))) return false;
+  }
+  const visit = x.lastVisit;
+  return visit == null || (record(visit) && typeof visit.hash === 'string' && /^#\/[^\s<>"']{0,550}$/.test(visit.hash) &&
+    typeof visit.title === 'string' && visit.title.length <= 240 && Number.isFinite(visit.at));
+}
+function progressFrom(state) {
+  const source = state.data[PORTAL_KEY];
+  const data = source == null ? {} : JSON.parse(source);
+  if (!record(data) || ['weeks','tasks'].some(k=>k in data && !record(data[k]))) throw new Error('Invalid saved progress');
+  return data;
+}
+// 减少同一个 Worker 实例上同时读改写的冲突。不替代跨节点事务。
+const learningWrites = new Map();
+async function learningRequest(uid,method,run) {
+  if (method!=='POST') return run();
+  const previous = learningWrites.get(uid);
+  let release;
+  const gate = new Promise(resolve=>{release=resolve;});
+  learningWrites.set(uid,gate);
+  try {
+    if (previous) await previous;
+    return await run();
+  } finally {
+    release();
+    if (learningWrites.get(uid)===gate) learningWrites.delete(uid);
+  }
+}
+async function handleProgress(request,env,sess) {
+  const legacy = sess.role === 'admin' ? sess.user : '';
+  if (request.method === 'GET') return jsonRes(await readStateKV(env,sess.uid,legacy));
+  if (request.method !== 'POST') return jsonRes({ok:false,error:'Method Not Allowed'},405);
+  if (!isSameOriginMutation(request)) return jsonRes({ok:false,error:'Forbidden origin'},403);
+  const body = await request.json().catch(() => null);
+  const patch = body?.patch;
+  if (!validProgress(patch)) return jsonRes({ok:false,error:'进度格式已更新，请刷新页面后重试'},400);
+  const cur = await readStateKV(env,sess.uid,legacy);
+  const next = progressFrom(cur);
+  for (const name of ['weeks','tasks']) {
+    next[name] ||= {};
+    if (!record(next[name])) throw new Error('Invalid saved progress');
+    for (const [key,done] of Object.entries(patch[name] || {})) {
+      if (done) next[name][key] = true;
+      else delete next[name][key];
+    }
+  }
+  if (patch.lastVisit && (!next.lastVisit || patch.lastVisit.at >= next.lastVisit.at)) next.lastVisit = patch.lastVisit;
+  const obj = {updatedAt:Math.max(Date.now(),cur.updatedAt+1), data:{...cur.data,[PORTAL_KEY]:JSON.stringify(next)}};
+  await writeStateKV(env,sess.uid,obj);
+  return jsonRes({ok:true,...obj});
+}
+function validDraftFields(d) {
+  if (!record(d)) return false;
+  if (d.activeItemId !== undefined && (typeof d.activeItemId !== 'string' || d.activeItemId.length > 96)) return false;
+  for (const [name,limit] of [['readChecks',220],['readNotes',120],['items',160]]) {
+    if (!(name in d)) continue;
+    const fields = d[name];
+    if (!record(fields) || Object.keys(fields).length > limit) return false;
+    for (const [k,v] of Object.entries(fields)) {
+      if (!validKey(k) || k.length > 48) return false;
+      if (name === 'readChecks' && !['','ok','watch','cleared'].includes(v)) return false;
+      if (name === 'readNotes' && (typeof v !== 'string' || v.length > 600)) return false;
+      if (name === 'items' && (!record(v) || (v.answer !== undefined && (typeof v.answer !== 'string' || v.answer.length > 3500)) ||
+        (v.stuckNote !== undefined && (typeof v.stuckNote !== 'string' || v.stuckNote.length > 500)))) return false;
+    }
+  }
+  return true;
+}
+
+// 备份只有两个独立存储分区。单次确认仅写入一个分区，不对跨 KV 键操作承诺事务性。
+const studyLists = {mistakes:2000, annotations:3000, grades:500, focusSessions:2000};
+async function signSection(env,uid,part,data) {
+  return hmacSign(env.SESSION_SECRET,JSON.stringify(['learning-v2',uid,part,data]));
+}
+async function makeBackup(env,sess,sections) {
+  const signatures = {};
+  for (const [part,data] of Object.entries(sections)) signatures[part] = await signSection(env,sess.uid,part,data);
+  return {schema:2,uid:sess.uid,user:sess.user,exportedAt:new Date().toISOString(),...sections,signatures};
+}
+function checkedStudy(x) {
+  if (!record(x) || x.version !== 1 || !record(x.dailyFocus) || !Array.isArray(x.dailyFocus.items) ||
+      !record(x.prepDrafts) || !record(x.flashcards) || Object.keys(x.prepDrafts).length>160) return false;
+  for (const [k,max] of Object.entries(studyLists)) {
+    if (!Array.isArray(x[k]) || x[k].length>max || !x[k].every(it => record(it) && validKey(it.id))) return false;
+  }
+  return Object.entries(x.prepDrafts).every(([k,d]) => validKey(k) && validDraftFields(d)) &&
+    Object.entries(x.flashcards).every(([k,d]) => validKey(k) && record(d));
+}
+function mergeStudyData(cur,src) {
+  const next = {...cur};
+  for (const k of Object.keys(studyLists)) {
+    const ids = new Set(cur[k].map(i => i.id));
+    next[k] = cur[k].concat(src[k].filter(i => !ids.has(i.id)));
+  }
+  next.flashcards = {...src.flashcards,...cur.flashcards};
+  next.prepDrafts = {...src.prepDrafts,...cur.prepDrafts};
+  for (const [k,saved] of Object.entries(src.prepDrafts)) {
+    const local = cur.prepDrafts[k];
+    if (!local) continue;
+    const week = next.prepDrafts[k] = {...saved,...local};
+    for (const field of ['items','readChecks','readNotes']) week[field] = {...saved[field],...local[field]};
+  }
+  if (!cur.dailyFocus.day) next.dailyFocus = src.dailyFocus;
+  return next;
+}
+function sectionCounts(part,x) {
+  if (part === 'state') {
+    const p = progressFrom(x);
+    return {'已完成周':Object.keys(p.weeks || {}).length,'打卡':Object.keys(p.tasks || {}).length};
+  }
+  const drafts = Object.values(x.prepDrafts);
+  return {'预习周':drafts.length,'作答记录':drafts.reduce((n,d) => n+Object.keys(d.items || {}).length,0),
+    '笔记':drafts.reduce((n,d) => n+Object.keys(d.readNotes || {}).length,0),
+    '批注':x.annotations.length,'错题':x.mistakes.length,'闪卡':Object.keys(x.flashcards).length,
+    '成绩':x.grades.length,'专注':x.focusSessions.length,'今日任务':x.dailyFocus.items.length};
+}
+async function restoreSection(env,sess,legacy,body) {
+  const {backup,part,strategy,mode} = body;
+  const fail = (error,code=400) => jsonRes({ok:false,error},code);
+  if (!['state','study'].includes(part) || !['merge','replace'].includes(strategy) || !['preview','commit'].includes(mode)) {
+    return fail('请选择分区并先预览');
+  }
+  if (backup?.schema !== 2 || backup.uid !== sess.uid) return fail('备份版本或账号不符，旧文件请保留待核对');
+  const src = backup[part];
+  if (!record(src) || backup.signatures?.[part] !== await signSection(env,sess.uid,part,src)) {
+    return fail('备份不完整或签名不匹配，未写入');
+  }
+  const cur = part === 'state' ? await readStateKV(env,sess.uid,legacy) : await readStudyKV(env,sess.uid,legacy);
+  let next;
+  if (part === 'state') {
+    const a = progressFrom(cur), b = progressFrom(src);
+    if (!validProgress(a) || !validProgress(b)) return fail('进度格式无法安全恢复');
+    const merged = strategy === 'replace' ? b : {...b,...a,weeks:{...b.weeks,...a.weeks},tasks:{...b.tasks,...a.tasks}};
+    next = {...cur,data:{...cur.data,[PORTAL_KEY]:JSON.stringify(merged)}};
+  } else {
+    if (!checkedStudy(src) || !checkedStudy(cur)) return fail('学习记录结构或数量无法安全恢复');
+    next = strategy === 'replace' ? {...src} : mergeStudyData(cur,src);
+    if (!checkedStudy(next)) return fail('合并后超出容量，未改动数据');
+    if (!sess.perms.highlight && sess.role !== 'admin' && JSON.stringify(next.annotations)!==JSON.stringify(cur.annotations)) {
+      return fail('当前账号无权更改高光记录',403);
+    }
+  }
+  const base = cur.updatedAt;
+  const proof = await hmacSign(env.SESSION_SECRET, JSON.stringify(['preview',sess.uid,part,strategy,base,backup.signatures[part],cur]));
+  if (mode === 'preview') return jsonRes({ok:true,base,proof,before:sectionCounts(part,cur),after:sectionCounts(part,next)});
+  if (body.confirm !== true || body.base !== base || body.proof !== proof) return fail('记录或选项已变化，请重新预览',409);
+  const undo = await makeBackup(env,sess,{[part]:cur});
+  next.updatedAt = Math.max(base+1,Date.now());
+  if (part === 'state') await writeStateKV(env,sess.uid,next);
+  else await writeStudyKV(env,sess.uid,next);
+  return jsonRes({ok:true,updatedAt:next.updatedAt,undo,after:sectionCounts(part,next)});
 }
 
 /* ==================== Study & Highlight APIs (Per-UID) ==================== */
@@ -541,7 +702,7 @@ async function handleStudyApi(req, url, env, sess) {
   }
   if (req.method === 'GET' && p === '/__api/backup/export') {
     const [state, study] = await Promise.all([readStateKV(env, sess.uid, legacy), readStudyKV(env, sess.uid, legacy)]);
-    return new Response(JSON.stringify({ exportedAt: new Date().toISOString(), user: sess.user, state, study }, null, 2), {
+    return new Response(JSON.stringify(await makeBackup(env,sess,{state,study})), {
       headers: {
         'Content-Type': 'application/json; charset=utf-8',
         'Content-Disposition': `attachment; filename="liora-backup-${safeKey(sess.user)}-${beijingDay()}.json"`,
@@ -556,16 +717,8 @@ async function handleStudyApi(req, url, env, sess) {
   let body = {};
   try { body = await req.json(); } catch { return jsonRes({ ok: false, error: 'Invalid JSON' }, 400); }
 
-  if (p === '/__api/backup/import') {
-    if (body.state && typeof body.state === 'object' && body.state.data) {
-      await writeStateKV(env, sess.uid, { updatedAt: Date.now(), data: body.state.data });
-    }
-    if (body.study && typeof body.study === 'object') {
-      const merged = Object.assign(emptyStudy(), body.study);
-      await writeStudyKV(env, sess.uid, merged);
-    }
-    return jsonRes({ ok: true });
-  }
+  if (!record(body)) return jsonRes({ok:false,error:'Invalid record'},400);
+  if (p === '/__api/backup/import') return restoreSection(env,sess,legacy,body);
 
   const d = await readStudyKV(env, sess.uid, legacy);
 
@@ -660,7 +813,7 @@ async function handleStudyApi(req, url, env, sess) {
       updatedAt: now
     };
     d.annotations.unshift(item);
-    if (d.annotations.length > 3000) d.annotations.length = 3000;
+    if (d.annotations.length > 3000) return jsonRes({ok:false,error:'高光已满，请先导出备份并整理'},409);
     await writeStudyKV(env, sess.uid, d);
     return jsonRes({ ok: true, item, total: d.annotations.length, updatedAt: d.updatedAt });
   }
@@ -673,7 +826,11 @@ async function handleStudyApi(req, url, env, sess) {
         minutes: Math.max(5, Math.min(240, Number(it.minutes) || 25)),
         done: it.done === true
       })).filter(it => it.text) : [];
-      d.dailyFocus = { day: beijingDay(), items };
+      const day=body.day ?? beijingDay();
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(day) || day > beijingDay() || (d.dailyFocus.day && day < d.dailyFocus.day)) {
+        return jsonRes({ok:false,error:'日期已变化，请刷新确认今日任务'},409);
+      }
+      d.dailyFocus = { day,items };
       await writeStudyKV(env, sess.uid, d);
       return jsonRes({ ok: true, dailyFocus: d.dailyFocus, updatedAt: d.updatedAt });
     }
@@ -687,7 +844,7 @@ async function handleStudyApi(req, url, env, sess) {
       at: Date.now()
     };
     d.focusSessions.unshift(sessItem);
-    if (d.focusSessions.length > 2000) d.focusSessions.length = 2000;
+    if (d.focusSessions.length > 2000) return jsonRes({ok:false,error:'专注记录已满，请先导出备份并整理'},409);
     await writeStudyKV(env, sess.uid, d);
     return jsonRes({ ok: true, session: sessItem, updatedAt: d.updatedAt });
   }
@@ -715,14 +872,14 @@ async function handleStudyApi(req, url, env, sess) {
       createdAt: Date.now()
     };
     d.grades.unshift(item);
-    if (d.grades.length > 500) d.grades.length = 500;
+    if (d.grades.length > 500) return jsonRes({ok:false,error:'成绩记录已满，请先导出备份并整理'},409);
     await writeStudyKV(env, sess.uid, d);
     return jsonRes({ ok: true, item, updatedAt: d.updatedAt });
   }
 
   if (p === '/__api/study/flashcards') {
     const termId = String(body.termId || '').trim().slice(0, 80);
-    if (!termId) return jsonRes({ ok: false, error: 'termId 不能为空' }, 400);
+    if (!validKey(termId)) return jsonRes({ ok: false, error: 'termId 不能为空' }, 400);
     d.flashcards[termId] = { status: String(body.status || 'known').slice(0, 20), updatedAt: Date.now() };
     await writeStudyKV(env, sess.uid, d);
     return jsonRes({ ok: true, termId, updatedAt: d.updatedAt });
@@ -730,7 +887,7 @@ async function handleStudyApi(req, url, env, sess) {
 
   if (p === '/__api/study/prep') {
     const weekKey = String(body.weekKey || '').trim().replace(/[^a-zA-Z0-9:_-]/g, '').slice(0, 64);
-    if (!weekKey) return jsonRes({ ok: false, error: 'weekKey 不能为空' }, 400);
+    if (!validKey(weekKey) || body.weekKey !== weekKey) return jsonRes({ ok: false, error: 'weekKey 不能为空' }, 400);
     if (!d.prepDrafts || typeof d.prepDrafts !== 'object') d.prepDrafts = {};
     if (body.action === 'clear') {
       delete d.prepDrafts[weekKey];
@@ -741,8 +898,11 @@ async function handleStudyApi(req, url, env, sess) {
       return jsonRes({ ok: false, error: '预习草稿数量已达上限' }, 400);
     }
     const patch = body.patch && typeof body.patch === 'object' ? body.patch : body;
+    if (!validDraftFields(patch)) return jsonRes({ok:false,error:'预习字段过长或格式无效，原记录未改动'},400);
     const prev = d.prepDrafts[weekKey] && typeof d.prepDrafts[weekKey] === 'object' ? d.prepDrafts[weekKey] : {};
     const out = {
+      ...prev,
+      activeItemId: patch.activeItemId ?? prev.activeItemId ?? '',
       step: Number.isFinite(Number(patch.step)) ? Math.max(1, Math.min(4, Math.round(Number(patch.step)))) : (Number(prev.step) || 1),
       readChecks: Object.assign({}, prev.readChecks || {}),
       readNotes: Object.assign({}, prev.readNotes || {}),
@@ -760,7 +920,7 @@ async function handleStudyApi(req, url, env, sess) {
     if (patch.readNotes && typeof patch.readNotes === 'object' && !Array.isArray(patch.readNotes)) {
       for (const [k, v] of Object.entries(patch.readNotes).slice(0, 120)) {
         const kk = String(k).slice(0, 48);
-        const txt = String(v || '').trim().slice(0, 600);
+        const txt = v;
         if (!txt) delete out.readNotes[kk];
         else out.readNotes[kk] = txt;
       }
@@ -1917,7 +2077,7 @@ export default {
     const isHttps = url.protocol === 'https:';
 
     if (p === '/__health') {
-      return jsonRes({ ok: true, runtime: 'cloudflare-workers', multiUser: true, ts: Date.now() });
+      return jsonRes({ ok: true, runtime: 'cloudflare-workers', multiUser: true, release: '20261212-v33', ts: Date.now() });
     }
 
     if (p === '/__api/daily-brief/publish') {
@@ -2113,29 +2273,18 @@ export default {
       return handleAdminApi(request, url, env, sess);
     }
 
-    if (p === '/__api/state') {
-      const legacy = sess.role === 'admin' ? sess.user : '';
-      if (request.method === 'GET') {
-        return jsonRes(await readStateKV(env, sess.uid, legacy));
+    if (p === '/__api/state' || p.startsWith('/__api/study') || p.startsWith('/__api/backup/')) {
+      const owner = request.headers.get('X-Study-Owner');
+      if ((owner !== null || request.method !== 'GET') && owner !== encodeURIComponent(sess.uid)) {
+        return jsonRes({ok:false,ownerChanged:true,error:'账号已变化，请重新打开页面'},409);
       }
-      if (request.method === 'POST') {
-        if (!isSameOriginMutation(request)) return jsonRes({ ok: false, error: 'Forbidden origin' }, 403);
-        const body = await request.json().catch(() => null);
-        if (!body || typeof body !== 'object') return jsonRes({ ok: false, error: 'Invalid JSON' }, 400);
-        const cur = await readStateKV(env, sess.uid, legacy);
-        const base = Number(body.base) || 0;
-        if (cur.updatedAt && base && base < cur.updatedAt) {
-          return jsonRes({ ok: false, conflict: true, updatedAt: cur.updatedAt, data: cur.data }, 409);
-        }
-        const nextObj = { updatedAt: Date.now(), data: body.data && typeof body.data === 'object' ? body.data : {} };
-        await writeStateKV(env, sess.uid, nextObj);
-        return jsonRes({ ok: true, updatedAt: nextObj.updatedAt });
+      if (!env.STUDY_KV) return jsonRes({ok:false,error:'学习存储暂不可用'},503);
+      try {
+        return await learningRequest(sess.uid,request.method,() =>
+          p === '/__api/state' ? handleProgress(request,env,sess) : handleStudyApi(request,url,env,sess));
+      } catch (error) {
+        return jsonRes({ok:false,error:'暂时无法访问学习记录，请稍后重试'},/429|rate limit/i.test(String(error)) ? 429 : 503);
       }
-      return jsonRes({ ok: false, error: 'Method Not Allowed' }, 405);
-    }
-
-    if (p.startsWith('/__api/study') || p.startsWith('/__api/backup/')) {
-      return handleStudyApi(request, url, env, sess);
     }
 
     if (p === '/api/ai-info' || p.startsWith('/__api/ai/')) {
@@ -2246,7 +2395,7 @@ export default {
       const html = await assetRes.text();
       let inject = '';
       if (isRoot) {
-        const st = await readStateKV(env, sess.uid, sess.role === 'admin' ? sess.user : '');
+        const st = env.STUDY_KV ? await readStateKV(env, sess.uid, sess.role === 'admin' ? sess.user : '').catch(() => null) : null;
         const boot = {
           uid: sess.uid,
           user: sess.user,
@@ -2256,15 +2405,19 @@ export default {
           hasAiPerm: sess.hasAiPerm,
           aiConfigured: sess.aiConfigured,
           canAI: sess.canAI,
-          updatedAt: st.updatedAt,
-          data: st.data
+          stateUnavailable: !st,
+          updatedAt: st?.updatedAt || 0,
+          data: st?.data || {}
         };
         inject = `<script>window.__CLOUD_BOOT__=${JSON.stringify(boot).replace(/</g, '\\u003c')};window.__CLOUD_USER__=${JSON.stringify(sess.user)};window.__CLOUD_ROLE__=${JSON.stringify(sess.role)};</script>`;
       } else {
         inject = `<script>window.__CLOUD_BOOT__=${JSON.stringify({ uid: sess.uid, user: sess.user, role: sess.role, perms: sess.perms, hasAiPerm: sess.hasAiPerm, aiConfigured: sess.aiConfigured, canAI: sess.canAI })};window.__CLOUD_USER__=${JSON.stringify(sess.user)};window.__CLOUD_ROLE__=${JSON.stringify(sess.role)};window.__CAN_AI__=${sess.hasAiPerm};</script>`;
       }
-      const cleanHtml = html.replace(/<script[^>]*cdn\.jsdelivr\.net\/npm\/@tencent-ai\/workbuddy-cloud-sdk[^>]*><\/script>\s*/gi, '');
-      const patched = cleanHtml.includes('</head>') ? cleanHtml.replace('</head>', inject + '\n</head>') : (inject + cleanHtml);
+      inject = '<script>' + inject.slice(8,-9).replace(/</g,'\\u003c') + '</script>';
+      // 旧 Node 服务动态生成此资源，Workers 未提供该端点。仍保留原服务的加载路径。
+      const pageHtml = p === '/english/index.html' ? html.replace('<script src="/board-overrides.js"></script>','') : html;
+      const cleanHtml = pageHtml.replace(/<script[^>]*cdn\.jsdelivr\.net\/npm\/@tencent-ai\/workbuddy-cloud-sdk[^>]*><\/script>\s*/gi, '');
+      const patched = cleanHtml.includes('</head>') ? cleanHtml.replace('</head>', () => inject + '\n</head>') : (inject + cleanHtml);
       const headers = new Headers(assetRes.headers);
       headers.set('Cache-Control', 'no-store');
       headers.delete('content-length');

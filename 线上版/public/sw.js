@@ -1,17 +1,10 @@
 /* 学习小屋 · 待办小组件的离线缓存
    只处理 todo.html 和它自己的几个小文件；主站的 data.js / reading-data.js /
    所有接口一律不拦截，所以安装小组件不会影响学习小屋本体的加载与更新。
-   线上分享链接有网关校验，缓存地址的分享码必须与页面、manifest 保持一致，
-   这样桌面图标在访问凭证过期后依然能正常打开。 */
-var CACHE = 'liora-todo-v10';
+   离线时不能确认账号，不复用含个人身份的页面。 */
+var CACHE = 'liora-todo-v11';
 var SC = 'sharecode=L4NKT6REQ6';
-var WIDGET_START = '/todo.html?from=widget&' + SC;
 var PRECACHE = [
-  WIDGET_START,
-  '/todo.html?pet=1&' + SC,
-  '/todo.html?' + SC,
-  '/todo.html?from=widget',
-  '/todo.html',
   '/todo-widget.css?v=20261107nav2-h5eb4634a&' + SC,
   '/todo-widget.js?v=20261107nav&' + SC,
   '/prep-data.js?v=20261106d&' + SC,
@@ -37,12 +30,7 @@ self.addEventListener('install', function (e) {
 });
 
 self.addEventListener('activate', function (e) {
-  e.waitUntil(
-    caches.keys().then(function (ks) {
-      return Promise.all(ks.filter(function (k) { return k !== CACHE; })
-        .map(function (k) { return caches.delete(k); }));
-    }).then(function () { return self.clients.claim(); })
-  );
+  e.waitUntil(self.clients.claim());
 });
 
 function save(req, res) {
@@ -51,19 +39,13 @@ function save(req, res) {
   caches.open(CACHE).then(function (c) { c.put(req, copy); }).catch(function () {});
   return res;
 }
-/* HTML 走网络优先：登录过期时不会被缓存成登录页；断网时才用离线副本 */
 function networkFirst(req) {
-  return fetch(req).then(function (res) { return save(req, res); })
-    .catch(function () {
-      return caches.match(req).then(function (hit) {
-        return hit || caches.match(WIDGET_START) || caches.match('/todo.html?from=widget') ||
-          caches.match('/todo.html?' + SC) || caches.match('/todo.html') ||
-          new Response('<meta charset="utf-8"><body style="font:14px system-ui;padding:30px;color:#0b2545">当前离线，联网后打开即可恢复待办清单。</body>', { headers: { 'Content-Type': 'text/html; charset=utf-8' } });
-      });
-    });
+  return fetch(req,{cache:'no-store'}).catch(() =>
+    new Response('<meta charset="utf-8">请联网确认账号后打开待办，已保存的本机记录仍保留。<button onclick="location.reload()">重试</button>',
+      {headers:{'Content-Type':'text/html; charset=utf-8','Cache-Control':'no-store'}}));
 }
 function cacheFirst(req) {
-  return caches.match(req).then(function (hit) {
+  return caches.open(CACHE).then(c => c.match(req)).then(function (hit) {
     if (hit) return hit;
     return fetch(req).then(function (res) { return save(req, res); })
       .catch(function () { return new Response('', { status: 504, statusText: 'Offline' }); });

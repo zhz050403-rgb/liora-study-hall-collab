@@ -1,0 +1,521 @@
+[
+  {
+    "unit": 1,
+    "page": 1,
+    "zh": "从一笔交易开始",
+    "en": "Introduction to accounting",
+    "definition": "A shop sells a book. How does that sale become part of a <strong>financial report</strong>?",
+    "cn": "今天跟着书店的一笔销售走一遍，看看收据上的数字如何进入财务报表。",
+    "tip": "先想象你是店主。晚上关店时，你想知道今天卖了多少书、收了多少钱，还想知道什么？",
+    "question": "书卖出去了，老板还需要从账里知道什么？",
+    "answer": "例如本期有没有盈利、顾客还欠多少钱，以及下月能否按时付款。",
+    "id": "u1p01",
+    "exercises": []
+  },
+  {
+    "unit": 1,
+    "page": 2,
+    "zh": "本单元学什么",
+    "en": "Learning objectives",
+    "definition": "Follow one transaction from the moment it happens to the reports that explain its effect.",
+    "cn": "说清会计信息是给谁用的，辨认常见交易，再按顺序说出会计循环的各个阶段。",
+    "tip": "读到最后，合上讲义，画出会计循环并举一个原始凭证的例子。",
+    "question": "这一单元可以用哪条线索串起来？",
+    "answer": "以一笔交易为起点，沿着凭证、账簿和报表解释信息怎样流动。",
+    "id": "u1p02",
+    "exercises": [
+      "ex-1"
+    ]
+  },
+  {
+    "unit": 1,
+    "page": 3,
+    "zh": "商业的语言",
+    "en": "The language of business",
+    "definition": "Accounting processes financial information for <strong>different users</strong> so they can make informed decisions.",
+    "cn": "会计把财务信息整理成不同使用者看得懂、用得上的形式。",
+    "tip": "银行和店主看到同一笔销售，店主可能会问赚了多少，银行则想知道现金何时能收回。",
+    "question": "为什么会计常被称作商业的语言？",
+    "answer": "它让不同使用者能借助共同的财务信息理解企业并作出决定。",
+    "id": "u1p03",
+    "exercises": []
+  },
+  {
+    "unit": 1,
+    "page": 4,
+    "zh": "会计的定义",
+    "en": "What is accounting?",
+    "definition": "Accountants <strong>identify, measure, record and communicate</strong> economic information to help users make informed judgements and decisions.",
+    "cn": "会计要识别、计量、记录和传递经济信息，帮助使用者作出有依据的判断和决策。",
+    "tip": "试着说出信息的使用者。只回答“记账”，会漏掉传递和使用信息的目的。",
+    "question": "如果已经记下每笔销售额，会计工作就全部完成了吗？",
+    "answer": "还要整理并解释这些记录，让使用者判断企业的经营情况。",
+    "id": "u1p04",
+    "exercises": [
+      "ex-2"
+    ],
+    "concept": 0
+  },
+  {
+    "unit": 1,
+    "page": 5,
+    "zh": "服务与商贸企业",
+    "en": "Service or merchandising?",
+    "definition": "A service business earns fees for work. A merchandising business earns revenue by <strong>reselling goods</strong>.",
+    "cn": "服务企业提供无形服务，收入来自服务费。商贸企业采购存货再出售，计算毛利时还要扣除销货成本。",
+    "tip": "先看顾客付钱买的是什么。理发店卖剪发服务，也可能在柜台卖洗发水。",
+    "question": "同一家理发店，剪发和卖洗发水分别属于什么收入？",
+    "answer": "剪发属于服务收入，出售洗发水属于商品销售收入。",
+    "id": "u1p05",
+    "exercises": [
+      "ex-0"
+    ],
+    "concept": 1
+  },
+  {
+    "unit": 1,
+    "page": 6,
+    "zh": "会计人员的职责",
+    "en": "The role of an accountant",
+    "definition": "An accountant designs recording systems, analyses information and <strong>reports performance and position</strong>.",
+    "cn": "会计人员要建立记录和分类的系统，再汇总、分析并报告企业的经营成果和财务状况。",
+    "tip": "把每天的收据归档是一项工作。发现退货金额突然变大、向经理解释原因，是另一项工作。",
+    "question": "为什么会计人员要先了解信息使用者的需要？",
+    "answer": "报表要支持具体的决定。不同使用者需要的信息范围和明细程度不同。",
+    "id": "u1p06",
+    "exercises": []
+  },
+  {
+    "unit": 1,
+    "page": 7,
+    "zh": "会计的五个领域",
+    "en": "Areas of accounting",
+    "definition": "The five areas in this lecture are <strong>financial, management and cost accounting, taxation and auditing</strong>.",
+    "cn": "财务、管理、成本、税务与审计各有侧重。先问谁要用这些信息，再看要解决什么问题。",
+    "tip": "比较给经理的预算和给股东的财务报表，想想两者需要的明细程度。",
+    "question": "经理要估算多生产一件产品的成本，可以先看哪一类信息？",
+    "answer": "先看成本会计提供的资料，再结合具体的管理决策分析。",
+    "id": "u1p07",
+    "exercises": []
+  },
+  {
+    "unit": 1,
+    "page": 8,
+    "zh": "各领域做什么",
+    "en": "Who does what?",
+    "definition": "Financial accountants prepare statements. Management accountants support <strong>internal decisions</strong>. Auditors review the statements.",
+    "cn": "财务会计编报表，管理会计协助预算与定价，成本会计控制成本，税务会计处理申报和缴税，审计提供独立鉴证。",
+    "tip": "同一批书，成本会计核算每册成本，管理会计用它来定价，财务会计汇报销售结果。",
+    "question": "店长要做下季度的预算，会先找哪一类会计人员？",
+    "answer": "管理会计。预算属于面向内部使用者的计划与决策。",
+    "id": "u1p08",
+    "exercises": [
+      "ex-4"
+    ]
+  },
+  {
+    "unit": 1,
+    "page": 9,
+    "zh": "簿记与会计",
+    "en": "Bookkeeping and accounting",
+    "definition": "Bookkeeping <strong>records</strong> transactions. Accounting also interprets those records and communicates their meaning.",
+    "cn": "簿记负责系统地记录日常交易。会计还要分析记录，把结果传递给使用者。",
+    "tip": "在考场上分别举例。登记当天销售额属于簿记，解释本月利润变化属于会计分析。",
+    "question": "把销售额逐日登记和解释利润下降，分别在做什么？",
+    "answer": "前者是簿记，后者是会计分析。簿记是会计工作的一部分。",
+    "id": "u1p09",
+    "exercises": [
+      "ex-3"
+    ],
+    "concept": 2
+  },
+  {
+    "unit": 1,
+    "page": 10,
+    "zh": "谁在读报表",
+    "en": "Users of accounting information",
+    "definition": "The same information can serve both <strong>internal and external users</strong>.",
+    "cn": "先把使用者分为企业内部和外部两组，再问他们各自想解决什么问题。",
+    "tip": "店长能看到每天的库存明细，外部投资者通常从对外报表了解企业整体情况。",
+    "question": "店长和给书店贷款的银行，谁属于外部使用者？",
+    "answer": "银行。店长参与日常经营，属于内部使用者。",
+    "id": "u1p10",
+    "exercises": [
+      "ex-5"
+    ]
+  },
+  {
+    "unit": 1,
+    "page": 11,
+    "zh": "使用者与决策",
+    "en": "Different users, different decisions",
+    "definition": "Owners, managers and lenders may read the same report to answer <strong>different questions</strong>.",
+    "cn": "所有者和经理看经营成果与财务状况，投资者看潜在回报，银行看还款能力，税务机关看应纳税额，竞争者会比较同行表现。",
+    "tip": "回答这类题时，把使用者和他要做的决定写在同一句话里。",
+    "question": "贷款人在决定是否续贷时，会特别关注什么？",
+    "answer": "关注还款能力，例如企业是否有充足现金流来偿付到期款项。",
+    "id": "u1p11",
+    "exercises": [
+      "ex-6",
+      "qa-0"
+    ]
+  },
+  {
+    "unit": 1,
+    "page": 12,
+    "zh": "报告的要求",
+    "en": "Useful reports",
+    "definition": "Reports should be <strong>clear, accurate, consistent, timely and compliant</strong>.",
+    "cn": "报告要清晰、准确、前后一致、及时，并符合相关规定。口径一致才能比较，及时送到才能支持眼前的决定。",
+    "tip": "先检查表头。两列数字几乎相同，单位或期间不同，结论就可能完全不同。",
+    "question": "为什么报表标题要写清期间？",
+    "answer": "它让读者知道数字覆盖多久，避免直接比较不同期间的结果。",
+    "id": "u1p12",
+    "exercises": [
+      "ex-8"
+    ]
+  },
+  {
+    "unit": 1,
+    "page": 13,
+    "zh": "会计循环",
+    "en": "The accounting cycle",
+    "definition": "The same <strong>six stages</strong> repeat each accounting period, turning transactions into financial reports.",
+    "cn": "每个会计期间都要走完这六步。它们把一笔笔交易整理成可以读懂的财务报表。",
+    "tip": "书店卖出一本书，这件事叫交易。收银员递给顾客的收据是凭证。点上面任一步，看看这笔销售接下来去了哪里。",
+    "question": "合上讲义。从收到一笔货款到编制财务报表，你能按顺序写出六个阶段吗？",
+    "answer": "交易 → 原始凭证 → 日记账 → 分类账 → 试算平衡表 → 财务报表。下个会计期间开始，新一轮循环随之开始。",
+    "id": "u1p13",
+    "exercises": [
+      "ex-9"
+    ],
+    "concept": 5
+  },
+  {
+    "unit": 1,
+    "page": 14,
+    "zh": "交易",
+    "en": "Transactions",
+    "definition": "A transaction is an event that <strong>changes the financial position</strong> of the business.",
+    "cn": "交易会改变企业的财务状况。先找到发生变化的项目，再判断如何记录。",
+    "tip": "用现金购买办公设备，现金减少、设备增加，即使资产总额不变，也发生了交易。",
+    "question": "现购设备没有改变资产总额，为什么仍然要记录？",
+    "answer": "资产的构成发生了变化，现金与设备的余额都需要更新。",
+    "id": "u1p14",
+    "exercises": []
+  },
+  {
+    "unit": 1,
+    "page": 15,
+    "zh": "原始凭证",
+    "en": "Source documents",
+    "definition": "A source document provides <strong>evidence</strong> of a transaction and records its details.",
+    "cn": "凭证提供交易证据。赊销时开具发票，退货时可开贷项通知单，收到款项后开具收据。",
+    "tip": "Invoice 说明该付多少钱，receipt 说明已收到多少钱。遇到退货，再找 credit note。",
+    "question": "卖出一本书和开出的收据，哪一个是凭证？",
+    "answer": "收据是原始凭证，卖书是经济业务。",
+    "id": "u1p15",
+    "exercises": [
+      "qa-3"
+    ]
+  },
+  {
+    "unit": 1,
+    "page": 16,
+    "zh": "日记账与试算",
+    "en": "Journals, ledgers and the trial balance",
+    "definition": "A journal records events by date. A ledger groups them by account. A trial balance <strong>compares totals</strong>.",
+    "cn": "日记账按发生顺序登记，分类账按账户归集。试算平衡表用来比较借贷两方合计数。",
+    "tip": "如果整笔交易都漏记了，借贷仍可能相等。所以平衡只能说明通过了一项检查。",
+    "question": "一笔销售完全漏记，借贷合计还可能相等吗？",
+    "answer": "可能。两边都没有登记，差额仍为零。",
+    "id": "u1p16",
+    "exercises": [
+      "pq-0"
+    ]
+  },
+  {
+    "unit": 1,
+    "page": 17,
+    "zh": "财务报表",
+    "en": "Financial statements",
+    "definition": "Reports show how the business <strong>performed</strong> during a period and what it owns and owes at a point in time.",
+    "cn": "利润表说明一段期间赚了多少，资产负债表列出某一时点的资产、负债和所有者权益，现金流量表说明期间内现金的流入和流出。",
+    "tip": "读表前先找日期。“截至某日的一年”和“某日”回答的问题不同。",
+    "question": "要了解 6 月 30 日企业拥有多少资产，该看哪一张表？",
+    "answer": "看当天的资产负债表。",
+    "id": "u1p17",
+    "exercises": [
+      "ex-7"
+    ]
+  },
+  {
+    "unit": 2,
+    "page": 1,
+    "zh": "会计惯例导读",
+    "en": "Accounting conventions",
+    "definition": "A sale happens in April. The customer pays in May. <strong>Which month</strong> should show the revenue?",
+    "cn": "四月把书交给顾客，五月才收到钱。这笔收入应该算在哪个月？第二单元用一组记账规则回答这类问题。",
+    "tip": "先写下你直觉里的答案，读到第 15 页再回来检查。",
+    "question": "你会先确认哪两个日期？",
+    "answer": "确认何时赚得收入、何时收到现金，再看采用哪种会计基础。",
+    "id": "u2p01",
+    "exercises": []
+  },
+  {
+    "unit": 2,
+    "page": 2,
+    "zh": "本单元学什么",
+    "en": "Learning objectives",
+    "definition": "Start by naming the convention. Then <strong>apply it to a transaction</strong>.",
+    "cn": "先辨认情景涉及哪项惯例，再说明这项惯例怎样改变记录。",
+    "tip": "遇到“车值三万，实际买价两万”时，先找计量依据，再写入账金额。",
+    "question": "答情景题只写惯例名称够吗？",
+    "answer": "还要结合题中事实解释理由，并说明金额、时间或账户受到的影响。",
+    "id": "u2p02",
+    "exercises": []
+  },
+  {
+    "unit": 2,
+    "page": 3,
+    "zh": "惯例的含义",
+    "en": "What is a convention?",
+    "definition": "Accounting conventions are <strong>accepted practices</strong> used to prepare and present financial information.",
+    "cn": "会计惯例是行业逐渐形成并普遍采用的一套做法，指导财务信息的编制与呈现。",
+    "tip": "两个人处理同一笔销售时，有了共同的记录规则，数字才有比较的基础。",
+    "question": "为什么同一家店每个月要用相同的口径记账？",
+    "answer": "这样才能把真实的经营变化与记录方法造成的差异区分开。",
+    "id": "u2p03",
+    "exercises": [
+      "ex-12"
+    ]
+  },
+  {
+    "unit": 2,
+    "page": 4,
+    "zh": "九项惯例一览",
+    "en": "Nine accounting conventions",
+    "definition": "Ask <strong>whose transaction, at what value and in which period</strong>. Then check how the accounts are affected.",
+    "cn": "从归属、金额和时间三个问题入手，再检查涉及的账户。下方九项按讲义顺序排列，点名称就能去对应页。",
+    "tip": "同一道题可能同时涉及几项惯例。先找题目改变了哪个条件。",
+    "question": "老板给自己买衣服，却记到企业账上，先检查哪一项？",
+    "answer": "会计主体惯例。先判断这笔交易归谁。",
+    "id": "u2p04",
+    "exercises": [
+      "ex-13"
+    ]
+  },
+  {
+    "unit": 2,
+    "page": 5,
+    "zh": "货币计量",
+    "en": "Monetary unit",
+    "definition": "The examples in this course use the <strong>currency of the country of operation</strong>.",
+    "cn": "本课以经营地的货币作为统一计量单位。澳大利亚的例题使用澳元和分。",
+    "tip": "澳洲服装店收到一张人民币发票，不能把票面的数字直接加到澳元账簿里。",
+    "question": "一笔人民币采购和一笔澳元采购能直接相加吗？",
+    "answer": "先按题目给出的汇率换算成同一种货币，再汇总。",
+    "id": "u2p05",
+    "exercises": [
+      "ex-17"
+    ]
+  },
+  {
+    "unit": 2,
+    "page": 6,
+    "zh": "历史成本",
+    "en": "Historical cost",
+    "definition": "At acquisition, use the <strong>actual purchase price</strong> supported by the source document.",
+    "cn": "取得资产时，按有凭证支持的实际购买价格入账。",
+    "tip": "一辆估值 30,000 澳元的车以 20,000 澳元成交。按本题条件，入账金额取发票上的 20,000 澳元。",
+    "question": "朋友说这辆车值 30,000 澳元，为什么不按这个数记录？",
+    "answer": "本题按历史成本计量，成交价 20,000 澳元有凭证可核查。",
+    "id": "u2p06",
+    "exercises": [
+      "ex-14"
+    ]
+  },
+  {
+    "unit": 2,
+    "page": 7,
+    "zh": "会计主体",
+    "en": "Accounting entity",
+    "definition": "Keep the owner’s finances <strong>separate from the business</strong>. Record each event from the business’s point of view.",
+    "cn": "业主的个人财务与企业财务分开记录。判断一项资产属于谁，要站在企业的立场上看。",
+    "tip": "配套阅读第 2 页把现金 10,000、存货 16,000 和贷款 30,000 合计为资产 56,000。按所列项目，贷款属于负债，已列资产合计 26,000。这处数字需要向老师核对。",
+    "question": "老板个人的婚戒算书店资产吗？",
+    "answer": "不算。婚戒属于业主个人，企业没有因此取得资产。",
+    "id": "u2p07",
+    "exercises": [
+      "ex-10",
+      "qa-1",
+      "pq-2"
+    ],
+    "concept": 3
+  },
+  {
+    "unit": 2,
+    "page": 8,
+    "zh": "投入与提款",
+    "en": "Capital and drawings",
+    "definition": "Capital introduced by the owner <strong>increases equity</strong>. Drawings reduce equity.",
+    "cn": "业主向企业投入资本时，所有者权益增加。业主从企业取走现金供私人使用时，所有者权益减少。",
+    "tip": "老板从店里拿 200 澳元支付个人餐费，企业现金减少 200，提款增加 200，所有者权益净减少 200。",
+    "question": "业主私人提款能作为企业经营费用扣减利润吗？",
+    "answer": "不能。它是业主提款，直接减少所有者权益。",
+    "id": "u2p08",
+    "exercises": [
+      "ex-16",
+      "ex-18"
+    ]
+  },
+  {
+    "unit": 2,
+    "page": 9,
+    "zh": "持续经营",
+    "en": "Going concern",
+    "definition": "The continuity convention assumes the business will <strong>continue operating</strong> into the foreseeable future.",
+    "cn": "持续经营假设企业在可预见的未来继续经营。讲义也把它称作 continuity convention。",
+    "tip": "书店买书架是为了长期使用。没有清算迹象时，编报表无须假定明天就要把书架卖掉。",
+    "question": "这项假设能保证企业永远盈利吗？",
+    "answer": "不能。它说的是继续经营的前提，企业仍然可能亏损。",
+    "id": "u2p09",
+    "exercises": [
+      "qa-2"
+    ]
+  },
+  {
+    "unit": 2,
+    "page": 10,
+    "zh": "会计分期",
+    "en": "Accounting period",
+    "definition": "Divide the life of the business into <strong>regular reporting periods</strong> to measure performance.",
+    "cn": "企业可以持续经营，但经营成果要分期衡量。常见的报告期间为十二个月。",
+    "tip": "讲义用 2020 年 7 月 1 日到 2021 年 6 月 30 日举例。这一年跨了两个自然年。",
+    "question": "企业能持续经营，为什么还需要会计分期？",
+    "answer": "定期结算，才能及时衡量并比较不同期间的经营成果。",
+    "id": "u2p10",
+    "exercises": [
+      "ex-15",
+      "ex-20"
+    ],
+    "concept": 4
+  },
+  {
+    "unit": 2,
+    "page": 11,
+    "zh": "会计等式",
+    "en": "The accounting equation",
+    "definition": "Assets equal <strong>liabilities plus owner’s equity</strong>. The equation must stay in balance after every transaction.",
+    "cn": "企业的资产来自债权人和所有者两方。记录每笔交易后，等式左右都应保持相等。",
+    "tip": "业主投入 30,000 澳元，随后银行放款 40,000 澳元。企业取得现金 70,000，其中 40,000 来自负债。",
+    "question": "若资产 70,000，负债 40,000，所有者权益是多少？",
+    "answer": "70,000 − 40,000 = 30,000 澳元。",
+    "id": "u2p11",
+    "exercises": [
+      "ex-21"
+    ]
+  },
+  {
+    "unit": 2,
+    "page": 12,
+    "zh": "扩展会计等式",
+    "en": "The expanded equation",
+    "definition": "Revenue increases equity and expenses reduce it. Moving expenses to the left gives the <strong>expanded equation</strong>.",
+    "cn": "在本页的展开式中，收入增加权益，费用减少权益。把费用移到等式左侧，就得到讲义底部的写法。",
+    "tip": "这里的权益栏把单列的本期收入和费用排除在外，不能把已经包含利润的期末权益再加一遍利润。讲义说明第 3 周会展开讲解。",
+    "question": "本期收入 500、费用 120，没有其他权益变动，权益净增加多少？",
+    "answer": "500 − 120 = 380。",
+    "id": "u2p12",
+    "exercises": []
+  },
+  {
+    "unit": 2,
+    "page": 13,
+    "zh": "复式记账",
+    "en": "Double entry",
+    "definition": "Every transaction affects <strong>at least two accounts</strong>. The total on each side of the accounting equation must still agree.",
+    "cn": "一笔交易至少影响两个账户。观察每个账户的方向和金额，再检查会计等式。",
+    "tip": "讲义的例子是用 1,000 澳元现金购买办公家具。现金和家具都是资产，一减一增，资产总额不变。",
+    "question": "买家具后现金少了，为什么企业资产总额没有减少？",
+    "answer": "办公家具增加 1,000，现金减少 1,000。资产内部结构发生变化，合计净变化为零。",
+    "id": "u2p13",
+    "exercises": [
+      "ex-11"
+    ]
+  },
+  {
+    "unit": 2,
+    "page": 14,
+    "zh": "权责发生制",
+    "en": "Accrual accounting",
+    "definition": "Recognise revenue when it is <strong>earned</strong> and expenses when they are <strong>incurred</strong>.",
+    "cn": "收入在赚得时确认，费用在发生时确认。收付款时间可以与它们所属的期间不同。",
+    "tip": "八月卖出篮球，九月收到货款。八月确认销售收入和应收账款，九月收款时冲减应收账款。",
+    "question": "九月收款时再记一次销售收入，会有什么后果？",
+    "answer": "同一笔收入被确认两次，收入和利润会被高估。",
+    "id": "u2p14",
+    "exercises": [
+      "ex-25",
+      "pq-1"
+    ]
+  },
+  {
+    "unit": 2,
+    "page": 15,
+    "zh": "权责与现金制",
+    "en": "Accrual versus cash",
+    "definition": "Accrual accounting follows the <strong>earning date</strong>. Cash accounting follows the date cash changes hands.",
+    "cn": "先确定商品交付、收入赚得的日期，再确定实际收款的日期。切换下方两种口径，看看同一笔收入会落在哪个月。",
+    "tip": "练习册第 3 页的例子中，4 月 30 日赊销，5 月 31 日收款。两种口径下，这笔销售都只确认一次。",
+    "question": "将收款日期推迟到 6 月，哪种口径下确认收入的月份会改变？",
+    "answer": "现金制改为 6 月。权责发生制下，收入仍属于 4 月。",
+    "id": "u2p15",
+    "exercises": [
+      "ex-22",
+      "ex-23",
+      "ex-24"
+    ]
+  },
+  {
+    "unit": 2,
+    "page": 16,
+    "zh": "一致性",
+    "en": "Consistency",
+    "definition": "Apply accounting methods <strong>consistently across periods</strong>. A change needs a sound reason and an explanation.",
+    "cn": "同一企业跨期应保持会计方法一致。确需改变时，要有正当理由并说明变化。",
+    "tip": "一家店每年随意更换折旧方法，利润的波动可能来自算法变化，读者就很难比较经营成果。",
+    "question": "一致性意味着永远不能更换方法吗？",
+    "answer": "有充分理由时可以变更，需要说明理由和影响，维护可比性。",
+    "id": "u2p16",
+    "exercises": [
+      "ex-19"
+    ]
+  },
+  {
+    "unit": 2,
+    "page": 17,
+    "zh": "谨慎性",
+    "en": "Conservatism",
+    "definition": "Use <strong>caution under uncertainty</strong> to avoid overstating income or assets.",
+    "cn": "遇到不确定性时谨慎判断，留意过早确认收益或遗漏可能损失的风险。",
+    "tip": "顾客口头表示下月可能买一批书。店里还没有履约，不能把预期订单提前算作本月收入。",
+    "question": "谨慎性允许企业随意把利润做低吗？",
+    "answer": "不允许。需要根据证据作出审慎的估计，不能故意歪曲结果。",
+    "id": "u2p17",
+    "exercises": []
+  },
+  {
+    "unit": 2,
+    "page": 18,
+    "zh": "课前准备与下周安排",
+    "en": "Before the next class",
+    "definition": "Complete the assigned <strong>Unit 2 tutorial</strong> tasks before class. The next lecture covers double entry and transaction analysis.",
+    "cn": "先完成老师指定的 Unit 2 习题，保留不确定的地方。第 2 周讲复式记账与交易分析，第 3 周再进行对应的习题课。",
+    "tip": "先重做一次课堂疑问，再写下仍然卡住的那一步。练习册第 4 页配对题有两项都描述历史成本，缺少权责发生制对应项，建议带去课堂核对。",
+    "question": "下周上课前可以怎样检查自己是否掌握？",
+    "answer": "独立解释一笔赊销、一次业主提款和一笔购买资产，指出惯例、账户和确认时间。",
+    "id": "u2p18",
+    "exercises": []
+  }
+]

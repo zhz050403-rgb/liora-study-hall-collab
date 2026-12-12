@@ -1,0 +1,278 @@
+/* 专用于会计第一周，兼容原版和其他课程。 */
+#week-one {--ink:#142e45;--navy:#102e48;--muted:#586c79;--gold:#9b661b;--line:#e0e4e3;--cream:#f5f4ef;--pale:#e8efed;--jade:#226557;--paper:#fffefa;--serif:Georgia,"Songti SC","STSong","Noto Serif CJK SC",serif}
+#week-one * {box-sizing:border-box}
+#week-one {margin:0;background:var(--paper);color:var(--ink);font:15px/1.6 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif}
+#week-one button, #week-one input, #week-one textarea {font:inherit;color:inherit}
+#week-one button {cursor:pointer;border:0;background:none;border-radius:8px;padding:8px 13px;line-height:1.5;font-weight:520;min-height:40px}
+#week-one button:hover {background:#e9eeef}
+#week-one button:disabled {opacity:.38;cursor:default}
+#week-one button:focus-visible, #week-one input:focus-visible, #week-one textarea:focus-visible {outline:3px solid #b8873d;outline-offset:3px}
+#week-one h1, #week-one h2, #week-one h3, #week-one p {margin:0}
+#week-one b, #week-one strong, #week-one h2, #week-one h3 {font-weight:640}
+#week-one svg {vertical-align:middle}
+#week-one small, #week-one .muted {color:var(--muted)}
+#week-one [hidden] {display:none!important}
+#week-one .push {margin-left:auto}
+#week-one .shell {display:grid;grid-template-columns:282px minmax(0,1fr);max-width:1480px;margin:auto;min-height:calc(100dvh - 68px)}
+#week-one aside {background:#f4f5f1;padding:32px 20px 20px;border-right:1px solid var(--line)}
+#week-one .sinner {position:sticky;top:24px}
+#week-one .eyebrow {font:600 11px/1.5 -apple-system,sans-serif;letter-spacing:2.6px;color:var(--gold);text-transform:uppercase}
+#week-one .shead {padding:0 10px}
+#week-one .shead h2 {font:600 23px/1.5 var(--serif);margin:7px 0 1px}
+#week-one .shead small {font-size:13px}
+#week-one .find {position:relative;margin:22px 0 24px}
+#week-one .find input {border:1px solid #cbd4d7;border-radius:8px;background:var(--paper);padding:11px 11px 11px 38px;display:block;width:100%;font-size:14px;min-height:44px}
+#week-one .find svg {position:absolute;top:13px;left:12px;width:18px;color:var(--muted)}
+#week-one .toc-label {display:flex;justify-content:space-between;letter-spacing:.4px;font-size:12px;color:var(--muted);margin:14px 10px 8px}
+#week-one #toc button, #week-one .noteItem {width:100%;display:flex;text-align:left;align-items:center;gap:8px;min-height:42px;padding:9px 10px;font-size:14px;border-radius:6px}
+#week-one #toc button span, #week-one .noteItem span {flex:none;color:var(--muted);font-variant-numeric:tabular-nums;font-size:12px;width:41px;white-space:nowrap}
+#week-one #toc button.active {background:#dfebe7;color:#164d45;box-shadow:inset 3px 0 var(--jade);font-weight:660}
+#week-one #toc button.active span {color:var(--jade)}
+#week-one #toc em {margin-left:auto;color:#925620;font-style:normal;font-size:12px}
+#week-one #main {min-width:0;padding:0 clamp(22px,4vw,78px) 50px}
+#week-one .bar {display:flex;margin:0 auto;max-width:986px;justify-content:space-between;align-items:center;gap:16px;padding:18px 0;border-bottom:1px solid var(--line);flex-wrap:wrap}
+#week-one .group {display:flex;gap:4px;align-items:center}
+#week-one .group button {font-size:14px;font-weight:540;color:var(--muted)}
+#week-one .group button[aria-pressed=true] {color:var(--navy);font-weight:650;background:#e9eeef}
+#week-one .tools {margin-left:auto;display:flex;gap:12px;align-items:center}
+#week-one .tools button {font-size:14px;padding:8px 12px;border:1px solid #d8dfde;min-height:39px}
+#week-one .tools button.on, #week-one .on {background:#f6edda;color:#734609}
+#week-one .tiny {display:none}
+#week-one #reading {max-width:850px;margin:clamp(26px,5vh,60px) auto 0}
+#week-one .pagehead {display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+#week-one .pagehead .eyebrow {letter-spacing:2px}
+#week-one .rule {width:24px;height:1px;background:#caa973}
+#week-one .pagehead small {font-size:13px}
+#week-one .source {color:var(--jade);font-size:14px;min-height:36px;padding:4px 10px;background:#e9f1ed}
+#week-one .source:hover {background:#dcebe3}
+#week-one h1 {font:600 clamp(33px,3.5vw,54px)/1.16 var(--serif);letter-spacing:-1.2px;text-wrap:balance}
+#week-one .sub {font:600 23px/1.55 var(--serif);margin:5px 0 22px;color:#425d70}
+#week-one .def {font:normal clamp(19px,1.5vw,23px)/1.58 var(--serif);text-wrap:balance;max-width:69ch;color:#1e374b}
+#week-one .def strong {background:linear-gradient(transparent 68%,#f7e6bc 68%);font-weight:600}
+#week-one .cn {font-size:17px;line-height:1.86;margin-top:7px;color:#39546a}
+#week-one .diagram {display:grid;grid-template-columns:repeat(6,1fr);gap:12px;margin:27px 0 0;list-style:none;padding:0}
+#week-one .diagram li {position:relative;min-width:0;border-top:2px solid #9eb5bd;padding:12px 0 6px}
+#week-one .diagram li:nth-child(-n+2) {border-color:#c59956}
+#week-one .diagram li:nth-child(n+5) {border-color:#478474}
+#week-one .diagram li:after {position:absolute;content:'›';top:-17.5px;right:0;color:#536f7e;font-size:19px;background:var(--paper);width:11px;text-align:right}
+#week-one .diagram li:last-child:after {content:'↺';font-size:14px;top:-13px;width:18px}
+#week-one .diagram b {display:block;font-size:15px;line-height:1.27;letter-spacing:-.15px}
+#week-one .diagram small {display:block;margin-top:6px;font-size:14px}
+#week-one .diagram i {display:block;font:italic 18px var(--serif);color:#87632c;margin-bottom:8px}
+#week-one .note {padding:16px 22px;margin:26px 0;background:#f5f2e9;border-left:3px solid #c09756;border-radius:0 8px 8px 0}
+#week-one .note b {font-size:13px;color:#7f5725;letter-spacing:.4px}
+#week-one .note p {font-size:16px;line-height:1.72;margin-top:5px}
+#week-one .pagefoot {display:flex;align-items:center;gap:12px;margin:28px auto 0;padding-top:18px;border-top:1px solid var(--line);flex-wrap:wrap}
+#week-one .pagefoot small {font-size:13px}
+#week-one .primary {background:var(--navy);color:white;padding:12px 20px;min-height:46px}
+#week-one .primary:hover {background:#214969}
+#week-one .quiet {border:1px solid #cbd4d7;min-height:44px}
+#week-one .notearea {margin-top:20px}
+#week-one .notearea textarea, #week-one section textarea {display:block;width:100%;background:var(--paper);border:1px solid #c4d1d5;border-radius:8px;padding:13px;margin:12px 0}
+#week-one .recall {margin:28px auto 0;padding:20px 0 2px;border-top:1px solid var(--line)}
+#week-one .recall h2 {font-size:22px;margin:10px 0}
+#week-one .recall p {font-size:17px}
+#week-one .answer {background:#edf4ee;padding:20px;margin:14px 0;line-height:1.9;border-radius:9px}
+#week-one dialog {max-width:min(95vw,920px);width:100%;border:0;border-radius:16px;padding:24px;color:var(--ink);background:var(--paper)}
+#week-one dialog::backdrop {background:#10283fc2}
+#week-one dialog img {width:100%;display:block;margin:18px 0}
+#week-one dialog header {display:flex;align-items:center;justify-content:space-between}
+#week-one .enOnly .zh {display:none}
+#week-one .enOnly h1 {margin-bottom:23px}
+#week-one .scheme {display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+#week-one .sr {position:absolute;left:-5000px}
+#week-one #toc div {padding:9px 12px}
+#week-one .loose {font-size:13px;color:var(--muted);margin:12px 0}
+
+
+@media(min-width:1481px){
+#week-one .shell {border-inline:1px solid var(--line)}
+}
+
+
+@media(max-width:1080px){
+#week-one .shell {grid-template-columns:235px 1fr}
+#week-one aside {padding:24px 14px}
+#week-one .diagram {grid-template-columns:repeat(3,1fr)}
+#week-one .bar {gap:8px}
+#week-one .bar button {padding:7px 9px}
+#week-one .tools {gap:6px}
+}
+
+
+@media(max-width:800px){
+#week-one .shell {display:block}
+#week-one #main {padding:0 18px 35px}
+#week-one .tiny {display:inline-flex;border:1px solid #cbd4d7;align-items:center}
+#week-one aside {display:none;position:fixed;z-index:4;top:0;left:0;height:100dvh;width:min(92vw,380px);overflow:auto;padding:20px;box-shadow:0 0 0 100vmax #142e4594}
+#week-one aside.show {display:block}
+#week-one #reading {margin-top:24px}
+#week-one .sinner {position:static}
+#week-one .bar {padding:10px 0;gap:7px}
+#week-one .bar button, #week-one .tools button {min-height:40px;font-size:13px;padding:7px 9px}
+#week-one .bar .tools {margin-left:0;flex:1;justify-content:flex-end}
+#week-one .group {gap:1px}
+#week-one .pagehead {gap:8px}
+#week-one .pagehead .eyebrow {letter-spacing:1.2px}
+#week-one .pagehead small {font-size:12px}
+#week-one .pagehead .rule {display:none}
+#week-one .source {font-size:13px}
+#week-one .sub {font-size:20px;margin-bottom:14px}
+#week-one .def {line-height:1.45}
+#week-one .cn {font-size:16px}
+#week-one .note {margin-top:19px;padding:13px 14px}
+#week-one .note p {font-size:15px}
+#week-one .diagram {gap:10px;margin-top:19px}
+#week-one .diagram b {font-size:14px}
+#week-one .diagram i {font-size:16px}
+#week-one .diagram li {padding-top:8px}
+#week-one .diagram small {font-size:13px}
+#week-one .pagefoot {gap:7px;margin-top:17px}
+#week-one .pagefoot button {font-size:14px;padding-inline:10px}
+#week-one .pagefoot small {display:none}
+}
+
+
+@media(max-width:520px){
+#week-one .bar .tools {justify-content:space-between;flex-basis:100%}
+#week-one .tools button {flex:1}
+#week-one .bar .group {margin-left:auto}
+#week-one .pagehead .eyebrow {font-size:10px}
+#week-one .pagehead small {margin-right:auto}
+#week-one .pagehead .source {margin-left:0}
+#week-one .diagram b {font-size:13px}
+#week-one .def {font-size:20px}
+}
+
+
+@media(max-width:370px){
+#week-one .diagram {grid-template-columns:repeat(2,1fr)}
+#week-one .group button {padding-inline:7px}
+#week-one h1 {font-size:30px}
+}
+
+
+@media(min-width:801px) and (max-height:830px){
+#week-one .sinner {position:static}
+#week-one aside {padding-top:20px}
+#week-one #toc button {padding-block:7px;min-height:38px}
+#week-one .find {margin:16px 0}
+}
+
+
+@media(max-width:520px){
+#week-one .diagram b {overflow-wrap:break-word}
+}
+#weekHeader {display:none}
+.week-switch {font-size:14px; margin-bottom:12px;}
+.week-switch a {color:#18584b;padding:6px 0;display:inline-block}
+html:has(#week-one,#subject-room) {scroll-behavior:auto}
+body:has(#week-one,#subject-room) {margin:0;background:#fffefa;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;}
+body:has(#week-one,#subject-room) .ed-header {position:relative;z-index:3;background:#102e48;border-bottom:none;backdrop-filter:none;color:#faf7ec;}
+body:has(#week-one,#subject-room) .ed-header-inner {box-sizing:border-box;display:flex;align-items:center;gap:22px;min-height:66px;max-width:1480px;margin:auto;padding:8px clamp(20px,3.1vw,60px)}
+body:has(#week-one,#subject-room) .ed-brand {display:inline-flex;gap:10px;align-items:center;color:#fffaf2;font:600 18px Georgia,"Songti SC",serif;text-decoration:none}
+body:has(#week-one,#subject-room) .ed-crest {background:none;border:none;box-shadow:none;width:32px;height:37px;color:#cfad67}
+body:has(#week-one,#subject-room) #weekHeader {align-items:center;display:flex;flex:1;gap:12px}
+#weekHeader span {margin-right:auto;border-left:1px solid #486074;padding:1px 0 1px 22px;color:#e1e6e9;font-size:14px}
+#weekHeader button {cursor:pointer;background:none;color:#f8f5e9;font:500 14px/1.5 -apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif;min-height:38px;border:0;padding:6px;border-radius:6px}
+#weekHeader button:hover {background:#264861}
+body:has(#week-one,#subject-room) :is(.ed-search-wrap,.ed-nav),body:has(#week-one,#subject-room):not(.show-week-tools) #lh-dock {display:none!important}
+body:has(#week-one,#subject-room) #edSyncChip {margin-left:auto}
+body:has(#week-one,#subject-room) #edSyncChip .ed-user-name {max-width:110px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+body:has(#week-one,#subject-room) #app {margin:auto;max-width:none;padding:0}
+#week-one #main {min-width:0}
+#week-one .sinner {display:flex;flex-direction:column;max-height:calc(100dvh - 105px);min-height:430px;top:22px}
+#week-one aside {padding-top:22px}
+#week-one #units {margin-top:8px;gap:6px}
+#week-one #units button {min-height:32px;font-size:13px;padding:4px 12px}
+#week-one #units [aria-pressed=true] {background:#dce6e7}
+#week-one .find {margin:14px 0 3px}
+#week-one #toc {position:relative;overflow:auto;scrollbar-width:thin;scrollbar-color:#c5d1ce transparent;overscroll-behavior:contain}
+#week-one #toc button {padding-block:7px;min-height:38px}
+#week-one #toc button span {width:auto;min-width:30px}
+#week-one #toc button em {flex:none}
+#week-one .weekLink {display:flex;justify-content:space-between;border-top:1px solid #d9e0da;border-radius:0;color:var(--jade);margin-top:12px;padding:13px 10px 0;font-size:14px;text-align:left}
+#week-one .pagehead {background:none;border:none;padding:0;position:static}
+#week-one #reading:focus {outline:none}
+#week-one .diagram button {padding:0;display:block;width:100%;border-radius:5px;text-align:left;height:100%;align-content:start}
+#week-one .diagram button[aria-pressed=true] {color:var(--jade);background:#e8efed;box-shadow:0 0 0 4px #e8efed}
+#week-one .diagram button:hover {background:#e8efed}
+#week-one .concepts,#week-one .dates {display:flex;gap:12px;flex-wrap:wrap;margin-top:24px}
+#week-one .concepts>* ,#week-one .dates>div {flex:1 1 110px;border-top:2px solid #a1b7c0;padding:12px 0;font-size:15px;text-align:left;border-radius:0}
+#week-one .concepts small,#week-one .dates small {display:block;font-size:14px;margin-top:6px}
+#week-one .concepts.nine {display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+#week-one .concepts.nine i {font:italic 15px Georgia,serif;color:var(--gold)}
+#week-one .equation {margin-top:28px;border:1px solid #dbe4df;border-radius:10px;text-align:center;padding:24px;color:var(--jade);font:600 clamp(20px,2.2vw,30px)/1.65 var(--serif);background:#f3f7f5}
+#week-one .equation small {font-size:16px}
+#week-one .timeline {padding:20px 0 0}
+#week-one .dates {margin-top:16px}
+#week-one .dates .chosen {border-color:var(--jade);color:var(--jade);background:#ecf3ef;padding-inline:12px}
+#week-one .supplement {display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:8px 18px;margin:20px 0 0}
+#week-one .supplement>* {font-size:13px;color:var(--muted);padding:6px 2px;cursor:pointer;text-decoration:none}
+#week-one .supplement>*:hover,#week-one .file:hover {text-decoration:underline}
+#week-one dialog {position:fixed;margin:auto;max-height:90dvh;overscroll-behavior:contain;box-shadow:0 20px 65px #0b203333}
+#week-one dialog header {position:sticky;top:-24px;background:var(--paper);padding:10px 0;border-bottom:1px solid var(--line);z-index:1;margin-bottom:18px}
+#week-one #sheet {overflow-wrap:anywhere}
+#week-one .noteItem {padding:13px 7px;border-bottom:1px solid var(--line);border-radius:0;line-height:1.7}
+#week-one .noteItem b {white-space:nowrap}
+#week-one .noteItem span {width:58px}
+#week-one .resources h3 {margin:20px 0 10px;font-size:18px}
+#week-one .resources label {display:flex;align-items:baseline;gap:10px;padding:8px;cursor:pointer}
+#week-one .resources input {accent-color:#225c50;flex:none;width:17px;height:17px}
+#week-one .file {display:block;color:var(--jade);text-decoration:none;margin:14px 0}
+#week-one .resources #weekDone {margin-top:16px}
+#week-one .answer,#week-one .prompt {overflow:auto;line-height:1.8;overflow-wrap:anywhere}
+#week-one table {border-collapse:collapse;width:100%;font-size:14px}
+#week-one :is(td,th) {padding:8px;border:1px solid #c6d7d2}
+#week-one .answer svg {max-width:100%;height:auto}
+#week-one .recall .prep-qa-en {font:21px/1.55 var(--serif)}
+#week-one .recall .prep-qa-zh {margin-top:8px}
+#week-one .recall .prep-qa-pt {margin-top:14px}
+#week-one #ans,#week-one #note {font-size:16px}
+#week-one .enOnly .zh {display:none}
+#week-one .enOnly .diagram button {min-height:72px}
+@media(max-width:1000px){
+  body:has(#week-one,#subject-room) .ed-header-inner {gap:12px;padding-inline:18px}
+  #weekHeader span {display:none}
+  body:has(#week-one,#subject-room) #weekHeader {justify-content:flex-end}
+}
+@media(max-width:800px){
+  body:has(#week-one,#subject-room) .ed-header-inner {min-height:56px;flex-wrap:nowrap;gap:9px;padding:6px 12px}
+  body:has(#week-one,#subject-room) .ed-brand {font-size:15px}
+  body:has(#week-one,#subject-room) .ed-crest {width:26px;height:30px}
+  #week-one #side {z-index:10}
+  #week-one .sinner {max-height:calc(100dvh - 54px);min-height:0}
+  #week-one .concepts.nine {grid-template-columns:repeat(2,minmax(0,1fr))}
+  #week-one .find input {font-size:16px}
+  #week-one .weekLink {margin-top:6px}
+  #week-one #reading h1 {font-size:clamp(30px,7.8vw,40px);line-height:1.12;letter-spacing:-.6px}
+  #week-one .supplement {gap:3px 12px;justify-content:flex-start;margin-top:12px}
+  #week-one dialog {padding:16px}
+  #week-one dialog header {top:-16px}
+  #week-one .diagram b {overflow-wrap:anywhere}
+}
+@media(max-width:630px){
+  body:has(#week-one,#subject-room) .ed-brand span:last-child {display:none}
+  body:has(#week-one,#subject-room) #weekHeader {justify-content:flex-start;gap:4px}
+  body:has(#week-one,#subject-room) #edSyncChip {font-size:11px;max-width:60vw}
+  body:has(#week-one,#subject-room) #edSyncChip .ed-user-name {max-width:56px}
+  #weekHeader button {font-size:13px;white-space:nowrap;padding:4px}
+}
+@media(max-width:379px){
+  body:has(#week-one,#subject-room) .ed-header-inner {gap:5px;padding-inline:7px}
+  body:has(#week-one,#subject-room) #edSyncChip {max-width:55vw;gap:4px!important}
+  body:has(#week-one,#subject-room) #edSyncChip .ed-user-name {max-width:40px}
+  #week-one .pagehead small {display:none}
+  #week-one .pagehead .source {margin-left:auto}
+}
+
+
+#week-one .diagram button { display:flex; flex-direction:column; justify-content:flex-start; align-items:flex-start; }
+#week-one .diagram b { min-height:2.54em; }
+#week-one #toc { margin-bottom:auto; }
+@media(max-width:630px) {
+  body:has(#week-one,#subject-room) #edSyncChip .ed-user-name { max-width:74px; }
+}
+@media(max-width:379px) {
+  body:has(#week-one,#subject-room) #edSyncChip .ed-user-name { max-width:40px; }
+}

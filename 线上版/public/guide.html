@@ -6,7 +6,7 @@
   <title>全站功能图文操作指南 · Liora 的学习小屋</title>
   <link rel="icon" href="favicon.ico?v=20261106-crest1" sizes="any">
   <link rel="stylesheet" href="styles/theme.css?v=20261122-v4">
-  <link rel="stylesheet" href="styles/editorial.css?v=20261211-v27">
+  <link rel="stylesheet" href="styles/editorial.css?v=20261211-v30">
   <link rel="stylesheet" href="styles/study-hub.css?v=20261122-v4">
   <style>
     body { margin: 0; background: #f6f8fb; font-family: var(--sans); color: var(--ink); line-height: 1.95; letter-spacing: 0.02em; }
@@ -141,11 +141,11 @@
         <div class="g-grid">
           <div class="g-mini">
             <h4>📝 新同学如何注册</h4>
-            <p>打开登录页底部「去注册」或访问 <code>/__register</code>，只需填写<b>用户名 + 密码</b>提交即可（无需手机号或邮箱）。提交后需等待管理员在后台点「同意通过」即可登录。</p>
+            <p>打开登录页底部「去注册」或访问 <code>/__register</code>，只需填写<b>用户名 + 密码</b>提交即可（无需手机号或邮箱）。注册成功即可进入。</p>
           </div>
           <div class="g-mini">
-            <h4>🔒 100% 严格数据隔离</h4>
-            <p>每个账号的<b>课程打卡进度、4 色高光批注、错题本、闪卡掌握度、今日任务、番茄钟记录</b>均按账号独立存放在云端，换电脑或手机登录自动同步，账号间完全互不可见。</p>
+            <h4>🔒 记录保存范围</h4>
+            <p>每个账号的<b>课程打卡进度、4 色高光批注、错题本、闪卡掌握度、今日任务、番茄钟记录</b>按账号保存在云端。管理员可以查看学习记录。英语工作台与独立待办另存于本机，旧版归属不明的数据不会自动导入。</p>
           </div>
           <div class="g-mini">
             <h4>🚪 退出与切换账号</h4>
@@ -242,7 +242,7 @@
     <!-- 5. 全站 4 色荧光笔高光 -->
     <details class="g-sec" id="g-5">
       <summary>
-        <span class="g-sec-title"><span class="g-num">05</span>全站 4 色荧光笔永久高光 &amp; 高光集</span>
+        <span class="g-sec-title"><span class="g-num">05</span>全站 4 色荧光笔高光 &amp; 高光集</span>
         <span class="ed-badge">全站任意页面通用</span>
       </summary>
       <div class="g-body">
@@ -252,7 +252,7 @@
               <li>🟡 <b>重点黄</b>（高频必背） · 🟢 <b>掌握绿</b>（已理解） · 🔵 <b>英文蓝</b>（地道英文句） · 🩷 <b>易错粉</b>（易扣分陷阱） · 📝 <b>写批注</b></li>
             </ul>
           </li>
-          <li><b>跨设备永久还原</b>：高光实时同步到你的专属云端账号，刷新网页或换设备登录后自动精准还原在原文上。</li>
+          <li><b>跨设备查看</b>：同步成功后可以在高光集查看。原文变动可能影响标注位置。</li>
           <li><b>点击改色 / 写批注 / 擦除</b>：点击任意已画好的高光，即可切换颜色、补充或修改批注，或一键擦除；鼠标悬停在带 📝 的高光上可直接预览批注。</li>
           <li><b>高光总目录（顶栏「高光集」）</b>：按<b>颜色</b>和<b>学科</b>筛选集中复习，支持一键打印，点 <b><code>📍 回到原文定位 →</code></b> 自动跳回对应原文并闪烁高亮提醒。</li>
         </ul>
@@ -346,11 +346,11 @@
           </div>
           <div class="g-mini">
             <h4>💾 个人数据备份</h4>
-            <p>一键导出你的全站进度、4 色高光、错题本、闪卡与成绩为 <code>.json</code> 文件，随时可无损恢复。</p>
+            <p>云端备份包含进度、预习、批注、错题、闪卡、专注与成绩。可预览同账号备份后分区恢复。英语工作台请单独在设置里导出。</p>
           </div>
           <div class="g-mini">
             <h4>🛡️ 管理员控制台（仅管理员可见）</h4>
-            <p>管理员登录后顶栏出现「🛡️ 管理员」：可审批新注册账号、实时查看每位学员的学习进度与高光数、逐人开关「课外拓展」等模块权限、重置密码、停用或删除账号。</p>
+            <p>管理员登录后顶栏出现「🛡️ 管理员」：可以查看学员的学习进度、近期标注与成绩记录、逐人开关「课外拓展」等模块权限、重置密码、停用或删除账号。</p>
           </div>
         </div>
       </div>
@@ -390,7 +390,8 @@
     document.addEventListener('keydown', function (ev) { if (ev.key === 'Escape') lb.classList.remove('open'); });
   })();
   </script>
-  <script src="app/subpage-header.js?v=20261210-v24"></script>
-  <script src="app/highlighter.js?v=20261123-v10"></script>
+  <script src="app/subpage-header.js?v=20261211-v30"></script>
+  <script src="app/learning-session.js?v=20261211-v30"></script>
+<script src="app/highlighter.js?v=20261211-v30"></script>
 </body>
 </html>

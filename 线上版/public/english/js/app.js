@@ -574,7 +574,11 @@ async function testConnection() {
 
 function exportData() {
   try {
-    const blob = new Blob([JSON.stringify(Store.data, null, 2)], { type: 'application/json' });
+    window.LioraSession.check();
+    const {ttsRate,markSavedWords,hoverLookup} = Store.data.settings;
+    const data = {...Store.data,settings:{ttsRate,markSavedWords,hoverLookup}};
+    const backup = {schema:'english:2',uid:window.LioraSession.uid,data};
+    const blob = new Blob([JSON.stringify(backup, null, 2)], { type: 'application/json' });
     const a = document.createElement('a');
     a.href = URL.createObjectURL(blob);
     a.download = 'liora-english-backup-' + todayStr() + '.json';
@@ -591,10 +595,23 @@ function importDataFile(file) {
   const reader = new FileReader();
   reader.onload = () => {
     try {
-      const data = JSON.parse(reader.result);
-      if (!data || typeof data !== 'object' || !data.settings) throw new Error('bad format');
-      Store.data = Object.assign(Store.defaults(), data);
-      Store.save();
+      const backup = JSON.parse(reader.result);
+      window.LioraSession.check();
+      if (backup?.schema !== 'english:2' || backup.uid !== window.LioraSession.uid) {
+        return toast('无法确认是当前账号的英语备份，未改动任何记录', true);
+      }
+      const data = backup.data, defaults = Store.defaults();
+      if (data?.v !== 1 || !data.settings) throw new Error('format');
+      for (const [key,value] of Object.entries(defaults)) {
+        if (!value || typeof value !== 'object') continue;
+        if (!data[key] || typeof data[key] !== 'object' || Array.isArray(value) !== Array.isArray(data[key])) throw new Error('format');
+      }
+      if (!confirm('将替换当前账号在本机的英语记录。文章 ' + Store.data.articles.length + ' → ' + data.articles.length +
+        '，生词 ' + Store.data.vocab.length + ' → ' + data.vocab.length + '。请先备份，确认覆盖？')) return;
+      const before = Store.data;
+      const {ttsRate,markSavedWords,hoverLookup} = data.settings;
+      Store.data = {...data, settings:{...before.settings,ttsRate,markSavedWords,hoverLookup}};
+      if (!Store.save()) { Store.data = before; return; }
       toast('导入成功');
       renderView();
     } catch (e) { toast('文件格式不正确，导入失败', true); }
