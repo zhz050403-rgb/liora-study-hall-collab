@@ -275,7 +275,7 @@
     return ({economics:economyScene,mathematics:mathScene,computing:computerScene,accounting:accountingScene,english:englishScene,
       extracurricular:model=>`<div class="r-proof"><h3>${esc(model.ask)}</h3><p>${esc(model.demo)}</p></div>`})[cid](m,s);
   }
-  function render(cid,m,s,entry) {
+  function render(cid,m,s,entry,solution) {
     let visual='',lead='',actions='',hint='',ask=m.ask,answer='',placeholder='写下你的解释',prompt='',before='',after='',tools='';
     const text=entry.answer||'';
     switch(cid){
@@ -329,6 +329,14 @@
         visual='案例线索';actions='分析记录';ask='对照上面的记录，你的结论是什么？';
         after=m.fields.map((t,i)=>form(s,'field'+i,t,'填写案例信息',120)).join('');
         answer='回到本模块的原文和条件，为你的结论逐项寻找依据，列出尚未解决的问题。';
+    }
+    if(solution?.en){
+      const pair=window.LioraAnswers;
+      if(cid==='mathematics')answer=pair.plain(solution.en,m.check,tex(m.line1)+tex(m.line2));
+      else if(cid==='accounting')answer=pair.plain(solution.en,m.check,m.type==='journal'?table(['Account · 账户','Debit · 借方','Credit · 贷方'],[[m.left,m.value,''],[m.right,'',m.value]]):'');
+      else if(cid==='english')answer=pair.plain(m.answer,solution.zh,chain(m.chain));
+      else if(cid==='economics')answer=pair.plain(solution.en,m.answer,chain(m.chain));
+      else answer=pair.plain(solution.en,solution.zh);
     }
     const validateButton='<button class="r-solid" data-validate>核对结果</button><div id="r-feedback" role="status"></div>';
     if(cid==='mathematics')tools+=validateButton;

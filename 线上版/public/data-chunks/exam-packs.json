@@ -1,5 +1,5 @@
 {
-  "version": "20261122-v1",
+  "version": "20261212-v34",
   "note": "以下题目为基于 UNSW 2026 五科课程范围与个人高频薄弱点编写的巩固练习题（sourceType: practice_pack），与会计 U1–U6 官方 PDF 引文题库严格区分。",
   "packs": [
     {
@@ -19,7 +19,8 @@
           ],
           "answer": 1,
           "explanation": "记错科目但借贷金额相等（Error of Principle / Commission）不会破坏试算表借贷平衡；单边过账、金额不等或加总错才会导致不平。",
-          "errorTag": "试算表局限"
+          "errorTag": "试算表局限",
+          "explanationEn": "Posting to the wrong account can leave total debits equal to total credits. Posting on one side only, posting unequal amounts or adding a column incorrectly creates a difference."
         },
         {
           "id": "ep-acc-2",
@@ -33,7 +34,8 @@
           ],
           "answer": 1,
           "explanation": "必须先扣退货：$7,200 − $200 = $7,000，再算 1% 现金折扣 = $70，实际收到现金 = $7,000 − $70 = $6,930。",
-          "errorTag": "折扣基数"
+          "errorTag": "折扣基数",
+          "explanationEn": "Deduct returns first. The amount owed is $7,200 − $200 = $7,000. The 1% discount is $70, so the business receives $6,930."
         },
         {
           "id": "ep-acc-3",
@@ -47,7 +49,8 @@
           ],
           "answer": 1,
           "explanation": "5 月 1 日到 6 月 30 日共耗用 2 个月：$8,000 × (2/8) = $2,000 转为当期 Rent Expense，同时冲减资产 Prepaid Rent。",
-          "errorTag": "跨期调整"
+          "errorTag": "跨期调整",
+          "explanationEn": "Two of the eight months have elapsed by 30 June. Debit Rent Expense and credit Prepaid Rent by $8,000 × 2/8 = $2,000."
         },
         {
           "id": "ep-acc-4",
@@ -61,7 +64,8 @@
           ],
           "answer": 2,
           "explanation": "Accumulated Depreciation 是资产备抵账户（Contra-Asset），列在对应非流动资产原值下方作扣减以得出 Carrying Amount（账面净值）。",
-          "errorTag": "报表分类"
+          "errorTag": "报表分类",
+          "explanationEn": "Accumulated Depreciation is a contra-asset. Deduct it from the cost of the related non-current asset to find its carrying amount."
         },
         {
           "id": "ep-acc-5",
@@ -75,7 +79,8 @@
           ],
           "answer": 2,
           "explanation": "Quick Assets = $50,000 − $15,000 − $5,000 = $30,000；Quick Ratio = $30,000 ÷ $20,000 = 1.50 : 1。",
-          "errorTag": "财务比率"
+          "errorTag": "财务比率",
+          "explanationEn": "Quick assets = $50,000 − $15,000 − $5,000 = $30,000. The quick ratio is $30,000 ÷ $20,000 = 1.50 : 1."
         },
         {
           "id": "ep-acc-6",
@@ -89,7 +94,8 @@
           ],
           "answer": 1,
           "explanation": "购置或处置长期资产（如设备、房产）属于 Investing Activities（投资活动现金流）。",
-          "errorTag": "现金流分类"
+          "errorTag": "现金流分类",
+          "explanationEn": "Cash paid for or received from the disposal of long-term assets such as equipment or property belongs to investing activities."
         }
       ]
     },
@@ -110,7 +116,8 @@
           ],
           "answer": 1,
           "explanation": "核心因果链：resources are not equally suited to producing both goods → increasing opportunity cost → bowed-out PPC。",
-          "errorTag": "PPC因果链"
+          "errorTag": "PPC因果链",
+          "explanationEn": "Resources differ in their suitability for the two goods. Shifting more resources raises opportunity cost, so the PPC bows outwards."
         },
         {
           "id": "ep-eco-2",
@@ -124,7 +131,8 @@
           ],
           "answer": 0,
           "explanation": "|PED| = 0.4 < 1 属于缺乏弹性（inelastic），涨价带来价格上升比例大于销量下降比例，因此总收益 TR 上升。",
-          "errorTag": "弹性与收益"
+          "errorTag": "弹性与收益",
+          "explanationEn": "Absolute PED is 0.4, below one. Demand is inelastic, so the percentage fall in quantity is smaller than the percentage price increase. Total revenue rises."
         },
         {
           "id": "ep-eco-3",
@@ -138,7 +146,8 @@
           ],
           "answer": 0,
           "explanation": "负生产外部性使社会边际成本高于私人边际成本（MSC > MPC），市场产量高于社会最优产量，产生无谓损失 DWL。",
-          "errorTag": "外部性"
+          "errorTag": "外部性",
+          "explanationEn": "A negative production externality makes marginal social cost exceed marginal private cost. Market output exceeds the social optimum, creating a deadweight loss."
         },
         {
           "id": "ep-eco-4",
@@ -152,7 +161,8 @@
           ],
           "answer": 2,
           "explanation": "退出后劳动力变为 990、失业变为 40，失业率 = 40/990 ≈ 4.04%。失业率下降是因为分子分母同减，不代表就业好转！",
-          "errorTag": "失业率口径"
+          "errorTag": "失业率口径",
+          "explanationEn": "After withdrawal, 40 people are unemployed in a labour force of 990. The rate falls to 40/990 ≈ 4.04% even though employment has not risen."
         },
         {
           "id": "ep-eco-5",
@@ -166,7 +176,8 @@
           ],
           "answer": 1,
           "explanation": "能源成本飙升推高企业生产成本，导致短期总供给 SRAS 左移，出现产出下降与物价上升（成本推动型通胀/滞胀风险）。",
-          "errorTag": "AD-AS模型"
+          "errorTag": "AD-AS模型",
+          "explanationEn": "Higher energy costs shift short-run aggregate supply to the left. Output falls and the price level rises, creating cost-push inflation and a risk of stagflation."
         }
       ]
     },
@@ -187,7 +198,8 @@
           ],
           "answer": 1,
           "explanation": "合并得 (x−1)(x+1)=2³=8 → x²=9 → x=±3。检验定义域需 x−1>0 且 x+1>0 即 x>1，排除非法根 x=−3，仅 x=3（典型 E03 考点）。",
-          "errorTag": "E03定义域"
+          "errorTag": "E03定义域",
+          "explanationEn": "Combine the logarithms to obtain (x−1)(x+1) = 2³ = 8, so x² = 9. Both logarithms require positive arguments, hence x > 1. Reject −3 and keep x = 3."
         },
         {
           "id": "ep-math-2",
@@ -201,7 +213,8 @@
           ],
           "answer": 2,
           "explanation": "直接积分 ∫₋₂² x dx = 0 会正负抵消！必须按零点 x=0 分段：|∫₋₂⁰ x dx| + ∫₀² x dx = 2 + 2 = 4。",
-          "errorTag": "定积分面积"
+          "errorTag": "定积分面积",
+          "explanationEn": "The signed integral from −2 to 2 is zero because the two halves cancel. Split at x = 0 and take the absolute area of each half. Total area = 2 + 2 = 4."
         },
         {
           "id": "ep-math-3",
@@ -215,7 +228,8 @@
           ],
           "answer": 1,
           "explanation": "无穷等比级数收敛充要条件是严格满足 |r| < 1（即 −1 < r < 1）；r = ±1 均发散。",
-          "errorTag": "级数收敛条件"
+          "errorTag": "级数收敛条件",
+          "explanationEn": "For a non-zero initial term, an infinite geometric series converges exactly when |r| < 1. Both r = 1 and r = −1 give divergent series."
         },
         {
           "id": "ep-math-4",
@@ -229,7 +243,8 @@
           ],
           "answer": 1,
           "explanation": "E(X) = np = 20；Var(X) = np(1−p) = 100×0.2×0.8 = 16；SD(X) = √16 = 4（注意别漏开根号！）。",
-          "errorTag": "方差与标准差"
+          "errorTag": "方差与标准差",
+          "explanationEn": "Var(X) = np(1−p) = 100 × 0.2 × 0.8 = 16. The standard deviation is √16 = 4."
         },
         {
           "id": "ep-math-5",
@@ -243,7 +258,8 @@
           ],
           "answer": 1,
           "explanation": "真数 −x > 0 得定义域 x < 0，是 y = ln(x) 关于 y 轴对称的图像，x 截距为 (−1, 0)，渐近线 x = 0（典型 E02 错题）。",
-          "errorTag": "E02图像变换"
+          "errorTag": "E02图像变换",
+          "explanationEn": "The argument must satisfy −x > 0, so x < 0. Reflect y = ln(x) across the y-axis. The intercept is (−1, 0) and the vertical asymptote is x = 0."
         }
       ]
     },
@@ -264,7 +280,8 @@
           ],
           "answer": 1,
           "explanation": "B2 为相对引用随行变为 B5，$E$1 锁定行列保持不变。",
-          "errorTag": "绝对引用"
+          "errorTag": "绝对引用",
+          "explanationEn": "The relative reference B2 changes to B5 when copied down three rows. Both the column and row in $E$1 stay fixed."
         },
         {
           "id": "ep-comp-2",
@@ -278,7 +295,8 @@
           ],
           "answer": 1,
           "explanation": "AND 里每个参数必须是完整比较式，且返回文本 Pass/Fail 必须加英文双引号。",
-          "errorTag": "IF/AND语法"
+          "errorTag": "IF/AND语法",
+          "explanationEn": "Each AND argument must evaluate to a logical value. Put the text strings \"Pass\" and \"Fail\" in double quotation marks."
         },
         {
           "id": "ep-comp-3",
@@ -292,7 +310,8 @@
           ],
           "answer": 1,
           "explanation": "XLOOKUP 第 4 参数是 [if_not_found]，找不到时返回友好文案而非 #N/A 报错。",
-          "errorTag": "XLOOKUP参数"
+          "errorTag": "XLOOKUP参数",
+          "explanationEn": "The fourth argument of XLOOKUP is [if_not_found]. It supplies a message when no match is found, avoiding #N/A."
         },
         {
           "id": "ep-comp-4",
@@ -306,7 +325,8 @@
           ],
           "answer": 1,
           "explanation": "SUMIFS 的第一个参数永远是 sum_range（求和区域 C2:C50），与单条件 SUMIF 正好相反！",
-          "errorTag": "SUMIFS顺序"
+          "errorTag": "SUMIFS顺序",
+          "explanationEn": "SUMIFS takes the sum range C2:C50 first. In SUMIF the optional sum range comes after the condition."
         },
         {
           "id": "ep-comp-5",
@@ -320,7 +340,8 @@
           ],
           "answer": 1,
           "explanation": "页面方向与独立页眉都按 Section（节）控制，必须插 Section Break 并取消 Link to Previous。",
-          "errorTag": "Word分节"
+          "errorTag": "Word分节",
+          "explanationEn": "Orientation and headers can vary by section. Insert a section break and turn off Link to Previous for the new header."
         }
       ]
     },
@@ -341,7 +362,8 @@
           ],
           "answer": 2,
           "explanation": "原文用 may（可能）和 also（因素之一），只有选项 C 保留了限定语气；A/B 犯了绝对化（sole/definitely）错误，D 与原文矛盾。",
-          "errorTag": "推断过度绝对"
+          "errorTag": "推断过度绝对",
+          "explanationEn": "Only C preserves both qualifications, “may” and “also”. A and B overstate the claim, while D contradicts it."
         },
         {
           "id": "ep-eng-2",
@@ -355,7 +377,8 @@
           ],
           "answer": 1,
           "explanation": "学术写作使用 may / tend to / is likely to 等模糊限制语，并限定条件（frequent unguided reliance），避免 always / every / obviously。",
-          "errorTag": "模糊限制语"
+          "errorTag": "模糊限制语",
+          "explanationEn": "Use “may”, “tend to” or “is likely to” and specify the condition of frequent unguided reliance. Avoid universal claims such as “always” or “every”."
         },
         {
           "id": "ep-eng-3",
@@ -369,7 +392,8 @@
           ],
           "answer": 1,
           "explanation": "把动词短语 expanded rapidly 名词化为 the rapid expansion of cities，became less affordable 转为 reduced housing affordability，句式更紧凑客观。",
-          "errorTag": "名词化"
+          "errorTag": "名词化",
+          "explanationEn": "Nominalise “expanded rapidly” as “the rapid expansion of cities” and “became less affordable” as “reduced housing affordability”."
         },
         {
           "id": "ep-eng-4",
@@ -383,7 +407,8 @@
           ],
           "answer": 2,
           "explanation": "contend / claim 表达「声称/主张」且保留审慎距离，适用于尚有争议或证据不足的观点；prove / confirm 则表示高度确信。",
-          "errorTag": "转述动词"
+          "errorTag": "转述动词",
+          "explanationEn": "“Contend” and “claim” attribute a position to its author while leaving room for disagreement. “Prove” and “confirm” imply stronger evidence."
         },
         {
           "id": "ep-eng-5",
@@ -396,8 +421,9 @@
             "Only a minor formatting error with no penalty."
           ],
           "answer": 2,
-          "explanation": "UNSW 明确规定：未经授权使用 AI 生成/润色/翻译作业，或未按要求披露（undisclosed AI use），均构成学术不端（academic misconduct），与 Turnitin 查重率无关。",
-          "errorTag": "学术诚信红线"
+          "explanation": "按题设的考核要求，先确认允许哪些辅助工具、怎样披露使用情况。未经授权或未按要求披露可能违反规定，查重率不能代替这项判断。",
+          "errorTag": "学术诚信红线",
+          "explanationEn": "Follow the assessment’s rules on permission and disclosure. Unauthorised or undisclosed AI use can breach those rules regardless of a similarity score."
         },
         {
           "id": "ep-eng-6",
@@ -411,7 +437,8 @@
           ],
           "answer": 1,
           "explanation": "Because of / Due to 后必须接名词短语（rapid urban population growth），不能接完整从句；result from 表示「由……导致（果在前、因在后）」，C 把因果写反了；because 后须接从句。",
-          "errorTag": "因果句法"
+          "errorTag": "因果句法",
+          "explanationEn": "“Because of” and “due to” take a noun phrase such as “rapid urban population growth”. “Because” takes a clause. “Result from” places the effect first, so C reverses the intended relationship."
         },
         {
           "id": "ep-eng-7",
@@ -425,7 +452,8 @@
           ],
           "answer": 1,
           "explanation": "同行评审（peer-reviewed）的权威医学/气候期刊近期论文在 Currency（时效）、Relevance（相关）、Authority（权威）、Accuracy（准确）与 Purpose（客观学术目的）五项均最高。",
-          "errorTag": "信源评估 CRRAAP"
+          "errorTag": "信源评估 CRRAAP",
+          "explanationEn": "Among these options, the recent peer-reviewed paper best meets the criteria of currency, relevance, authority, accuracy and academic purpose."
         },
         {
           "id": "ep-eng-8",
@@ -439,7 +467,8 @@
           ],
           "answer": 1,
           "explanation": "Black Box（黑箱问题）指深度神经网络内部决策过程不透明、人类难以解释其为何给出某结论；而用低质/偏见数据训练导致输出失真称为 Garbage In, Garbage Out（GIGO）。",
-          "errorTag": "案例概念混淆"
+          "errorTag": "案例概念混淆",
+          "explanationEn": "A black box makes it difficult to explain how the model reached a decision. Biased or poor-quality inputs producing poor outputs illustrate garbage in, garbage out."
         },
         {
           "id": "ep-eng-9",
@@ -453,7 +482,8 @@
           ],
           "answer": 2,
           "explanation": "UNSW Harvard 规范：非融入式句末引用放在句号之前，作者与年份之间用逗号隔开，完整句号落在括号外，即 (Author, Year).。",
-          "errorTag": "Harvard 引用格式"
+          "errorTag": "Harvard 引用格式",
+          "explanationEn": "In the citation format used in this exercise, place the author and year in parentheses before the full stop, as in (Author, Year)."
         },
         {
           "id": "ep-eng-10",
@@ -466,8 +496,9 @@
             "Climate change totally destroys city health and people don’t get it."
           ],
           "answer": 1,
-          "explanation": "学术书面语禁用缩写（don’t/can’t）、口语短语（lots of / messes up / folks）及第二人称（you），应采用客观主语、精确动词（adversely affects）与名词短语（urban public health）。",
-          "errorTag": "学术语域 Register"
+          "explanation": "本题要求正式、客观的学术语体。展开缩写，用具体的主语和动词说明影响，例如 urban public health 和 adversely affects。",
+          "errorTag": "学术语域 Register",
+          "explanationEn": "For this formal exercise, write out contractions and use a precise subject and verb, such as urban public health and adversely affects."
         },
         {
           "id": "ep-eng-11",
@@ -481,7 +512,8 @@
           ],
           "answer": 2,
           "explanation": "二手转引必须明确标出原作者与你实际阅读的二手文献：(Original Author, Year, cited in Secondary Author, Year)，且文末 Reference List 只列你亲眼读过的 Smith (2024)。",
-          "errorTag": "二手转引"
+          "errorTag": "二手转引",
+          "explanationEn": "Credit the original author and the source you actually read, using the form “Original Author, Year, cited in Secondary Author, Year”. List only the secondary work, Smith (2024), in the references."
         },
         {
           "id": "ep-eng-12",
@@ -495,7 +527,8 @@
           ],
           "answer": 2,
           "explanation": "claim（声称）与 question（质疑）都带有明显的观点/立场色彩，提醒读者该命题并非无争议事实；measure/record/calculate 则是客观数据记录动词。",
-          "errorTag": "事实与观点"
+          "errorTag": "事实与观点",
+          "explanationEn": "“Claim” and “question” signal a stance towards a proposition. “Measure”, “record” and “calculate” describe data-handling procedures."
         },
         {
           "id": "ep-eng-13",
@@ -509,7 +542,8 @@
           ],
           "answer": 2,
           "explanation": "be likely / unlikely 后必须接不定式 to + 动词原形（A 漏了 to，D 把 It is likely that 从句和 to 不定式混用）；B 句意与事实逻辑相反（缺树荫更可能受热浪冲击）。",
-          "errorTag": "Hedging 句法"
+          "errorTag": "Hedging 句法",
+          "explanationEn": "Use “be likely to” or “be unlikely to” followed by a base verb. The lack of shade increases heat exposure. A omits “to” and D mixes two constructions."
         },
         {
           "id": "ep-eng-14",
@@ -523,7 +557,8 @@
           ],
           "answer": 0,
           "explanation": "Equality（平等）强调「每人分到一样的资源」，而 Equity（公平）强调「按不同群体处境与需求差异化配置资源，消除结构性障碍，实现公平结果」，是 W12 PSE（Problem-Solution-Evaluation）核心论点。",
-          "errorTag": "核心术语辨析"
+          "errorTag": "核心术语辨析",
+          "explanationEn": "Equality distributes the same resources to each person. Equity responds to different needs and barriers in pursuit of fair outcomes."
         },
         {
           "id": "ep-eng-15",
@@ -537,7 +572,8 @@
           ],
           "answer": 1,
           "explanation": "Known → New 衔接法要求下一句开头用回指名词短语（This increase in impervious surfaces）承接前一句句尾的新信息（heat-absorbing concrete），再引出下一层新信息（urban heat island effect）。",
-          "errorTag": "语篇衔接 Known-New"
+          "errorTag": "语篇衔接 Known-New",
+          "explanationEn": "Start the next sentence with “This increase in impervious surfaces”. It links the concrete mentioned earlier to the new idea of the urban heat island effect."
         },
         {
           "id": "ep-eng-16",
@@ -551,7 +587,8 @@
           ],
           "answer": 2,
           "explanation": "A 应为名词 investment；B 应为名词 inequality；D 应为名词 correlation；只有 C 的动词 improve、副词 substantially 和名词 resilience 词性全部准确。",
-          "errorTag": "词性词形错误"
+          "errorTag": "词性词形错误",
+          "explanationEn": "A needs “investment”, B needs “inequality” and D needs “correlation”. Only C correctly combines the verb “improve”, the adverb “substantially” and the noun “resilience”."
         }
       ]
     }

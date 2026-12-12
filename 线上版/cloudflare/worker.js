@@ -2077,7 +2077,7 @@ export default {
     const isHttps = url.protocol === 'https:';
 
     if (p === '/__health') {
-      return jsonRes({ ok: true, runtime: 'cloudflare-workers', multiUser: true, release: '20261212-v33', ts: Date.now() });
+      return jsonRes({ ok: true, runtime: 'cloudflare-workers', multiUser: true, release: '20261212-v34', ts: Date.now() });
     }
 
     if (p === '/__api/daily-brief/publish') {

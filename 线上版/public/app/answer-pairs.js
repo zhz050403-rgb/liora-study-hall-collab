@@ -1,0 +1,100 @@
+/* Render both answers from the same exercise key in the lesson, pre-class and Tutorial. */
+(() => {
+  'use strict';
+  const esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const text=s=>esc(s).replace(/\n/g,'<br>');
+  const part=(language,label,html)=>'<section class="ans-version" lang="'+language+'"><b class="ans-title">'+label+'</b><div class="ans-body">'+html+'</div></section>';
+  function pair(en,zh,shared=''){
+    if(!en||!zh)return zh||en||shared;
+    return '<div class="answer-pair">'+part('en','English',en)+part('zh-CN','中文',zh)+
+      (shared?'<div class="ans-shared">'+shared+'</div>':'')+'</div>';
+  }
+  function plain(en,zh,shared=''){return pair(text(en),text(zh),shared);}
+  const fragments=html=>{const box=document.createElement('template');box.innerHTML=html;return box.content;};
+  function answer(week,id,original){
+    const record=week.answerPairs?.[id];
+    if(!record?.en)return original;
+    const children=[...fragments(original).childNodes];
+    const shared=node=>node.matches?.('.diagram,.ledger-set,table.kp-tbl,.cap,figure');
+    const html=node=>node.outerHTML||esc(node.textContent);
+    const body=children.filter(n=>!shared(n)).map(html).join('');
+    const figures=children.filter(shared).map(html).join('');
+    const zh=record.zh?text(record.zh):body;
+    const source=record.zh&&record.keep?'<details class="ans-source"><summary>原材料 · Source</summary>'+body+'</details>':'';
+    return pair(text(record.en),zh,figures+source);
+  }
+  function exam(q){
+    const points=lang=>(q.points||[]).map((p,i)=>'<p><b>'+(i+1)+'. </b>'+text(p[lang])+'</p>').join('');
+    return pair(points('en'),points('zh'));
+  }
+  // Do this after extracting exercises. No answer text is copied into a question or the pre-reading.
+  function lecture(week,html){
+    if(!week.answerPairs)return html;
+    const root=document.createElement('div');root.innerHTML=html;
+    const wrap=(det,id)=>{
+      const heading=det.querySelector('summary');
+      if(!heading||!week.answerPairs[id])return;
+      heading.remove();
+      det.innerHTML=answer(week,id,det.innerHTML);
+      det.prepend(heading);
+    };
+    root.querySelectorAll(':scope > details:not(.cfig-gallery,[data-source-index])').forEach((det,i)=>wrap(det,det.dataset.exercise||'ex-'+i));
+    root.querySelectorAll('.en-task-card').forEach((card,i)=>{
+      const det=card.querySelector('details');
+      if(det)wrap(det,'task-'+i);
+      else {
+        const task=week.answerPairs['task-'+i];
+        if(task?.zh)card.insertAdjacentHTML('beforeend','<details><summary>参考示例 · Sample response</summary>'+plain(task.en,task.zh)+'</details>');
+      }
+    });
+    return root.innerHTML;
+  }
+  function tutorial(week){
+    const root=document.createElement('div');root.innerHTML=week.tutorialAnswers||'';
+    const refs=week.tutorialRefs||[];
+    if(week.answerPairs?.guide){
+      const guide=root.querySelector('.tut-guide ol');
+      if(guide)guide.outerHTML=answer(week,'guide',guide.outerHTML);
+    }
+    const questions=[...root.querySelectorAll(':scope > p.c-blue')];
+    if(questions.length)questions.forEach((q,i)=>{
+      const id=refs[i];
+      if(!id||!week.answerPairs?.[id])return;
+      const nodes=[];
+      let n=q.nextElementSibling;
+      while(n&&!n.matches('p.c-blue,h3,h4')){nodes.push(n);n=n.nextElementSibling;}
+      const html=answer(week,id,nodes.map(el=>el.outerHTML).join(''));
+      nodes.forEach(el=>el.remove());
+      q.insertAdjacentHTML('afterend',html);
+    });
+    else if(refs.length)root.querySelectorAll(':scope > ol > li').forEach((li,i)=>{
+      li.innerHTML=answer(week,refs[i],li.innerHTML);
+    });
+    if(week.guideKeys)root.querySelectorAll(':scope > details').forEach((det,i)=>{
+      const row=week.guideKeys[i],summary=det.querySelector('summary');
+      if(!row||!summary)return;
+      summary.textContent=row.name+' · '+row.zhTitle;
+      summary.insertAdjacentHTML('afterend',plain(row.en,row.zh));
+    });
+    return root.innerHTML;
+  }
+  // The mistake store accepts 2,000 characters. Keep space for both languages
+  // and use the stable question link to restore full text and diagrams on open.
+  function forReview(html){
+    const root=fragments(html);
+    const extract=lang=>{
+      const el=root.querySelector('.answer-pair > [lang="'+lang+'"] .ans-body');
+      if(!el)return '';
+      el.querySelectorAll('br,p,li').forEach(n=>n.after(' '));
+      const value=el.textContent.replace(/\s+/g,' ').trim();
+      if(value.length<=930)return value;
+      const head=value.slice(0,900);
+      const last=Math.max(...['. ','。','!','！','?','？'].map(mark=>head.lastIndexOf(mark)));
+      return (last>0?head.slice(0,last+1):'')+(lang==='en'?' See the full solution below.':' 完整解答见原题。');
+    };
+    const en=extract('en'),zh=extract('zh-CN');
+    return en&&zh?'English\n'+en+'\n中文\n'+zh:root.textContent.trim().slice(0,1900);
+  }
+  window.LioraAnswers={answer,exam,lecture,plain,pair,tutorial,forReview};
+})();
+

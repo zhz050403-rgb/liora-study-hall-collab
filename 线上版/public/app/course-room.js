@@ -22,7 +22,7 @@
   let cleanup=null,session=0;
   function load(cid) {
     if(!Object.hasOwn(tracks,cid)||cid==='extracurricular')throw Error('未知课程');
-    if(!cache.has(cid))cache.set(cid,fetch('/data-chunks/rooms/'+cid+'.json?v=20261212-v32',{credentials:'same-origin'})
+    if(!cache.has(cid))cache.set(cid,fetch('/data-chunks/rooms/'+cid+'.json?v=20261212-v34',{credentials:'same-origin'})
       .then(r=>{if(!r.ok)throw Error('训练数据未加载');return r.json();}).catch(e=>{cache.delete(cid);throw e;}));
     return cache.get(cid);
   }
@@ -75,8 +75,8 @@
         if(record?.id&&draft.items?.[record.id])cur.body+=button(record.id,'查看这一步原有作答 →','r-link');
         continue;
       }
-      if(node.matches('.en-task-card')||(tag==='DETAILS'&&!node.matches('.cfig-gallery'))){
-        const id=node.matches('.en-task-card')?'task-'+task++:'ex-'+ex++;
+      if(node.matches('.en-task-card')||(tag==='DETAILS'&&!node.matches('.cfig-gallery,[data-source-index]'))){
+        const id=node.matches('.en-task-card')?'task-'+task++:node.dataset.exercise||'ex-'+ex++;
         const it=bundle.items.find(it=>it.id===id);
         if(it){
           cur.body+=button(id,(it.kind==='en-task'?it.title.replace(/标准答案/g,''):it.badge)+'　独立作答 →','r-task-link');
@@ -153,14 +153,18 @@
       if(it.kind==='computing-act')for(const child of it.steps){
         if(child.id&&draft.items?.[child.id]){
           oldSteps.add(child.id);
-          exercise({...child,kind:'saved',badge:'已保存的步骤记录',promptHtml:esc(child.title),answerHtml:'请回到操作指南中核对对应步骤。'},true);
+          exercise({...child,kind:'saved',badge:'已保存的步骤记录',promptHtml:esc(child.title),answerHtml:it.answerHtml},true);
         }
       }
     }
     // Old galleries and pre-activity step drafts were previously counted as questions.
-    if(comp)for(const id of Object.keys(draft.items||{})){
+    if(comp||raw.some(el=>el.hasAttribute('data-source-index')))for(const id of Object.keys(draft.items||{})){
       if(!/^(act|ex)-\d+$/.test(id)||oldSteps.has(id)||exercises.some(v=>v.id===id))continue;
-      exercise({id,title:'原版记录 '+id,badge:'以前的作答',promptHtml:'保留的原版实操记录',answerHtml:'请参照本周操作指南。'},true);
+      if(!comp){
+        exercise({id,title:'旧资料批注 '+id,badge:'原课件索引记录',promptHtml:'这条记录来自旧版的讲义页码索引。',answerHtml:'<p lang="en">This entry belongs to the lecture page index.</p><p lang="zh-CN">课件页码索引不计入练习，请在讲义末节查看原页。</p>'},true);
+        continue;
+      }
+      exercise({id,title:'原版记录 '+id,badge:'以前的作答',promptHtml:'保留的原版实操记录',answerHtml:window.LioraAnswers.plain('This is an earlier draft. Check it against the instructions for this week.','这是早期的实操记录，请参照本周操作指南。')},true);
     }
     return {intro,bundle,sections,concepts,texts,slidePages,exercises};
   }
@@ -168,11 +172,20 @@
   function mount(host,{course,term,week:w,model:m,draft:source={},unavailable=false},io) {
     const cid=course.id,slot=[cid,term.id,w.num].join(':'),route=routeFor(cid,term,w);
     const [name,lab,read,practice]=tracks[cid],extra=cid==='extracurricular';
-    const unit=(extra?'模块 ':'第 ')+w.num+(extra?'':' 周');
+    const unit=window.LioraOrder.weekLabel(term,w);
     const draft=JSON.parse(JSON.stringify(source));
     draft.items||={};draft.readChecks||={};draft.readNotes||={};
     const {intro,bundle,sections,concepts,texts,slidePages,exercises}=compile(course,term,w,m,draft);
-    const reading=[...sections,...texts,...concepts,...slidePages],list=[intro,...reading,...exercises];
+    const order=window.LioraOrder;
+    const plainTitle=order.title(w);
+    const prep={id:'prep',part:'prep',title:'课前预习',search:'课前预习 '+plainTitle};
+    const warm=exercises.filter(x=>x.it.kind==='prep-q');
+    const core=exercises.filter(x=>!x.old&&!warm.includes(x)),legacy=exercises.filter(x=>x.old);
+    if(w.conceptOrder?.length===concepts.length){
+      const rank=x=>w.conceptOrder.indexOf(Number(x.id.slice(2)));
+      concepts.sort((a,b)=>rank(a)-rank(b));
+    }
+    const reading=[...sections,...texts,...concepts,...slidePages],list=[prep,...warm,...reading,intro,...core,...legacy];
     const index=new Map(list.map(x=>[x.id,x]));
     const saved=it=>draft.items[it.id]||{};
     const marked=it=>it.read?draft.readChecks[it.read]==='watch':['unsure','stuck'].includes(saved(it).status);
@@ -181,11 +194,16 @@
     const abort=new AbortController(),on=(el,event,fn)=>el?.addEventListener(event,fn,{signal:abort.signal});
     const header=document.querySelector('#weekHeader span'),previous=header?.textContent;
     if(header)header.textContent=[course.nameCn,termName(term.id),unit].join('　 /　');
-    const weeks=course.terms.flatMap(t=>t.weeks.map(v=>({hash:routeFor(cid,t,v),position:v.outline?.label||(cid==='accounting'&&v.num===1?'大纲第 1–2 周':''),name:termName(t.id)+' · '+(extra?'M':'W')+v.num+'　'+v.title})));
+    const path=order.pathFor(course.terms,term);
+    const weekRows=course.terms.flatMap(t=>t.weeks.map(v=>({hash:routeFor(cid,t,v),term:t,position:v.outline?.label||'',
+      name:order.termText(t)+' · '+order.weekLabel(t,v)+'　'+order.title(v)})));
+    const weeks=weekRows.filter(row=>path.includes(row.term));
     const at=weeks.findIndex(x=>x.hash===route);
     const url=new URLSearchParams((io.hash||'').split('?')[1]);
     const fromHash=url.get('item');
-    let item=index.get(fromHash)||intro;
+    const keyword=norm(url.get('q')).toLowerCase();
+    const match=keyword&&[...reading,...warm,...core].find(x=>x.search.toLowerCase().includes(keyword));
+    let item=index.get(fromHash)||match||(url.get('part')==='lab'?intro:prep);
     let query='',lang='both',blind=false;
     // Per-mount only. Teaching links and saved answers keep their original identifiers.
     let lastReading,lastQuestion;
@@ -196,7 +214,7 @@
     function practiceFor(p){
       const tasks=sectionTasks(p);
       if(tasks.length)return pending(tasks)||(tasks.includes(lastQuestion)?lastQuestion:tasks[0]);
-      return lastQuestion||pending(primary)||primary[0]||exercises[0];
+      return (lastQuestion&&!checked(lastQuestion)?lastQuestion:null)||pending(core)||lastQuestion||core[0];
     }
     function rememberRead(){
       if(!item.read)return;
@@ -218,7 +236,7 @@
         ${button(next.id,action+' →','r-inline-start')}</div>`;
     }
     function reviewOverview(){
-      const rows=[[read,sections],[practice,primary]].filter(([,arr])=>arr.length);
+      const rows=[[read,sections],[practice+'（含课前题）',primary]].filter(([,arr])=>arr.length);
       return '<div class="r-progress">'+rows.map(([label,arr])=>{
         const n=arr.filter(checked).length,to=arr.find(x=>!checked(x)&&!marked(x));
         return `<div><span>${label} · 已掌握　<b>${n} / ${arr.length}</b></span>
@@ -233,7 +251,7 @@
     }catch { /* No saved simulation. */ }
     const refs=[...(m.refs||[]),...(w.onlineSources||[]).filter(r=>!m.refs?.some(a=>a.path===r.path))];
     const tick=(k,t)=>`<label class="r-tick"><input type="checkbox" data-tick="${esc(k)}" ${io.done(slot+':'+k)?'checked':''}>${esc(t)}</label>`;
-    const weekSelect=weeks.length>1?`<select id="r-week" aria-label="选择周次">${weeks.map(x=>`<option value="${esc(x.hash)}" ${x.hash===route?'selected':''}>${esc(x.name+(x.position?' · '+x.position:''))}</option>`).join('')}</select>`:'';
+    const weekSelect=weekRows.length>1?`<select id="r-week" title="${esc(plainTitle)}" aria-label="选择周次">${weekRows.map(x=>`<option value="${esc(x.hash)}" ${x.hash===route?'selected':''}>${esc(x.hash===route?order.termText(term)+' · '+unit:x.name)}</option>`).join('')}</select>`:'';
     host.innerHTML=`<div id="subject-room" data-course="${cid}">
       <div class="r-frame">
         <aside class="r-side"><div class="r-sticky">
@@ -282,27 +300,52 @@
     function persistSim(){
       if(!unavailable)update('room-sim',{answer:JSON.stringify(sim)});
     }
+    const groups=[
+      ['课前预习',[prep,...warm]],[cid==='computing'?'按活动顺序':'按讲义顺序',sections],
+      ['本周训练',[intro]],['独立作答',core],
+      ['教材选读',texts],['双语重点',concepts],['课件原页',slidePages],['原版步骤记录',legacy]
+    ];
     function directory(filter=''){
-      const group=(title,arr)=>{
+      return groups.map(([title,arr])=>{
         const rows=arr.map((x,i)=>[x,i]).filter(([x])=>!filter||x.search.toLowerCase().includes(filter));
         if(!rows.length)return '';
-        return `<div class="r-list-head">${esc(title)} <span>${rows.length}</span></div>`+
-          rows.map(([x,i])=>`<button data-go="${x.id}" aria-current="${x.id===item.id?'page':'false'}"><span>${marked(x)?'●':checked(x)?'✓':pad(i+1)}</span>${esc(x.title)}</button>`).join('');
-      };
-      return (group('本周训练',[intro])+group(cid==='computing'?'按活动顺序':'按讲义顺序',sections)+group('教材选读',texts)+group('双语重点',concepts)+
-        group('课件原页',slidePages)+group('独立作答',exercises.filter(x=>!x.old))+group('原版步骤记录',exercises.filter(x=>x.old)))||'<p>本周未找到对应内容。</p>';
+        return `<section class="r-directory"><div class="r-list-head">${esc(title)} <span>${rows.length}</span></div>`+
+          rows.map(([x,i])=>{
+            const no=x===prep?'序':pad(i+(arr[0]===prep?0:1));
+            const name=x===prep?'目标与预习清单':warm.includes(x)?x.it.title:arr===slidePages?x.title.replace(/^P\d+ · /,''):x.title;
+            const status=marked(x)?'待复习':checked(x)?'已掌握':'';
+            return `<button data-go="${esc(x.id)}" aria-current="${x===item?'page':'false'}"><span>${no}</span><span class="r-dir-label">${esc(name)}${status?`<i aria-label="${status}">${marked(x)?'●':'✓'}</i>`:''}</span></button>`;
+          }).join('')+'</section>';
+      }).join('')||'<p>本周未找到对应内容。</p>';
+    }
+    function prepPage(){
+      const next=pending(warm)||warm[0];
+      const goals=(w.objectives||[]).map(x=>'<li>'+esc(x)+'</li>').join('');
+      return `<div class="r-welcome">
+        <h1 class="r-topic">${esc(plainTitle)}</h1>
+        <div class="r-road">${['预习',read,lab,core.length?practice:'','复习'].filter(Boolean).map((x,i)=>'<span'+(i?'':' class="is-here"')+'>'+esc(x)+'</span>').join('')}</div>
+        ${goals?'<h3>带着这些目标去读</h3><ul>'+goals+'</ul>':''}
+        ${next?`<div class="r-warm-head"><h3>课前思考</h3><small>已掌握 ${warm.filter(checked).length} / ${warm.length}</small></div>
+          ${warm.map((q,i)=>`<button class="r-question" data-go="${q.id}"><small>${pad(i+1)}</small><span>${esc(q.it.title)}</span><small>${checked(q)?'已掌握':marked(q)?'再练':'→'}</small></button>`).join('')}`:''}
+        ${io.live?`<a class="r-studio" href="${route}?mode=prep"><strong>完整预习 →</strong><span>词表、预读、独立作答与课堂疑问</span></a>`:''}
+        </div>`;
     }
     function nav(focus){
-      const act=item.part;
+      const act=warm.includes(item)?'prep':item.part;
       const toRead=act==='read'?item:item.section||lastReading||reading[0];
       const toPractice=act==='practice'?item:practiceFor(item);
-      const targets=[['lab',lab,intro],['read',read,toRead],['practice',practice,toPractice]];
-      $('#r-tabs').innerHTML=targets.filter(x=>x[2]).map(([key,t,to])=>`<button data-go="${to.id}" aria-pressed="${act===key}">${t}</button>`).join('');
-      $('#r-revisit').textContent='待复习 '+waiting().length;
+      const targets=[['prep','预习',prep],['read',read,toRead],['lab',lab,intro],['practice',practice,toPractice]];
+      const short={记账实验:'记账',读与写:'读写',分录与练习:'练习',操作指南:'指南',语言任务:'任务',分析题:'分析',思考题:'思考'};
+      $('#r-tabs').innerHTML=targets.filter(x=>x[2]).map(([key,t,to])=>`<button data-go="${to.id}" aria-label="${t}" aria-pressed="${act===key}">${short[t]?`<span class="r-long">${t}</span><span class="r-short">${short[t]}</span>`:t}</button>`).join('');
+      const n=waiting().length;
+      $('#r-revisit').textContent='待复习 '+n;
       const rail=$('#r-list');
       rail.innerHTML=directory(query);
       const active=rail.querySelector('[aria-current=page]');
-      if(focus&&active)rail.scrollTop=active.offsetTop-rail.offsetTop-rail.clientHeight*.28;
+      if(focus&&active){
+        const y=active.getBoundingClientRect().top-rail.getBoundingClientRect().top+rail.scrollTop;
+        rail.scrollTop=Math.max(0,y-rail.clientHeight*.3);
+      }
     }
     function locked(){
       if(unavailable)all('[data-tick],[data-note],[data-field],[data-sim],[data-status],[data-read],[data-week-done],[data-pick]').forEach(n=>n.disabled=true);
@@ -316,18 +359,18 @@
           <summary>W${pad(i+1)}　${esc(v.title)}</summary>
           <p class="r-en" lang="en">${esc(v.source)}</p><p>${esc(v.task)}</p>
           <details class="r-tip"><summary>查看示范与核对要点</summary>
-            <p class="r-en" lang="en">${esc(v.answer)}</p><p>${esc(v.note)}</p></details></details>`).join('')}
+            ${window.LioraAnswers.plain(v.answer,v.answerZh)}<p>${esc(v.note)}</p></details></details>`).join('')}
         <button class="r-row" data-menu="map">← 回到当前周</button>`;
     }
     function guide(){
       if(!w.outline)return '';
       const glossary=bundle.glossary||[];
       const steps=exercises.filter(x=>x.it.kind==='prep-q');
-      const items=weeks.map(x=>`<a class="r-row" href="${esc(x.hash)}" ${x.hash===route?'aria-current="page" data-close-link':''}><small>${esc(x.position)}</small><br>${esc(x.name)}</a>`);
+      const items=weekRows.map(x=>`<a class="r-row" href="${esc(x.hash)}" ${x.hash===route?'aria-current="page" data-close-link':''}>${esc(x.name)}</a>`);
       return `<p class="r-eyebrow">${termName(term.id)} / W${pad(w.num)}　·　${esc(w.outline.label)}</p>
         <h3>${esc(w.title)}</h3>
-        <p>${esc(w.outline.note)} 目录沿用资料编号，按主题对照大纲。</p>
-        <details class="r-tip"><summary>按大纲找课 · ${weeks.length} 组资料</summary>${items.join('')}</details>
+        <p>${esc(w.outline.note)} W 是资料编号，和教学周不同时会同时标出。</p>
+        <details class="r-tip"><summary>按大纲找课 · ${weekRows.length} 组资料</summary>${items.join('')}</details>
         ${course.outlinePractice?'<button data-menu="supplement" class="r-row">第二学期 · 13 周大纲自练 ↗</button>':''}
         <h3>本周目标</h3><ol>${(w.objectives||[]).map(x=>'<li>'+esc(x)+'</li>').join('')}</ol>
         <h3>合上讲义，试着回答</h3>${steps.map(x=>button(x.id,x.it.title,'r-row')).join('')}
@@ -337,9 +380,10 @@
         <button data-menu="materials" class="r-row">查看任务与资料 →</button>`;
     }
     function modalBody(kind) {
+      if(kind==='homework')return '<div class="ed-prose r-homework">'+window.LioraAnswers.tutorial(w)+'</div>';
       if(kind==='supplement')return outlinePractice();
       if(kind==='map')return guide();
-      if(kind==='directory')return (weekSelect.replace('id="r-week"','data-mobile-week')||'')+(w.outline?'<button data-menu="map" class="r-row">大纲定位与本周词表 →</button>':'')+'<button data-menu="materials" class="r-row">任务与资料 →</button><input class="r-find"  type="search" placeholder="搜索本周" aria-label="搜索本周"><div class="r-mobile-list">'+directory()+'</div>';
+      if(kind==='directory')return '<div class="r-dir-tools">'+weekSelect.replace('id="r-week"','data-mobile-week')+'<strong class="r-dir-topic">'+esc(plainTitle)+'</strong>'+(w.outline?'<button data-menu="map" class="r-row">大纲定位与本周词表 →</button>':'')+'<button data-menu="materials" class="r-row">任务与资料 →</button><input class="r-find"  type="search" placeholder="搜索本周" aria-label="搜索本周"></div><div class="r-mobile-list">'+directory()+'</div>';
       if(kind==='review'){
         const items=waiting(),notes=reading.filter(it=>draft.readNotes[it.read]);
         return reviewOverview()+'<h3>待复习 · '+items.length+'</h3>'+(items.map(it=>button(it.id,it.title,'r-row')).join('')||'<p>难点和需要再练的题会出现在这里。</p>')+
@@ -349,6 +393,7 @@
         <ul>${(w.objectives||[]).map(x=>'<li>'+esc(x)+'</li>').join('')}</ul>
         ${w.outline?'<button data-menu="map" class="r-row">大纲定位与本周词表 →</button>':''}
         ${course.outlinePractice?'<button data-menu="supplement" class="r-row">第二学期 · 13 周大纲自练 ↗</button>':''}
+        ${w.tutorialAnswers?'<button class="r-row" data-menu="homework">课后作业 · 中英答案 →</button>':''}
         <h3>学习清单</h3>${bundle.tasks.map((v,i)=>tick('t'+i,typeof v==='string'?v:v.text||v.title)).join('')}
         <button class="r-solid" data-week-done>${io.weekDone()?'已学完 · 取消完成':'标记'+(extra?'模块':'本周')+'完成'}</button>
         ${refs.length||slidePages.length?'<h3>原始资料</h3>':''}
@@ -357,10 +402,17 @@
         ${io.live?`<h3>学习工具</h3><a class="r-row" href="${route}?mode=prep">进入预习工作室 ↗</a><a class="r-row" href="${route}?view=classic">原版精读与全部资料 ↗</a>${extra?'':`<a class="r-row" href="#/flashcards?course=${cid}&term=${term.id}&week=${w.num}">复习本周闪卡 ↗</a>`}`:''}`;
     }
     function menu(kind='materials'){
-      $('#r-modal-title').textContent=({supplement:'第二学期 · 大纲自练',map:'大纲与词表',materials:'任务与资料',directory:'本周目录',review:'复习与随记'})[kind];
+      $('#r-modal-title').textContent=({homework:'课后作业 · Tutorial',supplement:'第二学期 · 大纲自练',map:'大纲与词表',materials:'任务与资料',directory:'本周目录',review:'复习与随记'})[kind];
       modal.innerHTML=modalBody(kind);locked();
+      if(kind==='homework'){typeset(modal);zoomTargets(modal);}
       if(!dlg.open)dlg.showModal();
       dlg.scrollTop=0;
+      const pane=modal.querySelector('.r-mobile-list');
+      const row=pane?.querySelector('[aria-current=page]');
+      if(row){
+        const y=row.getBoundingClientRect().top-pane.getBoundingClientRect().top;
+        if(y+row.offsetHeight>pane.clientHeight) pane.scrollTop=Math.max(0,y-pane.clientHeight*.4);
+      }
     }
     function padFields(it,d){
       const field=(key,label,limit,rows=1)=>{
@@ -389,7 +441,7 @@
         el.outerHTML=`<input class="r-blank" data-field="blanks.${i}" aria-label="第 ${i+1} 空" maxlength="140" placeholder="${i+1}" value="${esc(d.blanks?.[i])}">`;
       });
       typesetInputs(template.content);
-      return `${header}<h1 class="r-topic">${esc(it.badge||item.title)}</h1>
+      return `${header}<h1 class="r-topic">${esc(it.kind==='en-task'?it.title:it.badge||item.title)}</h1>
         <div class="r-prose ed-prose">${template.innerHTML}</div>
         ${w.previousPrompts?.[it.id]&&Object.keys(d).some(key=>['answer','econ','math','comp','journal','stuckNote'].includes(key))?'<details class="r-tip"><summary>题干已修订 · 对照旧记录</summary><p>'+esc(w.previousPrompts[it.id])+'</p></details>':''}
         <div class="r-pad">${padFields(it,d)}</div><div class="r-actions">
@@ -463,15 +515,21 @@
     }
     function paint(move=true) {
       const restore=!move?[...all('#roomText details,#r-notes details')].map(x=>x.open):[];
-      const labMode=item===intro,lecture=item.part==='read';
+      const welcome=item===prep,preQ=warm.includes(item),labMode=item===intro,lecture=item.part==='read';
       // Keep reference pages available in the directory without requiring a second pass.
-      const group=lecture?(sections.includes(item)?sections:reading):exercises;
+      const [category,group]=groups.find(([,arr])=>arr.includes(item));
       const ix=group.indexOf(item);
-      const before=labMode?null:group[ix-1]||(lecture?intro:item.section||lastReading||reading[0]||intro);
-      const after=labMode?lastReading||reading[0]||primary[0]:group[ix+1]||(lecture?practiceFor(item):null);
+      const firstLecture=sections[0]||reading[0]||intro;
+      const before=welcome?null:labMode?(lastReading||sections.at(-1)||prep):
+        group[ix-1]||(lecture?prep:item.section||lastReading||intro);
+      const after=welcome?pending(warm)||firstLecture:preQ?group[ix+1]||firstLecture:
+        labMode?practiceFor(item):group[ix+1]||(lecture?(group===sections?intro:firstLecture):null);
+      const nextLabel=after===intro?'进入'+lab:after===firstLecture?'进入'+read:
+        welcome?'开始预习':labMode?'开始'+practice:lecture?'下一节':'下一题';
       const hash=route+'?part='+item.part+'&item='+item.id;
-      const count=labMode?'本周训练':(lecture?read:practice)+'　'+pad(ix+1)+' / '+pad(group.length);
-      const body=labMode?`<h1 lang="en">${esc(m.en)}</h1><h2 class="r-cn">${esc(m.zh)}</h2>${window.LioraLabs.render(cid,m,sim,current())}`:lecture?article():exercisePage();
+      const count=welcome?'课前预习':preQ?'课前思考　'+pad(ix)+' / '+pad(warm.length):labMode?'本周训练':
+        (group===sections?read:group===core?practice:category)+'　'+pad(ix+1)+' / '+pad(group.length);
+      const body=welcome?prepPage():labMode?`<h1 lang="en">${esc(m.en)}</h1><h2 class="r-cn">${esc(m.zh)}</h2>${window.LioraLabs.render(cid,m,sim,current(),w.answerPairs?.lab)}`:lecture?article():exercisePage();
       root.dataset.pageKey=hash;
       root.dataset.part=item.part;
       $('#roomText').innerHTML=`<div class="r-meta"><div class="r-eyebrow">${name}　/　${extra?'M':'W'}${pad(w.num)}</div><i></i><span>${count}</span>
@@ -488,13 +546,14 @@
         <textarea rows="3" aria-label="随手记" maxlength="600" data-note>${esc(draft.readNotes[item.read])}</textarea></details>`:'';
       const returnSection=!lecture&&item.section&&positions.has(item.section.id)?item.section:null;
       $('#r-bottom').innerHTML=`${returnSection?button(returnSection.id,'← 回到本节原位置','r-return'):''}<div class="r-pager">
-          ${before?button(before.id,before===intro?'← 训练':before.part==='read'&&!lecture?'← 讲义':'← 上一'+(lecture?'节':'题')):''}
-          <button ${lecture?'data-read="ok"':'data-status="solved"'} aria-pressed="${checked(item)}">${checked(item)?'已掌握 ✓':'标记掌握'}</button>
-          ${after?button(after.id,labMode?(lastReading?'继续':'进入')+read+'　→':lecture&&after.part==='practice'?'开始'+practice+' →':lecture?'下一节 →':'下一题 →','r-solid'):'<button data-menu="review" class="r-solid">回顾本周</button>'}
+          ${before?button(before.id,before===prep?'← 预习':before===intro?'← 训练':before.part==='read'&&!lecture?'← 讲义':'← 上一'+(lecture?'节':'题')):''}
+          ${welcome?'':`<button ${lecture?'data-read="ok"':'data-status="solved"'} aria-pressed="${checked(item)}">${checked(item)?'已掌握 ✓':'标记掌握'}</button>`}
+          ${after?button(after.id,nextLabel+' →','r-solid'):'<button data-menu="review" class="r-solid">回顾本周</button>'}
         </div><div class="r-foot">
           ${io.live&&weeks[at-1]?'<a href="'+weeks[at-1].hash+'">← 上一'+(extra?'模块':'周')+'</a>':''}
           ${course.outlinePractice?'<button data-menu="supplement">第二学期自练</button>':''}
-          ${exercises.length?button(exercises[0].id,'练习 '+exercises.filter(x=>!x.old).length):''}
+          ${core.length?button(core[0].id,'练习 '+core.length):''}
+          ${w.tutorialAnswers?'<button data-menu="homework">课后作业 · 中英答案</button>':''}
           ${concepts.length?button(concepts[0].id,'双语重点 '+concepts.length):''}
           ${slidePages.length?button(slidePages[0].id,'原课件 '+slidePages.length+' 页'):''}
           ${io.live?'<a href="'+route+'?mode=prep">预习工作室</a><a href="'+route+'?view=classic">原版精读</a>':''}
@@ -502,9 +561,9 @@
         </div>`;
       if(!move)all('#roomText details,#r-notes details').forEach((x,i)=>{if(i<restore.length)x.open=restore[i];});
       zoomTargets($('#roomText'));
-      $('.r-jump').innerHTML=`<button data-jump="top">${lecture?'本节开头':labMode?'回到训练':'回看题干'}</button>
+      $('.r-jump').innerHTML=welcome?button(after.id,nextLabel+' →')+(after===firstLecture?'':button(firstLecture.id,'进入'+read+' →'))+button(intro.id,lab+' →'):`<button data-jump="top">${lecture?'本节开头':labMode?'回到训练':'回看题干'}</button>
         ${lecture?(sectionTasks(item).length?button(practiceFor(item).id,'本节练习 '+sectionTasks(item).length):'<button data-jump="notes">随手记</button>'):'<button data-jump="write">去作答</button>'}
-        ${after?button(after.id,lecture&&after.part==='practice'?'去练习 →':lecture||labMode?'下一节 →':'下一题 →'):'<button data-menu="review">回顾本周</button>'}`;
+        ${after?button(after.id,nextLabel+' →'):'<button data-menu="review">回顾本周</button>'}`;
       nav(move);locked();wordCount();prediction();stopTimer();
       io.visit(hash,course.nameCn+' · '+unit+' '+item.title);
       if(move)window.scrollTo(0,0);
@@ -525,7 +584,7 @@
         const el=e.target;
         if(el.matches('.r-find')){
           const val=el.value.trim().toLowerCase();
-          if(dlg.open)$('.r-mobile-list').innerHTML=directory(val);
+          if(dlg.open){$('.r-mobile-list').innerHTML=directory(val);$('.r-mobile-list').scrollTop=0;dlg.scrollTop=0;}
           else{query=val;$('#r-list').innerHTML=directory(val);}
         }else if(el.matches('[data-field]')){
           changeField(el.dataset.field,el.value);wordCount();
@@ -570,7 +629,7 @@
           if(next===item&&b.closest('#r-tabs'))return;
           const resume=next.read&&(item.part==='practice'||item===intro||next===lastReading);
           rememberRead();
-          if(item.part==='practice'&&!item.old)lastQuestion=item;
+          if(core.includes(item))lastQuestion=item;
           if(marked(next)&&saved(next).revealed&&!unavailable&&(dlg.open||next!==item))update(next.id,{revealed:false});
           dlg.close();blind=false;item=next;
           if(query){$('.r-side .r-find').value='';query='';}
@@ -625,7 +684,7 @@
     const box=document.createElement('template');
     box.innerHTML=week.graphicHtml||'';
     const paragraphs=[...box.content.querySelectorAll('p')].map(x=>norm(x.textContent));
-    const problem=week.prepQuestions?.[0]||paragraphs.find(x=>/\d/.test(x)&&x.length>=20&&!x.startsWith('图解'))||week.title;
+    const problem=week.casePrompt||week.prepQuestions?.[0]||paragraphs.find(x=>/\d/.test(x)&&x.length>=20&&!x.startsWith('图解'))||week.title;
     return {en,zh:week.title,fields,ask:cleanText(problem.q||problem),demo:(week.objectives||[]).slice(0,3).join(' · ')};
   }
   function close(){session++;cleanup?.();cleanup=null;}

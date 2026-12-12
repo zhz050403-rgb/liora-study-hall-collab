@@ -52,7 +52,7 @@
     var daily = hasSavedToday
       ? st.dailyFocus.items.map(item => ({...item}))
       : [
-          { id: 'd1', text: '精读本周 1 节主课笔记并完成对应 Tutorial', minutes: 30, done: false },
+          { id: 'd1', text: '预习本周内容，带着一道问题读讲义', minutes: 30, done: false },
           { id: 'd2', text: '回顾一道本周练习，写下仍不确定的地方', minutes: 15, done: false },
           { id: 'd3', text: '英语工作台：精读定位 + 生词复习打卡', minutes: 20, done: false }
         ];
@@ -74,6 +74,7 @@
       .sort(function (a, b) { return a.date.localeCompare(b.date); })
       .slice(0, 4);
 
+    if (curWeek > 14) curWeek = 0;
     var mainCourses = (idx.courses || []).filter(function (c) { return !c.extra; });
     var prepCourses = mainCourses.filter(function (c) { return !c.placeholder; });
     var allPreps = st.prepDrafts || {};
@@ -82,11 +83,18 @@
       var t0 = (c.terms && c.terms[0]) ? c.terms[0] : null;
       var ws = (t0 && t0.weeks) ? t0.weeks : [];
       var defW = ws.length ? ws[0].num : 1;
-      if (curWeek > 0 && ws.some(function (w) { return Number(w.num) === curWeek; })) defW = curWeek;
+      if (curWeek > 0) {
+        const aligned=ws.find(w=>{
+          const [start,end]=window.LioraOrder.outlineWeeks(w);
+          return start<=curWeek&&curWeek<=end;
+        });
+        if(aligned)defW=aligned.num;
+      }
       /* 如果这门课有最近预习过的周次，默认停在最近预习的那一周 */
       var latestTs = 0;
+      const valid = new Set(c.terms.flatMap(t=>t.weeks.map(w=>[c.id,t.id,w.num].join(':'))));
       Object.keys(allPreps).forEach(function (k) {
-        if (k.indexOf(c.id + ':') === 0) {
+        if (valid.has(k)) {
           var rec = allPreps[k];
           if (rec && (rec.updatedAt || 0) > latestTs) {
             latestTs = rec.updatedAt || 0;
@@ -141,8 +149,8 @@
               (st.unavailable ? ' · 学习记录暂未读取' : dueMistakes ? ' · 今日待复习错题 <b>' + dueMistakes + ' 题</b>' : ' · 错题已清零') +
               '。选好今天最重要的一件事，直接开始。</p>' +
             '<div class="ed-hero-actions">' +
-              (last ? '<a class="ed-btn ed-btn-gold" href="' + esc(last.hash) + '">▶ 继续上次：' + esc(last.title.slice(0, 20)) + '</a>'
-                    : '<a class="ed-btn ed-btn-gold" href="#/c/accounting/term1/1">▶ 开始学习第 1 课</a>') +
+              (last ? '<a class="ed-btn ed-btn-gold" href="' + esc(last.hash) + '">▶ 继续上次：' + esc(last.title) + '</a>'
+                    : '<a class="ed-btn ed-btn-gold" href="#/c/accounting/term1/1">开始第一周预习 →</a>') +
               '<a class="ed-btn" style="background:rgba(255,255,255,.14);color:#fff;border-color:rgba(255,255,255,.32)" href="#/handbooks">📚 全科通关手册</a>' +
               ((!window.__CLOUD_BOOT__ || !window.__CLOUD_BOOT__.role || window.__CLOUD_BOOT__.role === 'admin' || (window.__CLOUD_BOOT__.perms && window.__CLOUD_BOOT__.perms.ai) || window.__CLOUD_BOOT__.hasAiPerm)
                 ? '<button type="button" id="edHomeOpenAI" class="ed-btn" style="background:rgba(219,188,115,.22);color:#fff;border-color:rgba(235,208,148,.55)">🤖 打开 AI 伴学</button>'
@@ -165,10 +173,10 @@
         '<section class="ed-home-prep-card">' +
           '<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">' +
             '<div>' +
-              '<b style="font-family:var(--serif);font-size:17px;color:var(--navy-900)">🎒 课前预习直达台（提前把明天的文章读完、原题做一遍）</b>' +
-              '<div style="font-size:12.5px;color:var(--muted);margin-top:2px">专治上课节奏太快：锁答案提前演练（含英语行内填空、会计分录借贷格、经济得分链、数学草稿板、Excel 公式板），自动生成《课堂听讲雷达卡》。</div>' +
+              '<b style="font-family:var(--serif);font-size:17px;color:var(--navy-900)">课前预习</b>' +
+              '<div style="font-size:12.5px;color:var(--muted);margin-top:2px">选好学期和周次，先读关键词，做课前题，把没弄懂的地方带到课堂。</div>' +
             '</div>' +
-            '<span class="ed-badge ed-badge-gold">桌面宽屏优化 · 自动云端保存</span>' +
+            '<span class="ed-badge ed-badge-gold">先作答，再看中英解析</span>' +
           '</div>' +
           '<div class="ed-home-prep-grid">' + prepCourses.map(function (c) {
             var curKey = selectedPrepWeek[c.id] || '';
@@ -187,7 +195,7 @@
             (c.terms || []).forEach(function (t) {
               (t.weeks || []).forEach(function (w) {
                 var k = c.id + ':' + t.id + ':' + w.num;
-                var lbl = (c.terms.length > 1 ? (t.id.toUpperCase() + ' ') : '') + 'W' + w.num + ' · ' + String(w.title || '').replace(/^Week\s*\d+\s*[·\-—]?\s*/i, '').slice(0, 14);
+                var lbl = window.LioraOrder.termText(t)+' · '+window.LioraOrder.weekLabel(t,w)+'　'+window.LioraOrder.title(w);
                 optsHtml.push('<option value="' + esc(k) + '"' + (k === curKey ? ' selected' : '') + '>' + esc(lbl) + '</option>');
               });
             });
@@ -200,7 +208,7 @@
               '<div class="ed-home-prep-top"><b>' + esc(c.nameCn) + '</b>' + statusBadge + '</div>' +
               '<select class="ed-home-prep-sel" data-prepsel="' + esc(c.id) + '">' + optsHtml.join('') + '</select>' +
               '<div class="ed-home-prep-meta">' + esc(metaTxt) + '</div>' +
-              '<a class="ed-btn ed-btn-sm ed-btn-primary" style="text-align:center;justify-content:center" href="' + esc(targetHref) + '">🎒 进入预习 →</a>' +
+              '<a class="ed-btn ed-btn-sm ed-btn-primary" style="text-align:center;justify-content:center" href="' + esc(targetHref) + '">' + (finished ? '回顾预习' : sm ? '继续预习' : '开始预习') + ' →</a>' +
             '</div>';
           }).join('') + '</div>' +
         '</section>' +
@@ -335,7 +343,7 @@
         '<div>' +
           '<div class="ed-hero-kicker">UNSW FOUNDATION 2026 · CORE CURRICULUM</div>' +
           '<h1>课程中心 · 全科核心课程</h1>' +
-          '<p style="margin-bottom:0">已完整收录 Term 1 五科共 107 周高清图解、双语笔记、课前预习台与必考大题；已预留 Term 2 新开「管理学」与「商法」课程占位。</p>' +
+          '<p style="margin-bottom:0">五科共 107 组周课、补充资料与专题。先预习，再跟课和练习。管理学和商法待补充课件。</p>' +
         '</div>' +
       '</section>' +
       '<div class="ed-course-grid">' + mainCourses.map(renderCourseCard).join('') + '</div>' +
@@ -359,7 +367,7 @@
           (figs ? '<span class="ed-badge" style="background:var(--navy-050);color:var(--navy-800)">📊 ' + figs + ' 张图解</span>' : '') +
           (done ? '<span class="ed-badge ed-badge-green">已完成</span>' : '') +
         '</div>' +
-        '<div style="font-family:var(--serif);font-size:15.5px;font-weight:700;color:var(--navy-900);margin-bottom:4px">' + esc(w.title) + '</div>' +
+        '<div style="font-family:var(--serif);font-size:15.5px;font-weight:700;color:var(--navy-900);margin-bottom:4px">' + esc(window.LioraOrder.title(w)) + '</div>' +
         '<div style="font-size:12.5px;color:var(--muted)">' + (w.taskCount || 0) + ' 项任务 · 点击进入模块学习 →</div>' +
       '</a>';
     }).join('');

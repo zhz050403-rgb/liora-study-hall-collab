@@ -57,6 +57,12 @@
     var doc = new DOMParser().parseFromString('<div id="prepRoot">' + rawHtml + '</div>', 'text/html');
     var root = doc.getElementById('prepRoot');
 
+    // Do not cut off a heading inside a bracket or append its inline translation twice.
+    function stableQuestionTitle(node) {
+      const h=node.cloneNode(true);
+      h.querySelectorAll('.bi-add').forEach(el=>el.remove());
+      return h.textContent.trim();
+    }
     var readings = [];
     var items = [];
 
@@ -208,7 +214,7 @@
       if (guided) promptInner = '<p><small>根据本周教材设计的练习 · 展开后对照课内资料</small></p><p>'+esc(guided)+'</p>';
       if (!stripTags(promptInner)) {
         promptInner = '<p style="margin:0"><strong>' + esc(title) + '</strong></p>' +
-          '<p style="font-size:13px;color:var(--muted);margin:6px 0 0">请先结合第 2 步「原文预读」与教材图表，在下方预写作板中独立完成本题要点或改写，写完后再点「🔓 写完了，核对参考答案」。</p>';
+          '<p style="font-size:13px;color:var(--muted);margin:6px 0 0">请先结合第 2 步「原文预读」与教材图表，在下方预写作板中独立完成本题要点或改写，写完后再点「核对中英参考答案」。</p>';
       }
       items.push({
         id: 'task-' + idx,
@@ -234,8 +240,8 @@
     var exIdx = 0;
     for (var i = 0; i < children.length; i++) {
       var node = children[i];
-      if (node.tagName === 'H4') { curH4Name = node.textContent.trim(); continue; }
-      if (node.tagName === 'DETAILS' && !(cid === 'computing' && node.matches('.cfig-gallery')) && !node.closest('.en-task-card')) {
+      if (/^H[234]$/.test(node.tagName)) { curH4Name = stableQuestionTitle(node); continue; }
+      if (node.tagName === 'DETAILS' && !node.hasAttribute('data-source-index') && !(cid === 'computing' && node.matches('.cfig-gallery')) && !node.closest('.en-task-card')) {
         /* 向上回溯紧邻的题干块（直到前一个 details / h4 / h3 / 普通理论块） */
         var promptEls = [];
         for (var j = i - 1; j >= 0 && promptEls.length < 4; j--) {
@@ -255,7 +261,7 @@
         var ansClone = node.cloneNode(true);
         var sumEl = ansClone.querySelector('summary');
         if (sumEl) sumEl.remove();
-        var figureKey = 'ex-'+exIdx;
+        var figureKey = node.dataset.exercise || 'ex-'+exIdx;
         var solutionOnly = week.solutionFigures?.includes(figureKey);
         if (solutionOnly || week.questionFigures?.includes(figureKey)) {
           var box = document.createElement('div');
@@ -271,11 +277,13 @@
         if (supplement) {
           labelTxt = '补充自测 ' + (exIdx+1);
           pHtml = '<p>'+esc(supplement.q)+'</p><details class="r-tip"><summary>资料有缺页 · 查看原任务及已知条件</summary>'+pHtml+'</details>';
-          ansClone.innerHTML = '<p>'+esc(supplement.a)+'</p><details class="r-tip"><summary>原任务复习线索</summary>'+ansClone.innerHTML+'</details>';
+          var separateReview = window.LioraAnswers.answer(week,figureKey,ansClone.innerHTML);
+          ansClone.innerHTML = window.LioraAnswers.answer(week,figureKey+'-sup','<p>'+esc(supplement.a)+'</p>')+
+            '<details class="r-tip"><summary>原任务复习线索</summary>'+separateReview+'</details>';
         }
 
         items.push({
-          id: 'ex-' + exIdx,
+          id: figureKey,
           kind: 'example',
           badge: labelTxt.length <= 24 ? labelTxt : ('课堂例题 ' + (exIdx + 1)),
           title: stripTags(pHtml).slice(0, 72),
@@ -297,7 +305,7 @@
       const grouped = headings.some(el=>/^💻/.test(el.textContent.trim()));
       let ordinal=0, current=null, group=0;
       for (const heading of headings) {
-        const title = heading.textContent.trim();
+        const title = stableQuestionTitle(heading);
         const parts=[];
         for (let el=heading.nextElementSibling;el && el.tagName!=='H3';el=el.nextElementSibling) {
           if (!el.matches('.liora-auto-fig')) parts.push(el.outerHTML);
@@ -320,9 +328,7 @@
 
     /* B4. 本周综合练习 (examQA) */
     (week.examQA || []).forEach(function (q, qIdx) {
-      var pts = (q.points || []).map(function (pt, pi) {
-        return '<div class="prep-qa-pt"><b>参考要点 ' + (pi + 1) + '：</b><div class="prep-b-en">' + esc(pt.en) + '</div><div class="prep-b-zh">' + esc(pt.zh) + '</div></div>';
-      }).join('');
+      var pts = window.LioraAnswers.exam(q);
       var kws = (q.keywords || []).length
         ? '<div class="prep-kw-row"><b>关键词 · </b>' + q.keywords.map(function (k) { return '<code>' + esc(k) + '</code>'; }).join(' ') + '</div>'
         : '';
@@ -330,14 +336,14 @@
         id: 'qa-' + qIdx,
         kind: 'exam-qa',
         badge: '综合练习 Q' + (qIdx + 1),
-        title: (q.qZh || q.qEn || '').slice(0, 72),
+        title: (q.qZh || q.qEn || ''),
         tag: q.tag || '',
         promptHtml: '<div class="prep-qa-en" lang="en">' + esc(q.qEn || '') + '</div>' + (q.qZh ? '<div class="prep-qa-zh" lang="zh">' + esc(q.qZh) + '</div>' : ''),
         answerHtml: pts + kws
       });
     });
 
-    /* B5. 课前思考题 (prepQuestions) — 始终追加为压轴热身或补足 */
+    /* Keep legacy indices for links, but use the teaching order for navigation. */
     (week.prepQuestions || []).forEach(function (pq, pIdx) {
       var qTxt = typeof pq === 'string' ? pq : (pq.q || pq.question || '');
       if (!qTxt) return;
@@ -345,19 +351,25 @@
         id: 'pq-' + pIdx,
         kind: 'prep-q',
         badge: '课前思考 ' + (pIdx + 1),
-        title: qTxt.slice(0, 72),
+        title: qTxt,
         promptHtml: '<p class="prep-pq-text">💡 <strong>课前自问：</strong>' + esc(qTxt) + '</p><p style="font-size:12.5px;color:var(--muted);margin:6px 0 0">先用 2–3 句话写下你的直觉判断，上课时专门核对老师怎么解释这个问题。</p>',
         answerHtml: week.prepAnswers?.[pIdx] ? '<p>'+esc(week.prepAnswers[pIdx])+'</p>' : '<p>请对照本周「核心概念」与「课后解析」核验你的思考要点。</p>'
       });
     });
 
+    let activityIndex=0;
+    for (const it of items) {
+      if(it.kind==='exam-qa'||week.supplementaryQuestions?.[it.id])continue;
+      const key=it.kind==='computing-act'?'activity-'+activityIndex++:it.id;
+      it.answerHtml=window.LioraAnswers.answer(week,key,it.answerHtml);
+    }
     var glossary = (week.glossary && week.glossary.length) ? week.glossary : (week.terms || []).map(function (t) {
       return { term: t.en || t.term || '', zh: t.cn || t.zh || '', def: t.def || t.supplementaryDef || '' };
     });
 
     return {
       readings: readings,
-      items: items,
+      items: items.map((item,i)=>({...item,sourceIndex:i})).sort((a,b)=>Number(b.kind==='prep-q')-Number(a.kind==='prep-q')),
       glossary: glossary,
       tasks: week.tasks || []
     };
@@ -446,7 +458,7 @@
     var week = ctx.week;
     var api = ctx.api;
     var studyState = ctx.studyState || {};
-    var onExit = ctx.onExit || function () {};
+
     var cid = course.id;
     var weekKey = cid + ':' + term.id + ':' + week.num;
     if (studyState.unavailable) {
@@ -463,9 +475,12 @@
     draft.readNotes = draft.readNotes || {};
     draft.items = draft.items || {};
 
-    var activeStep = Number(draft.step) || (bundle.readings.length ? 2 : 3);
-    if (activeStep < 1 || activeStep > 4) activeStep = 2;
+    var activeStep = Number(draft.step) || 1;
+    if (activeStep < 1 || activeStep > 4) activeStep = 1;
     var activeItemIdx = Math.max(0,bundle.items.findIndex(it => it.id === draft.activeItemId));
+    const requestedQuestion = new URLSearchParams(location.hash.split('?')[1]).get('question');
+    const requestedIndex = bundle.items.findIndex(it=>it.id===requestedQuestion);
+    if(requestedIndex>=0){activeItemIdx=requestedIndex;activeStep=3;}
     var itemFilter = 'all'; // all | todo | watch
     var readShowAllZh = false;
     var syncStatus = studyState.unavailable ? '云端未读取' : window.LioraSession.slots().includes(weekKey) ? '待同步' : '已就绪';
@@ -653,7 +668,7 @@
           '<div class="prep-top-bar">' +
             '<div class="prep-top-left">' +
               '<span class="prep-pill-badge">🎒 课前预习工作室</span>' +
-              '<div class="prep-top-title">' + esc(course.nameCn) + ' · Week ' + esc(week.num) + ' <span>（提前把明天的课完整做一遍）</span></div>' +
+              '<div class="prep-top-title">' + esc(course.nameCn) + ' · Week ' + esc(week.num) + ' <span>（先读，再答，带着问题上课）</span></div>' +
             '</div>' +
             '<div class="prep-top-right">' +
               '<div class="prep-timer" title="模拟课堂节奏倒计时">' +
@@ -672,16 +687,16 @@
 
           '<div class="prep-steps-nav">' +
             '<button type="button" class="prep-step-tab' + (activeStep === 1 ? ' active' : '') + '" data-pstep="1">' +
-              '<span class="n">1</span><div><b>🔤 5分钟扫盲</b><small>' + bundle.glossary.length + ' 术语 + 课堂地图</small></div>' +
+              '<span class="n">1</span><div><b>认识关键词</b><small>' + bundle.glossary.length + ' 术语 + 课堂地图</small></div>' +
             '</button>' +
             '<button type="button" class="prep-step-tab' + (activeStep === 2 ? ' active' : '') + '" data-pstep="2">' +
-              '<span class="n">2</span><div><b>📖 原文预读</b><small>已读 ' + sum.doneRead + '/' + sum.totalRead + (sum.watchRead ? ' · 🔴' + sum.watchRead : '') + '</small></div>' +
+              '<span class="n">2</span><div><b>预读讲义</b><small>已读 ' + sum.doneRead + '/' + sum.totalRead + (sum.watchRead ? ' · 🔴' + sum.watchRead : '') + '</small></div>' +
             '</button>' +
             '<button type="button" class="prep-step-tab' + (activeStep === 3 ? ' active' : '') + '" data-pstep="3">' +
-              '<span class="n">3</span><div><b>✍️ 提前做一遍（锁答案）</b><small>已做 ' + sum.touched + '/' + sum.totalItems + ' 题</small></div>' +
+              '<span class="n">3</span><div><b>独立作答</b><small>已做 ' + sum.touched + '/' + sum.totalItems + ' 题</small></div>' +
             '</button>' +
             '<button type="button" class="prep-step-tab' + (activeStep === 4 ? ' active' : '') + '" data-pstep="4">' +
-              '<span class="n">4</span><div><b>🎯 课堂听讲雷达卡</b><small>' + (watchTotal ? '🔴 ' + watchTotal + ' 处上课必盯' : (sum.doneRead === sum.totalRead && sum.totalItems && sum.solved + sum.cleared === sum.totalItems ? '本周预习已完成' : '暂无标记，继续预习')) + '</small></div>' +
+              '<span class="n">4</span><div><b>课堂疑问</b><small>' + (watchTotal ? '🔴 ' + watchTotal + ' 处上课必盯' : (sum.doneRead === sum.totalRead && sum.totalItems && sum.solved + sum.cleared === sum.totalItems ? '本周预习已完成' : '暂无标记，继续预习')) + '</small></div>' +
             '</button>' +
           '</div>' +
 
@@ -697,12 +712,6 @@
       else renderStep4(stage, sum);
 
       /* 绑定顶栏事件 */
-      var exitBtn = mountEl.querySelector('#prepExitBtn');
-      if (exitBtn) exitBtn.addEventListener('click', function () {
-        stopTimer();
-        scheduleSave(true);
-        onExit();
-      });
       mountEl.querySelectorAll('[data-pstep]').forEach(function (btn) {
         btn.addEventListener('click', function () {
           activeStep = Number(btn.getAttribute('data-pstep'));
@@ -822,7 +831,7 @@
             '<div style="font-size:12.5px;color:var(--muted);margin-top:2px">读完一段随手点「✅ 读懂了」或「🔴 上课盯紧」，标红段落会自动进入你的《课堂听讲雷达卡》。</div>' +
           '</div>' +
           '<div style="display:flex;gap:8px;flex-wrap:wrap">' +
-            (cid === 'english' ? '<button type="button" class="ed-btn ed-btn-sm" id="prepToggleAllZh">' + (readShowAllZh ? '🇬🇧 切回纯英文点译' : '🌐 展开全部中文') + '</button>' : '') +
+            (cid === 'english' ? '<button type="button" class="ed-btn ed-btn-sm" id="prepToggleAllZh">' + (readShowAllZh ? '切回纯英文点译' : '🌐 展开全部中文') + '</button>' : '') +
             '<button type="button" class="ed-btn ed-btn-primary ed-btn-sm" id="prepReadNext">读完了，去做题（第 3 步）→</button>' +
           '</div>' +
         '</div>';
@@ -925,6 +934,8 @@
       });
       if (activeItemIdx < 0 || activeItemIdx >= bundle.items.length) activeItemIdx = 0;
 
+      let visibleIndex=filtered.findIndex(x=>x.idx===activeItemIdx);
+      if(visibleIndex<0&&filtered.length){visibleIndex=0;activeItemIdx=filtered[0].idx;}
       var curItem = bundle.items[activeItemIdx];
       var curDraft = getItemDraft(curItem.id);
       var promptRendered = (cid === 'english' && curItem.blanksCount > 0)
@@ -934,7 +945,7 @@
       var navRows = filtered.length ? filtered.map(function (x) {
         var d = draft.items[x.it.id] || {};
         var dot = d.status === 'solved' ? '✅' : (d.status === 'cleared' ? '🎉' : (d.status === 'unsure' ? '🟡' : (d.status === 'stuck' ? '🔴' : (hasUserInput(d) ? '✏️' : '○'))));
-        return '<button type="button" class="prep-q-nav-btn' + (x.idx === activeItemIdx ? ' active' : '') + '" data-qidx="' + x.idx + '">' +
+        return '<button type="button" class="prep-q-nav-btn' + (x.idx === activeItemIdx ? ' active' : '') + '" data-qidx="' + x.it.sourceIndex + '" data-question-id="'+esc(x.it.id)+'">' +
           '<span class="dot">' + dot + '</span>' +
           '<span class="txt"><b>' + esc(x.it.badge) + '</b><small>' + esc(x.it.title) + '</small></span>' +
         '</button>';
@@ -958,12 +969,12 @@
             '<div class="prep-q-card">' +
               '<div class="prep-q-meta">' +
                 '<div><span class="ed-badge ed-badge-gold">' + esc(curItem.badge) + '</span>' +
-                  (curItem.section ? ' <span class="prep-sec-chip">' + esc(curItem.section.slice(0, 32)) + '</span>' : '') +
+                  (curItem.section ? ' <span class="prep-sec-chip">' + esc(curItem.section) + '</span>' : '') +
                   (curItem.tag ? ' <span class="prep-sec-chip">' + esc(curItem.tag) + '</span>' : '') +
                 '</div>' +
                 '<div style="display:flex;gap:6px">' +
-                  '<button type="button" class="ed-btn ed-btn-sm" id="prepPrevQ"' + (activeItemIdx <= 0 ? ' disabled' : '') + '>← 上一题</button>' +
-                  '<button type="button" class="ed-btn ed-btn-sm" id="prepNextQ"' + (activeItemIdx >= bundle.items.length - 1 ? ' disabled' : '') + '>下一题 →</button>' +
+                  '<button type="button" class="ed-btn ed-btn-sm" id="prepPrevQ"' + (visibleIndex <= 0 ? ' disabled' : '') + '>← 上一题</button>' +
+                  '<button type="button" class="ed-btn ed-btn-sm" id="prepNextQ"' + (visibleIndex < 0 || visibleIndex >= filtered.length - 1 ? ' disabled' : '') + '>下一题 →</button>' +
                 '</div>' +
               '</div>' +
 
@@ -973,7 +984,7 @@
 
               '<div class="prep-eval-bar">' +
                 '<button type="button" class="ed-btn ' + (curDraft.revealed ? '' : 'ed-btn-primary') + '" id="prepToggleAns">' +
-                  (curDraft.revealed ? '🙈 收起参考答案' : '🔓 写完了，核对参考答案') +
+                  (curDraft.revealed ? '🙈 收起参考答案' : '核对中英参考答案') +
                 '</button>' +
                 '<div class="prep-rate-group">' +
                   '<span style="font-size:12px;color:var(--muted)">做完自评：</span>' +
@@ -998,10 +1009,19 @@
 
       applyKatex(stage);
 
+      const rail=stage.querySelector('.prep-q-rail-list'),current=rail?.querySelector('[data-question-id].active');
+      if(current){
+        const box=rail.scrollHeight>rail.clientHeight?rail:rail.parentElement;
+        const y=current.getBoundingClientRect().top-box.getBoundingClientRect().top;
+        if(y+current.offsetHeight>box.clientHeight)box.scrollTop=Math.max(0,y-box.clientHeight*.35);
+      }else if(!filtered.length){
+        const pane=stage.querySelector('.prep-work-grid > section');
+        if(pane)pane.innerHTML='<p class="ed-card">当前筛选没有题目。切回「全部」继续学习。</p>';
+      }
       /* 绑定左侧切题与筛选 */
       stage.querySelectorAll('[data-qidx]').forEach(function (b) {
         b.addEventListener('click', function () {
-          activeItemIdx = Number(b.getAttribute('data-qidx'));
+          activeItemIdx = bundle.items.findIndex(it=>it.id===b.dataset.questionId);
           scheduleSave(false);
           renderStep3(stage);
         });
@@ -1014,8 +1034,8 @@
       });
       var prevB = stage.querySelector('#prepPrevQ');
       var nextB = stage.querySelector('#prepNextQ');
-      if (prevB) prevB.addEventListener('click', function () { if (activeItemIdx > 0) { activeItemIdx--; scheduleSave(false); renderStep3(stage); } });
-      if (nextB) nextB.addEventListener('click', function () { if (activeItemIdx < bundle.items.length - 1) { activeItemIdx++; scheduleSave(false); renderStep3(stage); } });
+      if (prevB) prevB.addEventListener('click', function () { if (visibleIndex>0) { activeItemIdx=filtered[visibleIndex-1].idx; scheduleSave(false); renderStep3(stage); } });
+      if (nextB) nextB.addEventListener('click', function () { if (visibleIndex>=0&&visibleIndex<filtered.length-1) { activeItemIdx=filtered[visibleIndex+1].idx; scheduleSave(false); renderStep3(stage); } });
 
       /* 绑定英语行内填空 input */
       stage.querySelectorAll('.prep-blank-in').forEach(function (inp) {
@@ -1190,9 +1210,9 @@
             errorTag: '课前预习卡壳',
             prompt: stripTags(curItem.promptHtml).slice(0, 1200),
             myAnswer: formatMyDraftSummary(cid, curDraft).slice(0, 1000) || '（预习未填）',
-            correctAnswer: stripTags(curItem.answerHtml).slice(0, 1600),
+            correctAnswer: window.LioraAnswers.forReview(curItem.answerHtml),
             note: curDraft.stuckNote || '课前预习标红待复习',
-            sourceHref: '#/c/' + cid + '/' + term.id + '/' + week.num + '?mode=prep'
+            sourceHref: '#/c/' + cid + '/' + term.id + '/' + week.num + '?mode=prep&question=' + encodeURIComponent(curItem.id)
           });
           api.toast('已带着你的预习草稿收入「全科错题本」✓');
         } catch (e) {
@@ -1256,7 +1276,7 @@
         '<div class="prep-radar-grid">' +
           '<div class="ed-card" style="border-top:4px solid #b83232">' +
             '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">' +
-              '<h3 style="margin:0;font-family:var(--serif);color:var(--navy-900)">🎯 上课必盯紧清单（只听这几处！）</h3>' +
+              '<h3 style="margin:0;font-family:var(--serif);color:var(--navy-900)">课堂重点核对清单</h3>' +
               '<button type="button" class="ed-btn ed-btn-sm" onclick="window.print()">🖨️ 打印带进教室</button>' +
             '</div>' +
             watchHtml +

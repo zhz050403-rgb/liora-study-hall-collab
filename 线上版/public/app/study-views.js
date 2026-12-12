@@ -219,6 +219,12 @@
         '</div>'
       ) : '';
 
+      function originalExercise(m){
+        const path=String(m.sourceHref||'');
+        const ref=/^#\/c\/([a-z-]+)\/(term1x?|term2|modules)\/(\d+)\?mode=prep&question=([a-z]+-\d+)$/.exec(path);
+        if(!ref||ref[1]!==m.course||ref[2]!==m.term||+ref[3]!==+m.week)return '';
+        return '<a data-review-exercise href="'+esc(path)+'">回到原题 · 完整中英解析 →</a>';
+      }
       var cards = list.length ? list.map(function (m) {
         var stageText = m.mastered ? '已掌握' : ('第 ' + (m.stage + 1) + ' 轮 · 下次复习 ' + fmtDate(m.nextReviewAt));
         return '<div class="lh-card" style="margin-bottom:12px">' +
@@ -233,7 +239,8 @@
           (m.myAnswer ? '<div style="font-size:13px;color:var(--lh-red);margin-bottom:4px">当时错解：' + esc(m.myAnswer) + '</div>' : '') +
           '<details style="margin:6px 0 10px"><summary style="cursor:pointer;color:var(--lh-navy-800);font-weight:600;font-size:13.5px">展开正确解析与避坑提醒</summary>' +
             '<div style="margin-top:8px;padding:10px 12px;background:var(--lh-navy-050);border-radius:8px;font-size:13.5px;line-height:1.7">' +
-              '<div><b>正解：</b>' + esc(m.correctAnswer || '（未填）') + '</div>' +
+              '<div data-saved-answer style="white-space:pre-line;overflow-wrap:anywhere"><b>正解：</b>' + esc(m.correctAnswer || '（未填）') + '</div>' +
+              originalExercise(m) +
               (m.note ? '<div style="margin-top:4px"><b>提醒：</b>' + esc(m.note) + '</div>' : '') +
             '</div>' +
           '</details>' +
@@ -267,6 +274,25 @@
         addForm + cards +
       '</div>';
 
+      app.querySelectorAll('[data-review-exercise]').forEach(link=>{
+        const details=link.closest('details');
+        details.addEventListener('toggle',async()=>{
+          if(!details.open||details.dataset.loaded)return;
+          details.dataset.loaded='yes';
+          try{
+            const [path,query]=link.hash.split('?');
+            const [,,cid,tid,num]=path.split('/');
+            const id=new URLSearchParams(query).get('question');
+            const course=await window.LioraStore.loadCourse(cid);
+            const term=course.terms.find(t=>t.id===tid);
+            const week=term?.weeks.find(w=>w.num===Number(num));
+            if(!week||!details.isConnected)return;
+            const bundle=window.LioraPreClassStudio.extractBundle(course,term,week);
+            const it=bundle.items.find(v=>v.id===id);
+            if(it?.answerHtml)details.querySelector('[data-saved-answer]').innerHTML=it.answerHtml;
+          }catch{delete details.dataset.loaded;} // The saved bilingual summary remains available.
+        });
+      });
       app.querySelectorAll('[data-fm]').forEach(function (b) {
         b.addEventListener('click', function () { filterMode = b.getAttribute('data-fm'); draw(); });
       });
@@ -788,7 +814,7 @@
         var expHtml = picked !== undefined ? (
           '<div style="margin-top:8px;padding:10px 12px;border-radius:9px;background:var(--lh-navy-050);font-size:13.5px;line-height:1.7">' +
             '<b>' + (picked === q.answer ? '✅ 回答正确！' : '❌ 回答有误（正解 ' + String.fromCharCode(65 + q.answer) + '）') + '</b><br>' +
-            esc(q.explanation) +
+            window.LioraAnswers.plain(q.explanationEn,q.explanation) +
             '<div style="margin-top:8px"><button class="lh-btn lh-btn-sm lh-btn-gold" data-add-mk="' + esc(q.id) + '">🔁 收入错题本（1/3/7天复习）</button></div>' +
           '</div>'
         ) : '';
@@ -842,7 +868,7 @@
             prompt: q.prompt,
             myAnswer: chosen[qid] !== undefined ? q.options[chosen[qid]] : '',
             correctAnswer: q.options[q.answer],
-            note: q.explanation,
+            note: [q.explanationEn,q.explanation].filter(Boolean).join('\n'),
             sourceHref: '#/exam-packs'
           });
           api.toast('已收入全科错题本，明天提醒复习！');

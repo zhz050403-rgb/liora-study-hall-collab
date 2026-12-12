@@ -10,7 +10,8 @@
     "question": "书卖出去了，老板还需要从账里知道什么？",
     "answer": "例如本期有没有盈利、顾客还欠多少钱，以及下月能否按时付款。",
     "id": "u1p01",
-    "exercises": []
+    "exercises": [],
+    "answerEn": "The owner needs to know whether the shop made a profit, how much customers still owe and whether the shop can pay next month’s bills."
   },
   {
     "unit": 1,
@@ -25,7 +26,8 @@
     "id": "u1p02",
     "exercises": [
       "ex-1"
-    ]
+    ],
+    "answerEn": "Start with a transaction. Trace the information from the source document through the accounting records to the financial statements."
   },
   {
     "unit": 1,
@@ -38,7 +40,8 @@
     "question": "为什么会计常被称作商业的语言？",
     "answer": "它让不同使用者能借助共同的财务信息理解企业并作出决定。",
     "id": "u1p03",
-    "exercises": []
+    "exercises": [],
+    "answerEn": "It gives different users a common set of financial information on which to base decisions."
   },
   {
     "unit": 1,
@@ -54,7 +57,8 @@
     "exercises": [
       "ex-2"
     ],
-    "concept": 0
+    "concept": 0,
+    "answerEn": "The records must also be organised and interpreted so users can assess the performance of the business."
   },
   {
     "unit": 1,
@@ -70,7 +74,8 @@
     "exercises": [
       "ex-0"
     ],
-    "concept": 1
+    "concept": 1,
+    "answerEn": "A haircut earns service revenue. Selling shampoo earns sales revenue."
   },
   {
     "unit": 1,
@@ -83,7 +88,8 @@
     "question": "为什么会计人员要先了解信息使用者的需要？",
     "answer": "报表要支持具体的决定。不同使用者需要的信息范围和明细程度不同。",
     "id": "u1p06",
-    "exercises": []
+    "exercises": [],
+    "answerEn": "Reports support specific decisions. Different users need different information and levels of detail."
   },
   {
     "unit": 1,
@@ -96,7 +102,8 @@
     "question": "经理要估算多生产一件产品的成本，可以先看哪一类信息？",
     "answer": "先看成本会计提供的资料，再结合具体的管理决策分析。",
     "id": "u1p07",
-    "exercises": []
+    "exercises": [],
+    "answerEn": "Start with the figures supplied by cost accounting, then use them to analyse the management decision."
   },
   {
     "unit": 1,
@@ -111,7 +118,8 @@
     "id": "u1p08",
     "exercises": [
       "ex-4"
-    ]
+    ],
+    "answerEn": "Management accounting. A budget helps internal users plan and make decisions."
   },
   {
     "unit": 1,
@@ -127,7 +135,8 @@
     "exercises": [
       "ex-3"
     ],
-    "concept": 2
+    "concept": 2,
+    "answerEn": "The first activity is bookkeeping. The second is accounting analysis. Bookkeeping forms part of accounting."
   },
   {
     "unit": 1,
@@ -142,7 +151,8 @@
     "id": "u1p10",
     "exercises": [
       "ex-5"
-    ]
+    ],
+    "answerEn": "The bank is the external user. The store manager runs the business and is an internal user."
   },
   {
     "unit": 1,
@@ -158,7 +168,8 @@
     "exercises": [
       "ex-6",
       "qa-0"
-    ]
+    ],
+    "answerEn": "A lender assesses repayment capacity, including whether cash flows will cover amounts as they fall due."
   },
   {
     "unit": 1,
@@ -173,7 +184,8 @@
     "id": "u1p12",
     "exercises": [
       "ex-8"
-    ]
+    ],
+    "answerEn": "The period tells readers how much time the figures cover so they can compare like periods."
   },
   {
     "unit": 1,
@@ -189,7 +201,8 @@
     "exercises": [
       "ex-9"
     ],
-    "concept": 5
+    "concept": 5,
+    "answerEn": "Transaction → source document → journal → ledger → trial balance → financial statements. The cycle starts again in the next accounting period."
   },
   {
     "unit": 1,
@@ -202,7 +215,8 @@
     "question": "现购设备没有改变资产总额，为什么仍然要记录？",
     "answer": "资产的构成发生了变化，现金与设备的余额都需要更新。",
     "id": "u1p14",
-    "exercises": []
+    "exercises": [],
+    "answerEn": "The mix of assets has changed. Update both the cash and equipment balances."
   },
   {
     "unit": 1,
@@ -217,7 +231,8 @@
     "id": "u1p15",
     "exercises": [
       "qa-3"
-    ]
+    ],
+    "answerEn": "The receipt is the source document. The sale of the book is the underlying transaction."
   },
   {
     "unit": 1,
@@ -232,7 +247,8 @@
     "id": "u1p16",
     "exercises": [
       "pq-0"
-    ]
+    ],
+    "answerEn": "Yes. Omitting both sides of the entry leaves the difference between debits and credits at zero."
   },
   {
     "unit": 1,
@@ -247,7 +263,8 @@
     "id": "u1p17",
     "exercises": [
       "ex-7"
-    ]
+    ],
+    "answerEn": "Use the balance sheet as at that date."
   },
   {
     "unit": 2,
@@ -260,7 +277,8 @@
     "question": "你会先确认哪两个日期？",
     "answer": "确认何时赚得收入、何时收到现金，再看采用哪种会计基础。",
     "id": "u2p01",
-    "exercises": []
+    "exercises": [],
+    "answerEn": "Identify when revenue was earned and when cash was received. Then apply the specified basis of accounting."
   },
   {
     "unit": 2,
@@ -273,7 +291,8 @@
     "question": "答情景题只写惯例名称够吗？",
     "answer": "还要结合题中事实解释理由，并说明金额、时间或账户受到的影响。",
     "id": "u2p02",
-    "exercises": []
+    "exercises": [],
+    "answerEn": "Relate the convention to the facts and state the effect on the amount, timing or accounts involved."
   },
   {
     "unit": 2,
@@ -288,7 +307,8 @@
     "id": "u2p03",
     "exercises": [
       "ex-12"
-    ]
+    ],
+    "answerEn": "It helps readers distinguish changes in business performance from differences caused by accounting methods."
   },
   {
     "unit": 2,
@@ -303,7 +323,8 @@
     "id": "u2p04",
     "exercises": [
       "ex-13"
-    ]
+    ],
+    "answerEn": "Apply the accounting entity convention. Identify whose transaction it is."
   },
   {
     "unit": 2,
@@ -318,7 +339,8 @@
     "id": "u2p05",
     "exercises": [
       "ex-17"
-    ]
+    ],
+    "answerEn": "Convert the amounts to one currency using the exchange rate given, then add them."
   },
   {
     "unit": 2,
@@ -333,7 +355,8 @@
     "id": "u2p06",
     "exercises": [
       "ex-14"
-    ]
+    ],
+    "answerEn": "Under historical cost, record the purchase at AUD 20,000. The transaction documents support this amount."
   },
   {
     "unit": 2,
@@ -351,7 +374,8 @@
       "qa-1",
       "pq-2"
     ],
-    "concept": 3
+    "concept": 3,
+    "answerEn": "No. The wedding ring belongs to the owner personally. The business has acquired no asset."
   },
   {
     "unit": 2,
@@ -367,7 +391,8 @@
     "exercises": [
       "ex-16",
       "ex-18"
-    ]
+    ],
+    "answerEn": "No. It is a drawing by the owner and directly reduces owner’s equity."
   },
   {
     "unit": 2,
@@ -382,7 +407,8 @@
     "id": "u2p09",
     "exercises": [
       "qa-2"
-    ]
+    ],
+    "answerEn": "No. The going concern assumption concerns continuing operations. A business can still make a loss."
   },
   {
     "unit": 2,
@@ -399,7 +425,8 @@
       "ex-15",
       "ex-20"
     ],
-    "concept": 4
+    "concept": 4,
+    "answerEn": "Regular reporting periods let users measure performance promptly and compare it across periods."
   },
   {
     "unit": 2,
@@ -414,7 +441,8 @@
     "id": "u2p11",
     "exercises": [
       "ex-21"
-    ]
+    ],
+    "answerEn": "Equity = AUD 70,000 − AUD 40,000 = AUD 30,000."
   },
   {
     "unit": 2,
@@ -427,7 +455,8 @@
     "question": "本期收入 500、费用 120，没有其他权益变动，权益净增加多少？",
     "answer": "500 − 120 = 380。",
     "id": "u2p12",
-    "exercises": []
+    "exercises": [],
+    "answerEn": "The balance is 500 − 120 = 380."
   },
   {
     "unit": 2,
@@ -442,7 +471,8 @@
     "id": "u2p13",
     "exercises": [
       "ex-11"
-    ]
+    ],
+    "answerEn": "Office furniture rises by 1,000 and cash falls by 1,000. The mix of assets changes, but the net change in total assets is zero."
   },
   {
     "unit": 2,
@@ -458,7 +488,8 @@
     "exercises": [
       "ex-25",
       "pq-1"
-    ]
+    ],
+    "answerEn": "Recognising the same revenue twice overstates both revenue and profit."
   },
   {
     "unit": 2,
@@ -475,7 +506,8 @@
       "ex-22",
       "ex-23",
       "ex-24"
-    ]
+    ],
+    "answerEn": "Under cash accounting, recognise the receipt in June. Under accrual accounting, the revenue was still earned in April."
   },
   {
     "unit": 2,
@@ -490,7 +522,8 @@
     "id": "u2p16",
     "exercises": [
       "ex-19"
-    ]
+    ],
+    "answerEn": "A justified change is possible. Explain the reason and its effects so readers can compare the periods."
   },
   {
     "unit": 2,
@@ -503,7 +536,8 @@
     "question": "谨慎性允许企业随意把利润做低吗？",
     "answer": "不允许。需要根据证据作出审慎的估计，不能故意歪曲结果。",
     "id": "u2p17",
-    "exercises": []
+    "exercises": [],
+    "answerEn": "No. Prudence requires estimates supported by evidence. Deliberately distorting the result is inappropriate."
   },
   {
     "unit": 2,
@@ -516,6 +550,7 @@
     "question": "下周上课前可以怎样检查自己是否掌握？",
     "answer": "独立解释一笔赊销、一次业主提款和一笔购买资产，指出惯例、账户和确认时间。",
     "id": "u2p18",
-    "exercises": []
+    "exercises": [],
+    "answerEn": "Explain a credit sale, an owner’s drawing and an asset purchase separately. For each, identify the convention, accounts affected and recognition date."
   }
 ]

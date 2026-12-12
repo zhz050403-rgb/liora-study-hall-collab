@@ -61,7 +61,11 @@ async function allWeeks(p){
           btn.click();
           check(!$('.r-answer.r-prose'),'answer before reveal');
           $('[data-reveal]').click();
-          check($('.r-answer.r-prose')?.textContent.trim()===answer.trim(),id+' mismatch');
+          const expected=w.answerPairs[id];
+          const get=lang=>$('.r-answer.r-prose .answer-pair [lang="'+lang+'"] .ans-body')?.innerText?.trim();
+          const norm=s=>s?.replace(/\s+/g,' ').trim();
+          check(norm(get('zh-CN'))===norm(expected?.zh||answer),id+' Chinese mismatch');
+          check(expected?.en && norm(get('en'))===norm(expected.en),id+' English mismatch');
           check(!$('.prep-pq-text').textContent.match(/<\/?(code|em|b)>|&gt;/i),id+' leaked markup');
           check(app.scrollWidth<=app.clientWidth+2,id+' overflow');
           stat.answers++;
@@ -95,6 +99,8 @@ async function touch(h,p){
   for(const [cid,t,n,field] of [['economics','term1',4,'econ.reason'],['mathematics','term2',8,'math.steps'],['computing','term2',12,'comp.steps'],['english','term1',13,'answer'],['accounting','term1',13,'answer']]){
     console.log('touch',cid);
     await go(cid+'/'+t+'/'+n);await verify();
+    assert.equal(await p.getAttribute('#subject-room','data-part'),'prep');
+    await tap('#r-tabs [data-go=lab]');await verify();
     if(cid==='economics'){
       assert.match(await p.innerText('#r-scene'),/短缺\s*8/);
       await tap('[data-pick=limit][data-val="1"]');
@@ -159,6 +165,9 @@ async function touch(h,p){
   assert.ok(y>92&&y<650,'write target '+y);
   await tap('[data-jump=top]');
   await tap('[data-menu=directory]');await p.selectOption('[data-mobile-week]','#/c/computing/term2/12');
+  await p.waitForSelector('#subject-room[data-course=computing] [data-go=prep][aria-pressed=true]');
+  // The default after changing week is pre-class. Reopen the lab to check saved inputs.
+  await tap('#r-tabs [data-go=lab]');
   await p.waitForSelector('[data-sim=qty]');assert.equal(await p.inputValue('[data-sim=qty]'),'23');
   console.log('touch navigation, controls, validation, draft restore and figure zoom OK');
 }

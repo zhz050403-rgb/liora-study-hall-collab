@@ -71,13 +71,21 @@
     host.innerHTML = '<div id="week-one">'+shell+'</div>';
     const root = host.querySelector('#week-one');
     const $ = id => root.querySelector('#'+id);
-    const params = new URLSearchParams((location.hash || '').split('?')[1]);
+    if(io.weeks?.length){
+      const picker=document.createElement('select');
+      picker.setAttribute('aria-label','选择周次');picker.className='acc-week';
+      io.weeks.forEach(row=>picker.add(new Option(row.href===route?row.name.split('　')[0]:row.name,row.href)));
+      picker.value=route;
+      picker.onchange=()=>{location.hash=picker.value;};
+      $('unitTitle').before(picker);
+    }
+    const params = new URLSearchParams((io.resume || location.hash || '').split('?')[1]);
     const at = (u,p) => pages.find(x=>x.unit===+u && x.page===+p);
     const query = (params.get('q')||'').toLowerCase().trim();
     const matched = query && (pages.find(p=>[p.zh,p.en].join(' ').toLowerCase().includes(query)) ||
       pages.find(p=>[p.definition,p.cn,p.tip].join(' ').toLowerCase().includes(query)));
     const first = at(params.get('unit'),params.get('page')) || matched || pages.find(x=>x.id===io.last) || pages[0];
-    let current = first, mode = modes.includes(params.get('lesson')) ? params.get('lesson') : 'class';
+    let current = first, mode = modes.includes(params.get('lesson')) ? params.get('lesson') : params.has('unit')||query?'class':'prep';
     let selected = current.exercises.includes(params.get('item')) ? params.get('item') : '';
     if (selected) mode = 'review';
     let both = params.get('lang')!=='en', filtered = [], example = -1, method='earned', readingPage;
@@ -125,10 +133,10 @@
       $('toc').innerHTML=filtered.map(p=>`<button data-page="${p.id}" ${p===current?'class="active" aria-current="page"':''}><span>${raw?'U'+p.unit+' · ':''}${pad(p.page)}</span>${p.zh}${marked(p)?'<em>疑问</em>':touched(p)?'<em>再练</em>':''}</button>`).join('') || '<div>没有找到。可试试 p13 或 U2 p5。</div>';
       if (!raw) {
         const c=$('toc').querySelector('.active');
-        const row=c?.offsetHeight || 38;
-        const count=Math.floor($('toc').clientHeight/row);
-        $('toc').style.maxHeight=count?count*row+'px':'';
-        $('toc').scrollTop=Math.max(0,Math.min(current.page-1-Math.floor(count/2),filtered.length-count))*row;
+        if(c){
+          const rail=$('toc'),top=c.getBoundingClientRect().top-rail.getBoundingClientRect().top+rail.scrollTop;
+          rail.scrollTop=Math.max(0,top-(rail.clientHeight-c.offsetHeight)/2);
+        }
       } else $('toc').scrollTop=0;
     }
     function diagram(p) {
@@ -148,7 +156,7 @@
     function quiz(p) {
       const x=getItem(questionId()), task=byId.get(selected), checked=x.revealed;
       const body=task?task.promptHtml:'<h2>'+p.question+'</h2>';
-      const solution=task?task.answerHtml:p.answer;
+      const solution=task?task.answerHtml:window.LioraAnswers.plain(p.answerEn,p.answer);
       return `<section class="recall">
         <div class="prompt">${body}</div><label for="ans" class="sr">我的回答</label>
         <textarea id="ans" rows="3" maxlength="3500" placeholder="先写下自己的答案，再核对。"></textarea>
@@ -189,12 +197,14 @@
         $('ans').oninput=e=>editAnswer({answer:e.target.value,status:'',revealed:getItem(questionId()).revealed===true});
       }
       $('foot').innerHTML=`<button class="quiet" id="prev" ${i===0?'disabled':''}>← 上一页</button>
-        <small>本周第 ${i+1} / 35 页</small>
+        <small class="week-position">本周第 ${i+1} / 35 页</small>
         <button class="push primary" id="next">${next?(p.unit!==next.unit?'进入 Unit 2':'下一页　'+next.zh)+' →':'查看本周清单 →'}</button>`;
       $('links').innerHTML=`<div class="supplement">
         ${p.exercises.map(id=>`<button data-item="${id}" class="${id===selected?'on':''}">${itemName(id)} · ${byId.get(id).kind==='example'?'配套练习':'自测'} ↗</button>`).join('')}
+        ${io.live&&mode==='prep'?`<a href="${route}?mode=prep">预习工作室 →</a><button data-mode="class">进入本页讲义 →</button>`:''}
+        ${week.tutorialAnswers?'<button data-action="homework">课后作业 · 中英答案</button>':''}
         <button data-action="resources">任务与资料</button><button data-action="all">全部 33 题</button>
-        ${io.live?`<a href="${route}?mode=prep">预习工作室</a><a href="${route}?view=classic">精读与视频</a>`:''}
+        ${io.live?`${mode==='prep'?'':`<a href="${route}?mode=prep">预习工作室</a>`}<a href="${route}?view=classic">精读与视频</a>`:''}
         </div>`;
       if (model.unavailable) {
         const warning=document.createElement('p');
@@ -244,10 +254,10 @@
       sheet('课堂疑问与再练',rows || '<p>还没有需要复习的页。遇到不懂的地方，点「标记疑问」就能留在这里。</p>');
     }
     function allExercises() {
-      sheet('本周练习 · 26 道例题 / 4 道大题 / 3 道思考',pages.map(p=>p.exercises.map(id=>{
-        const task=byId.get(id);
+      sheet('本周练习 · 3 道思考 / 26 道例题 / 4 道大题',exercises.map(task=>{
+        const id=task.id,p=pages.find(page=>page.exercises.includes(id));
         return `<button class="noteItem" data-item="${id}"><span>U${p.unit} · ${pad(p.page)}</span><b>${itemName(id)}</b>${esc(task.title.replace(/^例 \d+（[^）]+）\s*/,''))}${getItem(id).status==='solved'?' ✓':''}</button>`;
-      }).join('')).join(''));
+      }).join(''));
     }
     function resources() {
       const names=['会计要素练习','导论讲义','导论阅读','导论习题课','会计惯例讲义','交易分析练习','惯例阅读','惯例习题课'];
@@ -270,7 +280,7 @@
       if (retry) $('ans').select();
     }
     $('q').oninput=sidebar;
-    $('finder').onsubmit=e=>{e.preventDefault();if(filtered.length)go(filtered[0]);};
+    $('finder').onsubmit=e=>{e.preventDefault();if(filtered.length)go(filtered[0],'class');};
     root.onchange=e=>{
       const key=e.target.dataset.check;
       if (key) io.set(taskKey(key),e.target.checked);
@@ -279,8 +289,8 @@
       const b=e.target.closest('button');
       if (!b) return;
       const d=b.dataset;
-      if (d.page) return go(pages.find(p=>p.id===d.page));
-      if (d.unit) return go(at(d.unit,1));
+      if (d.page) return go(pages.find(p=>p.id===d.page),mode==='review'&&selected?'class':mode);
+      if (d.unit) return go(at(d.unit,1),'class');
       if (d.mode) return go(current,d.mode);
       if (d.item) return question(d.item);
       if (d.retry) return question(d.retry,true);
@@ -291,6 +301,7 @@
         root.querySelector('[data-method="'+method+'"]').focus({preventScroll:true});
         return;
       }
+      if (d.action==='homework') return sheet('课后作业 · Tutorial','<div class="ed-prose">'+window.LioraAnswers.tutorial(week)+'</div>');
       if (d.action==='resources') return resources();
       if (d.action==='all') return allExercises();
       switch(b.id) {
@@ -355,7 +366,7 @@
     const href=location.hash;
     const api=window.LioraStudyApi, store=window.LioraStore, studio=window.LioraPreClassStudio;
     const [pages,st]=await Promise.all([
-      cache || fetch('/data-chunks/accounting-week1/lessons.json?v=20261211-v30').then(r=>{
+      cache || fetch('/data-chunks/accounting-week1/lessons.json?v=20261212-v34').then(r=>{
         if (!r.ok) throw new Error('课件目录暂时无法加载');
         return r.json();
       }),api.loadStudy()
@@ -371,7 +382,8 @@
     const active=resume ? pages.find(p=>p.unit===+resume.get('unit') && p.page===+resume.get('page')) : null;
     cleanup=mount(host,{pages,week,exercises:items,draft,unavailable:!!st.unavailable},{
       live:true,
-      last:active?.id,
+      weeks:term.weeks.map(w=>({name:window.LioraOrder.weekLabel(term,w)+'　'+window.LioraOrder.title(w),href:'#/c/accounting/'+term.id+'/'+w.num})),
+      last:active?.id,resume:href===route&&active?last:'',
       image:p=>'/data-chunks/accounting-week1/u'+p.unit+'-'+pad(p.page)+'.jpg?v=20261211-v30',
       save(patch,current) {
         if (patch.items && Object.keys(patch.items).some(id=>items.some(x=>x.id===id))) {

@@ -276,3 +276,10 @@ body:has(#week-one,#subject-room) #app {margin:auto;max-width:none;padding:0}
 @media(max-width:379px) {
   body:has(#week-one,#subject-room) #edSyncChip .ed-user-name { max-width:40px; }
 }
+#week-one .week-position {white-space:nowrap;font-variant-numeric:tabular-nums}
+#week-one .pagefoot button {min-height:44px}
+@media(max-width:620px){
+  #week-one .pagefoot {display:grid;grid-template-columns:auto minmax(0,1fr)}
+  #week-one .pagefoot .week-position {display:block;grid-row:1;grid-column:1/-1;font-size:13px}
+  #week-one .pagefoot #next {overflow-wrap:anywhere;min-width:0;white-space:normal;text-align:right}
+}

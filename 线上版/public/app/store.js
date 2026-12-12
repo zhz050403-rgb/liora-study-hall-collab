@@ -75,19 +75,47 @@
   }
 
   /* 轻索引按需加载（首屏仅 ~32 KB） */
+  // Display order never changes the term/week keys used for drafts, highlights or links.
+  function outlineWeeks(w) {
+    const match = (w.outline?.label||'').match(/^大纲第\s*(\d+)(?:[–—-](\d+))?\s*周/);
+    return match ? [+match[1],+(match[2]||match[1])] : [w.num,w.num];
+  }
+  function orderCourse(course) {
+    const rank = {term1:1, term1x:2, term2:3};
+    course.terms?.sort((a,b)=>(rank[a.id]??9)-(rank[b.id]??9));
+    for (const t of course.terms||[]) {
+      const order=w=>outlineWeeks(w)[0];
+      t.weeks.sort((a,b)=>order(a)-order(b)||a.num-b.num);
+    }
+    return course;
+  }
+  const title=w=>String(w.title||'').replace(/^(?:Week|模块)\s*\d+\s*[·\-—:：]?\s*/i,'');
+  const termText=t=>({term1:'Term 1',term1x:'Term 1 补充',term2:'Term 2',modules:'专题'})[t.id]||t.name||t.id;
+  function weekLabel(t,w) {
+    const id=(t.id==='modules'?'M':'W')+w.num;
+    const pos=w.outline?.label;
+    return id+(pos&&pos!=='大纲第 '+w.num+' 周'?' · '+pos:'');
+  }
+  // Past-paper supplements are opt-in. Never route a student out of the current syllabus.
+  function pathFor(terms,current) {
+    return terms.filter(t=>(t.id==='term1x')===(current.id==='term1x'));
+  }
+  window.LioraOrder={title,termText,weekLabel,pathFor,orderCourse,outlineWeeks};
+
   async function loadIndex() {
     if (chunks.index) return chunks.index;
-    var r = await fetch('/data-chunks/index.json?v=20261212-v32', { credentials: 'same-origin' });
+    var r = await fetch('/data-chunks/index.json?v=20261212-v34', { credentials: 'same-origin' });
     if (!r.ok) throw new Error('无法加载课程索引');
     chunks.index = await r.json();
+    chunks.index.courses.forEach(orderCourse);
     return chunks.index;
   }
 
   async function loadCourse(courseId) {
     if (chunks.courses[courseId]) return chunks.courses[courseId];
-    var r = await fetch('/data-chunks/courses/' + encodeURIComponent(courseId) + '.json?v=20261212-v32', { credentials: 'same-origin' });
+    var r = await fetch('/data-chunks/courses/' + encodeURIComponent(courseId) + '.json?v=20261212-v34', { credentials: 'same-origin' });
     if (!r.ok) throw new Error('课程数据加载失败：' + courseId);
-    const course = await r.json();
+    const course = orderCourse(await r.json());
     // Pre-class and the new reader use the very same excerpts and task IDs.
     if (courseId === 'english' && window.LioraCourseRoom) {
       try {
@@ -114,7 +142,7 @@
   async function loadSearchIndex() {
     if (searchIdxCache) return searchIdxCache;
     try {
-      var r = await fetch('/data-chunks/search-index.json?v=20261212-v32', { credentials: 'same-origin' });
+      var r = await fetch('/data-chunks/search-index.json?v=20261212-v34', { credentials: 'same-origin' });
       if (r.ok) searchIdxCache = await r.json();
     } catch (e) {}
     return searchIdxCache;

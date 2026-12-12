@@ -42,11 +42,13 @@ const { setup } = require('./harness.cjs');
     await click('[data-menu=directory]');
     await click('.r-mobile-list [data-go="'+a+'"]');
     assert.equal(await p.inputValue('[data-field="math.steps"]'),'检查真数大于零');
-    // The last main section should lead to practice. Original slides remain available.
+    // The last section leads to practice, with the subject lab between them. Original slides remain available.
     await h.go(p,'#/c/accounting/term1/3');
     await p.waitForSelector('#subject-room');
     await p.setViewportSize({width:1280,height:850});
     await p.locator('#r-list [data-go^="sec-"]').last().click();
+    await click('.r-pager button.r-solid');
+    assert.equal(await first('#subject-room').getAttribute('data-part'),'lab');
     await click('.r-pager button.r-solid');
     assert.equal(await first('#subject-room').getAttribute('data-part'),'practice');
     await click('#r-list [data-go="page-1"]');

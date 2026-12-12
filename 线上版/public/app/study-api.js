@@ -237,7 +237,7 @@
     loadStudy: loadStudy,
     loadHandbooks: function () { return loadJsonChunk('handbooks', '/data-chunks/handbooks.json?v=20261209-v21'); },
     loadGlossary: function () { return loadJsonChunk('glossary', '/data-chunks/glossary.json?v=20261212-v32'); },
-    loadExamPacks: function () { return loadJsonChunk('examPacks', '/data-chunks/exam-packs.json?v=20261207-v19'); },
+    loadExamPacks: function () { return loadJsonChunk('examPacks', '/data-chunks/exam-packs.json?v=20261212-v34'); },
     loadVideosExtra: function () { return loadJsonChunk('videosExtra', '/data-chunks/videos-extra.json?v=20261122-v2'); },
     loadWishlist: function () { return loadJsonChunk('wishlist', '/data-chunks/wishlist-books.json?v=20261122-v2'); },
     saveMistake: saveMistake,

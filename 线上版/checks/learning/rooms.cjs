@@ -35,9 +35,15 @@ async function sweep(p){
         function check(id) {
           const overflow=host.scrollWidth-host.clientWidth;
           if(overflow>2)bad.push([k,width,id,'overflow',overflow]);
-          if(!$('#roomText')||/NaN|undefined|\[object Object\]/.test($('#roomText').innerText))bad.push([k,width,id,'text']);
+          // An undefined slope is a valid mathematical answer. Keep detecting missing values elsewhere.
+          const content=$('#roomText')?.innerText;
+          const visible=c.id==='mathematics'?content?.replace(/\b(?:slope is undefined|undefined slope)\b/g,''):content;
+          if(!visible||/NaN|undefined|\[object Object\]/.test(visible))bad.push([k,width,id,'text']);
           if($('#roomText .katex-error'))bad.push([k,width,id,'math']);
         }
+        check('prep');
+        if(!$('#r-tabs button:first-child[aria-pressed=true][data-go=prep]'))bad.push([k,'first stage']);
+        $('#r-tabs [data-go=lab]').click();
         check('lab');n++;
         if(width===320){
           const a=C.compile(c,t,w,model);
@@ -71,7 +77,7 @@ async function sweep(p){
  assert.equal(total,118);assert.equal(images,122);assert.equal(invalid.length,0);
 }
 async function interactions(h,p) {
- const go=async val=>{await h.go(p,'#/c/'+val,100);await p.waitForSelector('#subject-room');};
+ const go=async val=>{await h.go(p,'#/c/'+val,100);await p.waitForSelector('#subject-room');if(!val.includes('?'))await p.locator('#r-tabs [data-go=lab]').click();};
  const click=s=>p.locator(s).first().click(), field=k=>'[data-field="'+k+'"]';
  const read=()=>p.locator('#roomText').innerText();
  await go('economics/term1/3');
@@ -140,6 +146,8 @@ async function interactions(h,p) {
  const resp=await h.context.request.get(h.origin+'/data-chunks/courses/extracurricular.json');assert.equal(resp.status(),403);
  await p.close();
  await h.add('新同学');const q=await h.page();await h.go(q,'#/c/economics/term1/3');await q.waitForSelector('#subject-room');
+ assert.equal(await q.getAttribute('#subject-room','data-part'),'prep');
+ await q.locator('#r-tabs [data-go=lab]').click();
  assert.equal(await q.inputValue(field('answer')),'');assert.equal(await q.innerText('#r-revisit'),'待复习 0');
  // Seed a permitted local fixture in this harness only. No real accounts or cloud credentials.
  const registry=JSON.parse(h.map.get('users:registry'));
