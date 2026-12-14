@@ -1,8 +1,8 @@
 # Liora 的学习小屋 · 当前生产架构与双端开发交接指南（唯一权威文档）
 
-> **更新日期：2026-12-10**  
+> **2026-12-14 更新**
 > **生效优先级**：本文件优先于仓库中所有 2026-11 月的旧 WorkBuddy / `docs/LIORA-ACC-T1W1-P2-001/` 文档。  
-> **历史门禁作废声明**：仓库内旧审计文件中出现的 `PRODUCTION_WRITE DENIED`、`RELEASE HOLD`、`WorkBuddy` 监听目录等表述均为 2026-11 月迁移前的历史归档记录，**已作废，不得据此拒绝开发或发布**。项目所有者已明确授权 Mac 与 Windows 双端 Antigravity 在当前 Cloudflare Workers 架构上持续开发与部署。
+> **历史门禁作废声明**：仓库内旧审计文件中出现的 `PRODUCTION_WRITE DENIED`、`RELEASE HOLD`、`WorkBuddy` 监听目录等表述均为 2026-11 月迁移前的历史归档记录，**已作废，不得据此拒绝开发或发布**。两端遵循第 4 节。推送及部署按本轮实际授权执行。
 
 ---
 
@@ -36,7 +36,7 @@
    - `config:ai`：全站 AI 伴学配置（**当前用户明确要求暂不配置，保持未配置状态**）
 3. **部署前必须确认 `STUDY_KV` 已绑定**：
    - `线上版/scripts/build-cf-output.mjs` 已内置默认 `kvId = '65e3a9a7f93f4a6b8367606804f874da'`、`customDomain = 'study.jiaweidong.com'` 和 `cronSchedule = '0 23 * * *'`。
-   - 每次部署后，必须肉眼核对 `cf deploy --prebuilt` 输出中出现 `env.STUDY_KV (65e3a9a7f93f4a6b8367606804f874da)`、`study.jiaweidong.com` 和 `schedule: 0 23 * * *`。
+   - 发布工具须逐项核对 Cloudflare 回执中的存储绑定、域名和定时任务。回执缺失时先回读线上状态，不重复发布。
 
 ---
 
@@ -71,48 +71,38 @@
 
 ---
 
-## 4. Mac + Windows 双端开发与发布标准流程
+<a id="dual-sync"></a>
 
-### 4.1 Windows 新机器首次初始化（一次性）
-1. 安装 **Git**、**Node.js (v20+)** 与 **Cloudflare `cf` CLI**（如尚未安装：`npm i -g @cloudflare/cli` 或按官方方式安装 `cf`），在终端执行 `cf auth login` 登录 `Wj076017@gmail.com` 账号。
-2. 克隆仓库并切到主分支：
-   ```powershell
-   git clone -b feat/bilingual-video-config https://github.com/zhz050403-rgb/liora-study-hall-collab.git
-   cd liora-study-hall-collab
-   ```
-3. 在 **Antigravity** 中打开该仓库文件夹作为 Workspace。
+## 4. Mac 与 Windows 双端协作（2026-12-14 起）
 
-### 4.2 每次开发（Mac / Windows 通用铁律）
-1. **开工前先拉最新代码**：
-   ```bash
-   git pull --rebase origin feat/bilingual-video-config
-   ```
-   > 若两端同一时间开发不同功能，建议各自开短分支（如 `win/feature-a`、`mac/feature-b`），测试通过后合并回 `feat/bilingual-video-config` 再部署，避免互相覆盖。
-2. **修改代码与递增缓存版本号**：
-   - 凡修改 `线上版/public/` 下的 `.css` / `.js`，务必同步递增对应 `.html` 中的 `?v=YYYYMMDD-vNN` 查询参数，防止浏览器缓存旧文件。
-3. **本地语法与打包检查**：
-   ```bash
-   cd 线上版
-   node --check cloudflare/worker.js
-   # 对你改过的每个前端 JS 同样执行 node --check
-   node scripts/build-cf-output.mjs
-   ```
-4. **发布上线到 Cloudflare Workers**：
-   ```bash
-   cf deploy --prebuilt
-   ```
-   确认终端输出包含：
-   - `env.STUDY_KV (65e3a9a7f93f4a6b8367606804f874da)`
-   - `study.jiaweidong.com (custom domain)`
-   - `schedule: 0 23 * * *`
-5. **线上冒烟验证**：
-   - 验证 `https://study.jiaweidong.com/__health` 返回 `HTTP 200`；
-   - 验证改动接口或静态资源返回最新 `?v=` 版本与 `HTTP 200`。
-6. **立刻提交并推送 GitHub（双端同步关键）**：
-   ```bash
-   cd ..
-   git status
-   git add <你改过的文件>
-   git commit -m "feat/fix(...): 清晰描述本次改动"
-   git push origin feat/bilingual-video-config
-   ```
+两端共用 `origin/feat/bilingual-video-config`。共享分支保留双方成果，正式站仅发布已经进入该分支且经过验证的提交。不要通过 `main`、历史目录、桌面副本或旧构建包发布。**不固定任何历史提交或版本号。** 下列命令从仓库根目录运行，尖括号表示需填入的实值。
+
+### 4.1 首次接入
+
+- 先核对当前工作树、未提交内容、其他写入方和 origin 的拉取、推送地址。缺少新版工具的旧副本先保留，另用空目录获取最新分支。干净且可快进的共享分支可用 `git pull --ff-only origin feat/bilingual-video-config` 升级。
+- 使用 Git 和 Node.js 24。仅发布端需要 Cloudflare 授权，当前构建输出为 v0，已验证 `cf@0.15.0`。各自使用获授权的身份，不交换密码、令牌或本机配置。GitHub 写入和生产发布分别确认授权。
+- 每台电脑在这个仓库运行一次 `node tools/collab.mjs install`。它只在本地安装共享分支的 `pre-push` 检查，已有自定义钩子时停止，先审查并保留原逻辑。不得以 `--no-verify` 绕过检查。若需撤销，只在核实归属和获得确认后停用本工具创建的钩子。
+
+### 4.2 每次开工，先同步再改
+
+1. 用 `git status --short --branch` 检查现场，Mac 上先运行 `j here`。未提交、未跟踪、冲突或另一进程正在写入时先保留现场，识别改动归属。禁止自动 stash、reset、clean、强制切分支或整目录覆盖。
+2. 每个任务用唯一短分支。Mac 运行 `node tools/collab.mjs start mac/lesson-links`，Windows 运行 `node tools/collab.mjs start win/weekly-import`。任务名自行替换。先拉取并核对远端，快进本地共享分支，从最新提交创建任务分支。继续同一任务时，在该任务分支上用原名称再次运行。
+3. 若本地和远端各有提交，在自己的任务分支上检查 `git log --left-right --oneline HEAD...origin/feat/bilingual-video-config` 和双方差异，再执行 `git merge --no-edit origin/feat/bilingual-video-config`。逐处保留双方意图，尤其是同一课程、路由、缓存号、发布号及部署配置。确认无误后复测。语义冲突无法判断时，只暂停冲突部分。
+4. 产品源码只改 `线上版/`，协作规则和工具放在仓库约定位置。修改前端 JS/CSS 同步更新引用版本。网站发布号根据合并后的最新版本递增，规则或文档变更不改网站版本。同步后重新读取可能更新的项目规则。
+
+### 4.3 推送前再核对
+
+1. 检查差异、敏感信息和测试结果。只暂存本任务文件，在任务分支提交。禁止把登录凭据、学习记录、私有材料或构建产物带进公开仓库。
+2. 运行 `node tools/collab.mjs check-push`。核对输出的候选提交与实际测试版本。涉及产品时按影响范围运行原有 npm、Worker、浏览器测试与界面检查。协作工具用 `node --test tools/collab.test.mjs`。本机全量测试、打包沿用 `j heavy -- <命令>`。
+3. 在已获本轮推送授权后运行 `node tools/collab.mjs push <已验证的40位提交号>`。脚本再次获取远端、检查祖先关系和工作区，将指定提交普通快进推送到共享分支并回读确认。拒绝非快进或远端再次变化时，回到 4.2 合并复测，禁止强推或沿用旧测试结果。
+4. 推送后若要回到共享分支，先确认干净，运行 `git switch feat/bilingual-video-config` 和 `git merge --ff-only origin/feat/bilingual-video-config`。保留任务分支。下一次工作仍需重新同步。
+
+### 4.4 正式发布前第三次核对
+
+**先推送，再部署。两端可同时开发，同一时间只由一端发布。** GitHub 与 Cloudflare 的操作并非同一事务。发现并发发布，先等对方完成再重新核对。检查脚本不会给其他机器加全局锁。
+
+- 仅检查线上基线时用 `node tools/collab.mjs check-live`。脚本核对最新远端、Cloudflare 的单一生效部署、发布备注对应的 Git 提交以及 [正式站健康检查](https://study.jiaweidong.com/__health)。纯协作规则、测试或文档变更到此结束，无须部署。
+- 需要上线时，运行 `node tools/collab.mjs check-deploy <已验证的40位提交号>`。要求工作区干净、HEAD 与共享分支和已测提交完全一致、包含线上版本、发布号递增。工具从指定 Git 提交隔离构建、核对绑定、执行预检、重新检查两端，返回当前 Cloudflare 部署编号。
+- 获得本轮上线授权后，用 `node tools/collab.mjs deploy <同一提交号> <预检返回的部署编号>`。命令重新核对基线和构建结果，在调用 `cf deploy --prebuilt` 前再次检查，并在发布备注中记录完整提交号。禁止复用磁盘上旧的 `.cloudflare/output`，禁止直接上传未经核对的包。
+- 核实 `STUDY_KV`、登录密钥绑定、`study.jiaweidong.com` 与 `0 23 * * *` 保持不变。发布后核对流量、版本、GitHub 和实际改动路径。只有健康页成功，不能替代登录后的功能验收。禁止修改、回滚或清空学员数据。
+- 网络、权限、发布记录或校验异常时暂停相应写操作。若命令已经发出，先回读 GitHub 和 Cloudflare 的实际状态，不自动重发或回滚。交接时说明分支、提交、测试、是否推送、是否上线及未完成项。
