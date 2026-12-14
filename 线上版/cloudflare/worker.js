@@ -2077,7 +2077,7 @@ export default {
     const isHttps = url.protocol === 'https:';
 
     if (p === '/__health') {
-      return jsonRes({ ok: true, runtime: 'cloudflare-workers', multiUser: true, release: '20261212-v34', ts: Date.now() });
+      return jsonRes({ ok: true, runtime: 'cloudflare-workers', multiUser: true, release: '20261213-v35', ts: Date.now() });
     }
 
     if (p === '/__api/daily-brief/publish') {
@@ -2311,6 +2311,11 @@ export default {
     if (sess && sess.role !== 'admin') {
       let decP = p;
       try { decP = decodeURIComponent(p); } catch {}
+      if (!sess.perms.courses && (
+        decP.startsWith('/data-chunks/weeks/') || decP.startsWith('/data-chunks/rooms/') ||
+        decP.startsWith('/data-chunks/accounting-week1/') ||
+        (decP.startsWith('/data-chunks/courses/') && decP !== '/data-chunks/courses/extracurricular.json')
+      )) return jsonRes({ok:false,error:'当前账号未开通课程权限'},403);
       if (!sess.perms.extra && (
         decP === '/data-chunks/courses/extracurricular.json' ||
         decP.startsWith('/课外/') ||
@@ -2339,10 +2344,10 @@ export default {
     if (sess && sess.role !== 'admin' && p === '/data-chunks/search-index.json') {
       const sRes = await env.ASSETS.fetch(request);
       if (!sRes.ok) return sRes;
-      if (sess.perms.extra) return sRes;
+      if (sess.perms.extra && sess.perms.courses) return sRes;
       const sData = await sRes.json();
       if (Array.isArray(sData.entries)) {
-        sData.entries = sData.entries.filter(e => !e.x);
+        sData.entries = sData.entries.filter(e => e.x ? sess.perms.extra : sess.perms.courses);
         sData.count = sData.entries.length;
       }
       return jsonRes(sData, 200);
@@ -2405,6 +2410,7 @@ export default {
           hasAiPerm: sess.hasAiPerm,
           aiConfigured: sess.aiConfigured,
           canAI: sess.canAI,
+          weekPacks: true,
           stateUnavailable: !st,
           updatedAt: st?.updatedAt || 0,
           data: st?.data || {}

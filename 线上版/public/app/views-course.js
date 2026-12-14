@@ -241,11 +241,15 @@
     var count = 0;
     targets.forEach(function (kw) {
       if (count >= 4) return;
-      var re = new RegExp('(?<!<[^>]*)\\b(' + escRe(kw) + ')\\b', 'i');
-      if (re.test(escaped)) {
-        escaped = escaped.replace(re, '<span class="ed-cloze-blank" title="点击翻开英文考点词">$1</span>');
+      // Work on plain text runs only. Older WebKit cannot compile lookbehind.
+      var re = new RegExp('\\b(' + escRe(kw) + ')\\b', 'i');
+      var found = false;
+      escaped = escaped.split(/(<span[^>]*>.*?<\/span>)/g).map(function (part, i) {
+        if (found || i % 2 || !re.test(part)) return part;
+        found = true;
         count++;
-      }
+        return part.replace(re, '<span class="ed-cloze-blank" title="点击翻开英文考点词">$1</span>');
+      }).join('');
     });
     /* 3. 若句中未出现标题原词，兜底只遮盖专业缩写/公式（如 GDP / PED / MR = MC / XLOOKUP） */
     if (count === 0) {
@@ -708,23 +712,47 @@
 
   async function renderCourse(app, courseId, termId, weekNum) {
     const startHash=location.hash;
-    app.innerHTML = '<div class="ed-container"><div class="ed-card">正在按需加载课程数据…</div></div>';
+    const names={accounting:'会计',economics:'经济学',computing:'计算机',english:'英语',mathematics:'数学',extracurricular:'课外拓展'};
+    const label=esc(names[courseId]||'课程')+(/^\d+$/.test(weekNum)?' · '+(courseId==='extracurricular'?'M':'W')+weekNum:'');
+    app.innerHTML='<div class="ed-container"><div class="ed-card" role="status">正在打开'+label+'…</div></div>';
+    const loading=app.firstElementChild;
     var course;
     try {
-      course = await window.LioraStore.loadCourse(courseId);
+      course=await window.LioraStore.loadWeek(courseId,termId,weekNum);
     } catch (e) {
-      app.innerHTML = '<div class="ed-container"><div class="ed-card">无法加载课程：' + esc(courseId) + ' · <a href="#/courses">返回课程中心</a></div></div>';
+      if (startHash!==location.hash || app.firstElementChild!==loading) return;
+      const reason=e.status===401?'登录已过期，重新登录后会回到这一周。':
+        e.status===403?'当前账号没有这门课的访问权限。':
+        navigator.onLine===false?'设备已离线。请在网络恢复后重试。':
+        e.status===404?'没有找到这份课程资料，请重试或从课程中心重新选择。':'未完整收到课程资料，请检查网络后重试。';
+      const action=e.status===401?'<a class="ed-btn ed-btn-primary" href="/__login?next='+encodeURIComponent('/'+startHash)+'">重新登录</a>':
+        e.status===403?'':'<button type="button" class="ed-btn ed-btn-primary" data-retry-week>重新加载本周</button>';
+      app.innerHTML='<div class="ed-container"><section class="ed-card" role="alert"><h2>'+label+'</h2><p>'+reason+'</p>'+
+        action+' <a class="ed-btn" href="#/courses">返回课程中心</a></section></div>';
+      app.querySelector('[data-retry-week]')?.addEventListener('click',()=>window.dispatchEvent(new Event('hashchange')),{once:true});
+      return;
+    }
+    if (startHash!==location.hash || app.firstElementChild!==loading) return;
+    var terms = course.terms || [];
+    var term = termId ? terms.find(function (t) { return t.id === termId; }) : terms[0];
+    var weeks = term?.weeks || [];
+    var week = weekNum ? weeks.find(function (w) { return Number(w.num) === Number(weekNum); }) : weeks[0];
+    if (!week) {
+      const dest=course.extra?'#/extra':'#/courses';
+      app.innerHTML='<div class="ed-container"><section class="ed-card" role="alert"><h2>该学期或周次暂不可用</h2>'+
+        '<p>链接中的内容不在当前课程目录中，请重新选择。</p>'+
+        '<a class="ed-btn ed-btn-primary" href="'+dest+'">返回目录</a></section></div>';
       return;
     }
 
-    if (startHash !== location.hash) return;
-    var terms = course.terms || [];
-    var term = terms.find(function (t) { return t.id === termId; }) || terms[0];
-    if (!term) return;
-    var weeks = term.weeks || [];
-    var week = weeks.find(function (w) { return Number(w.num) === Number(weekNum); }) || weeks[0];
-    if (!week) return;
-
+    if (course.placeholder) {
+      app.innerHTML='<div class="ed-container"><section class="ed-card"><p>Term 2 · 课程资料待补充</p>'+
+        '<h1>'+esc(course.nameCn)+' · '+esc(course.name)+'</h1>'+
+        '<p>这门课的官方大纲和讲义尚未收齐。目前没有可学习的周次，也不计入学习进度。</p>'+
+        '<div class="ed-prose">'+String(week.graphicHtml||'').replace(/^<div class="callout blue">[\s\S]*?<\/div>/,'')+'</div>'+
+        '<a class="ed-btn ed-btn-primary" href="#/courses">返回课程中心</a></section></div>';
+      return;
+    }
     var route = '#/c/' + course.id + '/' + term.id + '/' + week.num;
     const isSample = route === '#/c/accounting/term1/1';
     const options = new URLSearchParams(location.hash.split('?')[1]);
@@ -733,6 +761,7 @@
         await window.LioraWeekOne.open(app,course,term,week);
         return;
       } catch {
+        if (startHash!==location.hash) return;
         window.LioraStudyApi.toast('跟课页暂时未打开，已切回原版精读');
       }
     }
@@ -742,8 +771,8 @@
         await window.LioraCourseRoom.open(app,course,term,week);
         return;
       } catch {
-        window.LioraCourseRoom.close();
         if (startHash !== location.hash) return;
+        window.LioraCourseRoom.close();
         window.LioraStudyApi.toast('跟课页暂时未打开，已切回原版精读');
       }
     }
@@ -872,6 +901,12 @@
       }
 
       var rawHtml = window.LioraAnswers.lecture(week,cleanNoteHtml(week.graphicHtml || week.notesHtml));
+      if (biMode==='recall' && rawHtml.includes('lesson-concept')) {
+        const panel=document.createElement('template');
+        panel.innerHTML=rawHtml;
+        panel.content.querySelectorAll('.concept-line [lang=en]').forEach(row=>row.classList.add('bi-en'));
+        rawHtml=panel.innerHTML;
+      }
 
       var tasks = week.tasks || [];
       var tasksHtml = tasks.length ? tasks.map(function (t, i) {

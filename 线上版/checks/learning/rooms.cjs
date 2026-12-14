@@ -42,6 +42,16 @@ async function sweep(p){
           if($('#roomText .katex-error'))bad.push([k,width,id,'math']);
         }
         check('prep');
+        if(width===320&&models){
+          const link=$('.r-opening .r-focus-link'),target=model.opening?.target;
+          if(!link||!target||link.dataset.go!==target)bad.push([k,'opening target']);
+          else {
+            link.click();
+            if(!$('#subject-room').dataset.pageKey.endsWith('&item='+target))bad.push([k,'opening navigation']);
+            check('opening '+target);
+            $('#r-tabs [data-go=prep]').click();
+          }
+        }
         if(!$('#r-tabs button:first-child[aria-pressed=true][data-go=prep]'))bad.push([k,'first stage']);
         $('#r-tabs [data-go=lab]').click();
         check('lab');n++;

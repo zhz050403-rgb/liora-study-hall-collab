@@ -643,6 +643,7 @@
         window.LioraHighlighter.refresh();
       }
     } catch (e) {
+      if ((location.hash || '#/') !== hash) return;
       app.innerHTML = '<div class="ed-container"><div class="ed-card">页面渲染异常：' + esc(e && e.message) + ' · <a href="#/">返回首页</a></div></div>';
     }
   }

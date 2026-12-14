@@ -21,9 +21,9 @@
   const cache=new Map();
   let cleanup=null,session=0;
   function load(cid) {
-    if(!Object.hasOwn(tracks,cid)||cid==='extracurricular')throw Error('未知课程');
-    if(!cache.has(cid))cache.set(cid,fetch('/data-chunks/rooms/'+cid+'.json?v=20261212-v34',{credentials:'same-origin'})
-      .then(r=>{if(!r.ok)throw Error('训练数据未加载');return r.json();}).catch(e=>{cache.delete(cid);throw e;}));
+    if(!Object.prototype.hasOwnProperty.call(tracks,cid)||cid==='extracurricular')throw Error('未知课程');
+    if(!cache.has(cid))cache.set(cid,window.LioraStore.readJSON('/data-chunks/rooms/'+cid+'.json?v=20261213-v35',x=>!!x&&typeof x==='object')
+      .catch(e=>{cache.delete(cid);throw e;}));
     return cache.get(cid);
   }
   function typeset(target){
@@ -83,6 +83,11 @@
           cur.tasks.push(id);continue;
         }
       }
+      if(node.matches('.lesson-concept')){
+        // Preserve the source and slide links, but lead with the actual explanation.
+        cur.definition=(cur.definition||'')+node.outerHTML;
+        continue;
+      }
       if(node.matches('.kp-src')){
         const pages=model.slides&&full.match(/lecture slides[^；]*?PDF\s+([^；]+)/i);
         if(pages){
@@ -111,7 +116,7 @@
       cur.body+=node.outerHTML;
     }
     sections.forEach(v=>{
-      v.search=v.title+' '+cleanText(v.body);
+      v.search=v.title+' '+cleanText((v.definition||'')+v.body);
       v.read ||= v.id;
     });
     (w.bilingualConcepts||[]).forEach((c,i)=>{
@@ -267,6 +272,13 @@
             <div class="r-right"><button data-menu="materials" class="r-mobile">资料</button><button data-menu="review" id="r-revisit"></button></div>
             <div class="r-jump"></div>
           </nav>
+          <nav class="week-quick" aria-label="本周学习资料">
+            ${io.live?'<a href="'+route+'?mode=prep">预习工作室</a>':''}
+            ${concepts.length?'<button data-menu="concepts">双语重点 '+concepts.length+'</button>':''}
+            ${w.tutorialAnswers?'<button data-menu="homework">作业与中英答案</button>':''}
+            ${slidePages.length?button(slidePages[0].id,'原课件 '+slidePages.length+' 页'):''}
+            ${io.live?'<a href="'+route+'?view=classic">原版精读</a>':''}
+          </nav>
           ${unavailable?'<div role="alert" class="r-alert">学习记录暂时无法读取，当前为只读。恢复网络后请刷新。</div>':''}
           <div class="r-main">
             <div id="roomText"></div><div id="r-notes"></div><div id="r-bottom"></div>
@@ -300,6 +312,8 @@
     function persistSim(){
       if(!unavailable)update('room-sim',{answer:JSON.stringify(sim)});
     }
+    // Keep the compact case visible in the search results under its actual exercise.
+    intro.search+=' '+(m.opening?.en||'');
     const groups=[
       ['课前预习',[prep,...warm]],[cid==='computing'?'按活动顺序':'按讲义顺序',sections],
       ['本周训练',[intro]],['独立作答',core],
@@ -318,12 +332,48 @@
           }).join('')+'</section>';
       }).join('')||'<p>本周未找到对应内容。</p>';
     }
+    function opening(){
+      if(extra)return '';
+      const formats={
+        accounting:['从一笔业务开始','进入记账实验'],
+        mathematics:['先读题，再选方法','开始推导'],
+        economics:['先判断变化方向','进入情境分析'],
+        computing:['本周要做出的成果','跟着步骤试做'],
+        english:['从原文里找证据','打开原文与任务']
+      };
+      const [goal,action]=formats[cid];
+      const focus=index.get(m.opening?.target);
+      let example=esc(m.demo),task=esc(m.ask);
+      if(cid==='mathematics'){
+        example='<div class="r-formula">'+window.LioraLabs.tex(m.formula)+'</div>';
+      }else if(cid==='english'){
+        const phrase=m.phrase.toLowerCase();
+        const lines=m.texts.flatMap(text=>text.lines).flatMap(t=>t.match(/[^.?!]+[.?!]+|[^.?!]+$/g)||[t]);
+        const quote=lines.find(t=>t.toLowerCase().includes(phrase))||m.phrase;
+        const start=quote.toLowerCase().indexOf(phrase),end=start+m.phrase.length;
+        example='<blockquote lang="en">'+esc(quote.slice(0,start))+'<mark>'+esc(quote.slice(start,end))+'</mark>'+esc(quote.slice(end))+'</blockquote>';
+      }else if(cid==='computing'){
+        task='第一步，'+esc(m.step1).replace(/[。.]?$/,'。');
+      }else if(cid==='accounting'&&m.type==='journal'){
+        task='先找出发生变化的账户。各自增加还是减少？哪一项记借方，哪一项记贷方？';
+      }
+      return `<section class="r-opening">
+        <div class="r-kicker">${goal}</div>
+        <h3><span lang="en">${esc(m.en)}</span> · ${esc(m.zh)}</h3>
+        <div class="r-case">${example}</div>
+        ${m.opening?.en?'<p lang="en">'+esc(m.opening.en)+'</p>':''}
+        ${task?'<p>'+task+'</p>':''}
+        <div class="r-case-links">
+          ${focus?button(focus.id,(focus.concept?'对应概念':'对应讲义')+' →','r-link r-focus-link'):''}
+          ${button('lab',action+' →','r-link')}</div></section>`;
+    }
     function prepPage(){
       const next=pending(warm)||warm[0];
       const goals=(w.objectives||[]).map(x=>'<li>'+esc(x)+'</li>').join('');
       return `<div class="r-welcome">
         <h1 class="r-topic">${esc(plainTitle)}</h1>
         <div class="r-road">${['预习',read,lab,core.length?practice:'','复习'].filter(Boolean).map((x,i)=>'<span'+(i?'':' class="is-here"')+'>'+esc(x)+'</span>').join('')}</div>
+        ${opening()}
         ${goals?'<h3>带着这些目标去读</h3><ul>'+goals+'</ul>':''}
         ${next?`<div class="r-warm-head"><h3>课前思考</h3><small>已掌握 ${warm.filter(checked).length} / ${warm.length}</small></div>
           ${warm.map((q,i)=>`<button class="r-question" data-go="${q.id}"><small>${pad(i+1)}</small><span>${esc(q.it.title)}</span><small>${checked(q)?'已掌握':marked(q)?'再练':'→'}</small></button>`).join('')}`:''}
@@ -380,6 +430,8 @@
         <button data-menu="materials" class="r-row">查看任务与资料 →</button>`;
     }
     function modalBody(kind) {
+      if(kind==='concepts')return `<p class="r-eyebrow">${esc(unit)}　·　按讲义顺序</p>`+
+        concepts.map((p,i)=>button(p.id,pad(i+1)+'　'+p.title+(checked(p)?'　✓':''),'r-row')).join('');
       if(kind==='homework')return '<div class="ed-prose r-homework">'+window.LioraAnswers.tutorial(w)+'</div>';
       if(kind==='supplement')return outlinePractice();
       if(kind==='map')return guide();
@@ -402,7 +454,7 @@
         ${io.live?`<h3>学习工具</h3><a class="r-row" href="${route}?mode=prep">进入预习工作室 ↗</a><a class="r-row" href="${route}?view=classic">原版精读与全部资料 ↗</a>${extra?'':`<a class="r-row" href="#/flashcards?course=${cid}&term=${term.id}&week=${w.num}">复习本周闪卡 ↗</a>`}`:''}`;
     }
     function menu(kind='materials'){
-      $('#r-modal-title').textContent=({homework:'课后作业 · Tutorial',supplement:'第二学期 · 大纲自练',map:'大纲与词表',materials:'任务与资料',directory:'本周目录',review:'复习与随记'})[kind];
+      $('#r-modal-title').textContent=({concepts:'本周双语重点',homework:'课后作业 · Tutorial',supplement:'第二学期 · 大纲自练',map:'大纲与词表',materials:'任务与资料',directory:'本周目录',review:'复习与随记'})[kind];
       modal.innerHTML=modalBody(kind);locked();
       if(kind==='homework'){typeset(modal);zoomTargets(modal);}
       if(!dlg.open)dlg.showModal();
@@ -454,9 +506,10 @@
     }
 
     function article(){
-      const p=item,concept=p.concept,watch=marked(p);
-      const content=`<div class="r-actions"><button data-read="watch" aria-pressed="${watch}">${watch?'已标为疑问 ✓':'标记疑问'}</button>${concept?'<button data-lang>'+(lang==='both'?'先看英文':'恢复对照')+'</button>':''}</div>
-        <h1 class="r-topic">${esc(p.title)}</h1>${sectionPractice(p)}<div class="r-prose ed-prose ${concept&&lang==='en'?'r-hide-zh':''}">${p.body}</div>
+      const p=item,concept=p.concept||!!p.definition,watch=marked(p);
+      const content=`<div class="r-actions"><button data-read="watch" aria-pressed="${watch}">${watch?'已标为疑问 ✓':'标记疑问'}</button>${concept?'<button data-lang>'+(lang==='both'?(p.concept?'先看英文':'概念只看英文'):'恢复中英对照')+'</button>':''}</div>
+        <h1 class="r-topic">${esc(p.title)}</h1>${/^本周导览/.test(p.title)?opening():''}
+        <div class="r-prose ed-prose ${concept&&lang==='en'?'r-hide-zh':''}">${p.definition||''}${sectionPractice(p)}${p.body}</div>
         ${p.activity?button(p.activity.id,'提交操作记录 →','r-solid'):''}`;
       return content;
     }
@@ -553,10 +606,6 @@
           ${io.live&&weeks[at-1]?'<a href="'+weeks[at-1].hash+'">← 上一'+(extra?'模块':'周')+'</a>':''}
           ${course.outlinePractice?'<button data-menu="supplement">第二学期自练</button>':''}
           ${core.length?button(core[0].id,'练习 '+core.length):''}
-          ${w.tutorialAnswers?'<button data-menu="homework">课后作业 · 中英答案</button>':''}
-          ${concepts.length?button(concepts[0].id,'双语重点 '+concepts.length):''}
-          ${slidePages.length?button(slidePages[0].id,'原课件 '+slidePages.length+' 页'):''}
-          ${io.live?'<a href="'+route+'?mode=prep">预习工作室</a><a href="'+route+'?view=classic">原版精读</a>':''}
           ${io.live&&weeks[at+1]?'<a href="'+weeks[at+1].hash+'">下一'+(extra?'模块':'周')+' →</a>':''}
         </div>`;
       if(!move)all('#roomText details,#r-notes details').forEach((x,i)=>{if(i<restore.length)x.open=restore[i];});
@@ -692,9 +741,9 @@
     const token=session,api=window.LioraStudyApi,store=window.LioraStore,cid=course.id;
     const slot=[cid,term.id,week.num].join(':'),route=routeFor(cid,term,week);
     const hash=location.hash;
-    const [study,models]=await Promise.all([api.loadStudy(),cid==='extracurricular'?null:load(cid)]);
+    const [study,models]=await Promise.all([api.loadStudy(),cid==='extracurricular'||course.weekModel?null:load(cid)]);
     if(token!==session||location.hash!==hash)return;
-    const model=models?models[term.id+':'+week.num]:caseModel(week);
+    const model=course.weekModel||(models?models[term.id+':'+week.num]:caseModel(week));
     if(!model)throw Error('缺少训练内容');
     const prev=store.getLastVisit()?.hash||'';
     let timer,latest=0;
@@ -720,5 +769,5 @@
     });
     cleanup=()=>{clearTimeout(timer);dispose();};
   }
-  window.LioraCourseRoom={mount,compile,caseModel,load,open,close,supports:id=>Object.hasOwn(tracks,id)};
+  window.LioraCourseRoom={mount,compile,caseModel,load,open,close,supports:id=>Object.prototype.hasOwnProperty.call(tracks,id)};
 })();

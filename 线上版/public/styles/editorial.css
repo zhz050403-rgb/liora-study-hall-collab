@@ -3382,3 +3382,28 @@ body.ed-focus .ed-main-col { max-width: 820px; margin: 0 auto; width: 100%; }
   :is(#subject-room,#week-one,.ed-prose,.prep-ans-body) .answer-pair table.journal :is(th,td) {padding-inline:5px}
   :is(#subject-room,#week-one,.ed-prose,.prep-ans-body) .answer-pair table.journal .jcr {padding-left:14px}
 }
+
+/* The reader, pre-class studio and original notes share the same paired text. */
+.lesson-concept .concept-label {font:650 13px/1.5 -apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif;letter-spacing:.045em;color:#266254}
+.lesson-concept .concept-line {padding:14px 0 16px;overflow-wrap:anywhere;min-width:0}
+.lesson-concept .concept-line+.concept-line {border-top:1px solid #d3dfdc}
+.lesson-concept .concept-line:last-child {padding-bottom:1px}
+.lesson-concept .concept-line [lang=en] {font:400 18px/1.6 Georgia,"Times New Roman",serif;color:#142e45;letter-spacing:.003em}
+.lesson-concept .concept-line [lang=zh-CN] {margin-top:5px;color:#3c5868;font-size:16px;line-height:1.85}
+.lesson-concept .concept-line .frac {max-width:100%;vertical-align:middle}
+.lesson-concept .concept-line .frac :is(.n,.d) {white-space:normal}
+.ed-bi-en-only .lesson-concept [lang=zh-CN] {display:none}
+:is(#subject-room,#week-one) .week-quick {display:flex;flex-wrap:wrap;align-items:center;gap:4px 16px;border-bottom:1px solid var(--line);padding:7px 0;max-width:986px;margin:0 auto}
+:is(#subject-room,#week-one) .week-quick :is(a,button) {display:inline-flex;align-items:center;justify-content:center;font:560 14px/1.42 -apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif;color:#425d6e;text-align:center;margin:0;padding:7px 5px;border:0;text-decoration:none;min-height:38px;border-radius:7px;overflow-wrap:anywhere}
+:is(#subject-room,#week-one) .week-quick :is([data-menu=concepts],[data-action=concepts]) {color:#175c4f;background:#e6f1ec;padding-inline:12px;font-weight:650}
+:is(#subject-room,#week-one) .week-quick :is([data-menu=homework],[data-action=homework]) {color:#825319;font-weight:620}
+:is(#subject-room,#week-one) .week-quick :is(a,button):hover {background:#e5eeec}
+:is(#subject-room,#week-one) .week-quick:empty {display:none}
+@media(max-width:730px){
+  :is(#subject-room,#week-one) .week-quick {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 4px;padding:5px 0}
+  #subject-room .week-quick:not(:has(>:nth-child(5))) {grid-template-columns:repeat(2,minmax(0,1fr))}
+  :is(#subject-room,#week-one) .week-quick :is(a,button) {font-size:13px;padding:5px 0;min-height:44px;width:100%;min-width:0}
+  :is(#subject-room,#week-one) .week-quick :is([data-menu=concepts],[data-action=concepts]) {padding-inline:1px}
+  .lesson-concept .concept-line [lang=en] {font-size:17px}
+}
+@media(max-width:370px){:is(#subject-room,#week-one) .week-quick {grid-template-columns:repeat(2,minmax(0,1fr))}}

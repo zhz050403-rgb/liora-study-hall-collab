@@ -102,20 +102,71 @@
   }
   window.LioraOrder={title,termText,weekLabel,pathFor,orderCourse,outlineWeeks};
 
+  // No persistent course cache across account changes. Only share concurrent requests.
+  const inflight = new Map(), recentWeeks = new Map();
+  const denied = e => e.status===401 || e.status===403;
+  function readJSON(path, validate, attempts=2) {
+    if (inflight.has(path)) return inflight.get(path);
+    const run=async()=>{
+      for (let attempt=1; ; attempt++) {
+        const controller=new AbortController();
+        const timer=setTimeout(()=>controller.abort(),12000);
+        try {
+          const r=await fetch(path,{credentials:'same-origin',cache:attempt>1?'reload':'default',signal:controller.signal});
+          const login = r.redirected && new URL(r.url).pathname==='/__login';
+          if (login || !r.ok) throw Object.assign(new Error('课程请求未完成'),{status:login?401:r.status});
+          const data=await r.json();
+          if (!validate(data)) throw Error('课程内容不完整');
+          return data;
+        } catch (error) {
+          if (denied(error) || error.status===404 || attempt>=attempts || navigator.onLine===false) throw error;
+        } finally { clearTimeout(timer); }
+        await new Promise(ok=>setTimeout(ok,400));
+      }
+    };
+    const pending=run().finally(()=>inflight.delete(path));
+    inflight.set(path,pending);
+    return pending;
+  }
   async function loadIndex() {
     if (chunks.index) return chunks.index;
-    var r = await fetch('/data-chunks/index.json?v=20261212-v34', { credentials: 'same-origin' });
-    if (!r.ok) throw new Error('无法加载课程索引');
-    chunks.index = await r.json();
-    chunks.index.courses.forEach(orderCourse);
-    return chunks.index;
+    const idx=await readJSON('/data-chunks/index.json?v=20261213-v35',x=>Array.isArray(x?.courses));
+    idx.courses.forEach(orderCourse);
+    chunks.index=idx;
+    return idx;
+  }
+  async function loadWeek(id,term,num) {
+    if (!boot.weekPacks || !['accounting','mathematics','economics','computing','english'].includes(id) ||
+        !/^term[12]x?$/.test(term) || !/^\d+$/.test(num)) return loadCourse(id);
+    const key=id+'/'+term+'-'+Number(num);
+    if (recentWeeks.has(key)) return recentWeeks.get(key);
+    try {
+      const pack=await readJSON('/data-chunks/weeks/'+key+'.json?v=20261213-v35',data=>
+        data?.course?.id===id && data.term===term && data.week?.num===Number(num) &&
+        data.course.terms?.find(t=>t.id===term)?.weeks?.some(w=>w.num===Number(num)) &&
+        (key==='accounting/term1-1'?data.lessons?.length===35:!!data.model?.en));
+      // Navigation uses all titles, but only this week has a lesson body. Keep it
+      // separate from loadCourse() so the flashcard and review views stay complete.
+      const course=orderCourse(pack.course);
+      const weeks=course.terms.find(t=>t.id===term).weeks;
+      weeks[weeks.findIndex(w=>w.num===Number(num))]=pack.week;
+      if (id==='english') pack.week.readingLab=pack.model;
+      course.weekModel=pack.model;
+      course.weekLessons=pack.lessons;
+      if (recentWeeks.size>=5) recentWeeks.delete(recentWeeks.keys().next().value);
+      recentWeeks.set(key,course);
+      return course;
+    } catch (e) {
+      if (denied(e) || navigator.onLine===false) throw e;
+      return loadCourse(id,1);
+    }
   }
 
-  async function loadCourse(courseId) {
-    if (chunks.courses[courseId]) return chunks.courses[courseId];
-    var r = await fetch('/data-chunks/courses/' + encodeURIComponent(courseId) + '.json?v=20261212-v34', { credentials: 'same-origin' });
-    if (!r.ok) throw new Error('课程数据加载失败：' + courseId);
-    const course = orderCourse(await r.json());
+  async function loadCourse(courseId,attempts=2) {
+    if (Object.prototype.hasOwnProperty.call(chunks.courses,courseId)) return chunks.courses[courseId];
+    const data=await readJSON('/data-chunks/courses/' + encodeURIComponent(courseId) + '.json?v=20261213-v35',
+      x=>x?.id===courseId && Array.isArray(x.terms),attempts);
+    const course=orderCourse(data);
     // Pre-class and the new reader use the very same excerpts and task IDs.
     if (courseId === 'english' && window.LioraCourseRoom) {
       try {
@@ -142,7 +193,7 @@
   async function loadSearchIndex() {
     if (searchIdxCache) return searchIdxCache;
     try {
-      var r = await fetch('/data-chunks/search-index.json?v=20261212-v34', { credentials: 'same-origin' });
+      var r = await fetch('/data-chunks/search-index.json?v=20261213-v35', { credentials: 'same-origin' });
       if (r.ok) searchIdxCache = await r.json();
     } catch (e) {}
     return searchIdxCache;
@@ -238,7 +289,7 @@
   }
 
   window.LioraStore = {
-    loadIndex: loadIndex,
+    loadIndex, loadWeek, readJSON,
     loadCourse: loadCourse,
     loadBook: loadBook,
     isWeekDone: isWeekDone,

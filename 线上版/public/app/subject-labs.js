@@ -353,5 +353,5 @@
         ${show?'<div class="r-answer">'+answer+'</div>':''}
       </section></div>`;
   }
-  window.LioraLabs={render,scene,validate};
+  window.LioraLabs={render,scene,validate,tex};
 })();

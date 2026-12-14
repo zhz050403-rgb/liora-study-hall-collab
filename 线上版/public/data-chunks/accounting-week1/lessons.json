@@ -2,46 +2,70 @@
   {
     "unit": 1,
     "page": 1,
-    "zh": "从一笔交易开始",
+    "zh": "卖书收了 20 澳元，赚了多少？",
     "en": "Introduction to accounting",
-    "definition": "A shop sells a book. How does that sale become part of a <strong>financial report</strong>?",
-    "cn": "今天跟着书店的一笔销售走一遍，看看收据上的数字如何进入财务报表。",
-    "tip": "先想象你是店主。晚上关店时，你想知道今天卖了多少书、收了多少钱，还想知道什么？",
-    "question": "书卖出去了，老板还需要从账里知道什么？",
-    "answer": "例如本期有没有盈利、顾客还欠多少钱，以及下月能否按时付款。",
+    "definition": "A receipt shows <strong>$20 cash</strong> from a book sale. The purchase record shows a <strong>$12 cost</strong>. How can the owner use both records?",
+    "cn": "书店当场收了 20 澳元，进货单上这本书的成本是 12 澳元。会计要把两张凭证上的数字，变成店主能用来判断盈亏的信息。",
+    "tip": "收据上能读到售价。要算毛利，还得回到进货记录找成本。接下来，看看这两份记录怎样进入报表。",
+    "question": "这笔交易收到多少现金？产生多少毛利？",
+    "answer": "收到现金 20 澳元，销售收入也是 20 澳元。减去销货成本 12 澳元，毛利为 8 澳元。要算净利润，还得知道房租、工资等其他费用。这 8 澳元的毛利可以用来负担店里的其他开支。",
     "id": "u1p01",
     "exercises": [],
-    "answerEn": "The owner needs to know whether the shop made a profit, how much customers still owe and whether the shop can pay next month’s bills."
+    "answerEn": "Cash received = $20. Sales revenue = $20. Gross profit = $20 − $12 cost of goods sold = $8. To calculate net profit, we also need expenses such as rent and wages. The $8 of gross profit helps cover the shop’s other expenses.",
+    "questionEn": "How much cash did the shop receive? What was the gross profit on this sale?",
+    "previousQuestion": {
+      "question": "书卖出去了，老板还需要从账里知道什么？",
+      "answerEn": "The owner needs to know whether the shop made a profit, how much customers still owe and whether the shop can pay next month’s bills.",
+      "answer": "例如本期有没有盈利、顾客还欠多少钱，以及下月能否按时付款。"
+    },
+    "focus": [
+      "Sales revenue",
+      "销售收入",
+      "Cost of goods sold",
+      "销货成本",
+      "Gross profit",
+      "毛利"
+    ],
+    "jump": "u1p04"
   },
   {
     "unit": 1,
     "page": 2,
-    "zh": "本单元学什么",
-    "en": "Learning objectives",
-    "definition": "Follow one transaction from the moment it happens to the reports that explain its effect.",
-    "cn": "说清会计信息是给谁用的，辨认常见交易，再按顺序说出会计循环的各个阶段。",
-    "tip": "读到最后，合上讲义，画出会计循环并举一个原始凭证的例子。",
-    "question": "这一单元可以用哪条线索串起来？",
-    "answer": "以一笔交易为起点，沿着凭证、账簿和报表解释信息怎样流动。",
+    "zh": "从销售收据到利润表",
+    "en": "From receipt to report",
+    "definition": "The till receipt shows a <strong>$20 sale</strong>. The purchase record shows the book cost <strong>$12</strong>. Follow both figures to the income statement.",
+    "cn": "收据记下 20 澳元销售额，进货记录留下 12 澳元成本。会计要把两份记录整理到同一张报表里。",
+    "tip": "找原始凭证，再看日记账和分类账怎样归集两笔金额。两项数字在利润表里相减，才能看出这笔销售的毛利。",
+    "question": "什么凭证能证明卖了 20 澳元？要看毛利，该查哪张报表？",
+    "answer": "销售收据证明收款和销售金额。利润表把销售收入与销货成本放在一起，显示毛利 8 澳元。试算平衡表用来核对借贷合计。",
     "id": "u1p02",
     "exercises": [
       "ex-1"
     ],
-    "answerEn": "Start with a transaction. Trace the information from the source document through the accounting records to the financial statements."
+    "answerEn": "The receipt documents the $20 cash sale. The income statement brings sales and cost of goods sold together to show gross profit of $8. A trial balance checks debit and credit totals.",
+    "questionEn": "Which document supports the sale, and which statement shows the gross profit?",
+    "previousQuestion": {
+      "question": "这一单元可以用哪条线索串起来？",
+      "answerEn": "Start with a transaction. Trace the information from the source document through the accounting records to the financial statements.",
+      "answer": "以一笔交易为起点，沿着凭证、账簿和报表解释信息怎样流动。"
+    },
+    "jump": "u1p13"
   },
   {
     "unit": 1,
     "page": 3,
     "zh": "商业的语言",
     "en": "The language of business",
-    "definition": "Accounting processes financial information for <strong>different users</strong> so they can make informed decisions.",
-    "cn": "会计把财务信息整理成不同使用者看得懂、用得上的形式。",
+    "definition": "The owner asks, “How much did we earn?” The bank asks, “Can the shop repay its loan?” Both start from the same <strong>financial records</strong>.",
+    "cn": "店主关心一笔销售能赚多少，银行关心书店能否还款。两人读的是同一套账，做的决定却不同。",
     "tip": "银行和店主看到同一笔销售，店主可能会问赚了多少，银行则想知道现金何时能收回。",
     "question": "为什么会计常被称作商业的语言？",
     "answer": "它让不同使用者能借助共同的财务信息理解企业并作出决定。",
     "id": "u1p03",
     "exercises": [],
-    "answerEn": "It gives different users a common set of financial information on which to base decisions."
+    "answerEn": "It gives different users a common set of financial information on which to base decisions.",
+    "questionEn": "Why is accounting often called the language of business?",
+    "jump": "u1p10"
   },
   {
     "unit": 1,
@@ -58,7 +82,8 @@
       "ex-2"
     ],
     "concept": 0,
-    "answerEn": "The records must also be organised and interpreted so users can assess the performance of the business."
+    "answerEn": "The records must also be organised and interpreted so users can assess the performance of the business.",
+    "questionEn": "Does recording each sale finish the work of accounting? Explain."
   },
   {
     "unit": 1,
@@ -75,7 +100,8 @@
       "ex-0"
     ],
     "concept": 1,
-    "answerEn": "A haircut earns service revenue. Selling shampoo earns sales revenue."
+    "answerEn": "A haircut earns service revenue. Selling shampoo earns sales revenue.",
+    "questionEn": "A hairdresser cuts hair and sells shampoo. What type of revenue does each activity earn?"
   },
   {
     "unit": 1,
@@ -89,7 +115,8 @@
     "answer": "报表要支持具体的决定。不同使用者需要的信息范围和明细程度不同。",
     "id": "u1p06",
     "exercises": [],
-    "answerEn": "Reports support specific decisions. Different users need different information and levels of detail."
+    "answerEn": "Reports support specific decisions. Different users need different information and levels of detail.",
+    "questionEn": "Why should an accountant identify the users’ needs first?"
   },
   {
     "unit": 1,
@@ -103,7 +130,8 @@
     "answer": "先看成本会计提供的资料，再结合具体的管理决策分析。",
     "id": "u1p07",
     "exercises": [],
-    "answerEn": "Start with the figures supplied by cost accounting, then use them to analyse the management decision."
+    "answerEn": "Start with the figures supplied by cost accounting, then use them to analyse the management decision.",
+    "questionEn": "Which area of accounting helps estimate the cost of making one more unit?"
   },
   {
     "unit": 1,
@@ -119,7 +147,8 @@
     "exercises": [
       "ex-4"
     ],
-    "answerEn": "Management accounting. A budget helps internal users plan and make decisions."
+    "answerEn": "Management accounting. A budget helps internal users plan and make decisions.",
+    "questionEn": "Who would help the store manager prepare next quarter’s budget?"
   },
   {
     "unit": 1,
@@ -136,7 +165,8 @@
       "ex-3"
     ],
     "concept": 2,
-    "answerEn": "The first activity is bookkeeping. The second is accounting analysis. Bookkeeping forms part of accounting."
+    "answerEn": "The first activity is bookkeeping. The second is accounting analysis. Bookkeeping forms part of accounting.",
+    "questionEn": "Which activity is bookkeeping: recording daily sales or explaining a fall in profit?"
   },
   {
     "unit": 1,
@@ -152,7 +182,8 @@
     "exercises": [
       "ex-5"
     ],
-    "answerEn": "The bank is the external user. The store manager runs the business and is an internal user."
+    "answerEn": "The bank is the external user. The store manager runs the business and is an internal user.",
+    "questionEn": "Who is an external user: the manager or the bank lending to the shop?"
   },
   {
     "unit": 1,
@@ -169,7 +200,8 @@
       "ex-6",
       "qa-0"
     ],
-    "answerEn": "A lender assesses repayment capacity, including whether cash flows will cover amounts as they fall due."
+    "answerEn": "A lender assesses repayment capacity, including whether cash flows will cover amounts as they fall due.",
+    "questionEn": "What will the lender examine before renewing a loan?"
   },
   {
     "unit": 1,
@@ -185,7 +217,8 @@
     "exercises": [
       "ex-8"
     ],
-    "answerEn": "The period tells readers how much time the figures cover so they can compare like periods."
+    "answerEn": "The period tells readers how much time the figures cover so they can compare like periods.",
+    "questionEn": "Why must a report identify the period it covers?"
   },
   {
     "unit": 1,
@@ -202,7 +235,8 @@
       "ex-9"
     ],
     "concept": 5,
-    "answerEn": "Transaction → source document → journal → ledger → trial balance → financial statements. The cycle starts again in the next accounting period."
+    "answerEn": "Transaction → source document → journal → ledger → trial balance → financial statements. The cycle starts again in the next accounting period.",
+    "questionEn": "Trace the six stages of the accounting cycle from sale to report without looking at your notes."
   },
   {
     "unit": 1,
@@ -216,7 +250,8 @@
     "answer": "资产的构成发生了变化，现金与设备的余额都需要更新。",
     "id": "u1p14",
     "exercises": [],
-    "answerEn": "The mix of assets has changed. Update both the cash and equipment balances."
+    "answerEn": "The mix of assets has changed. Update both the cash and equipment balances.",
+    "questionEn": "Why record an equipment purchase for cash if total assets stay the same?"
   },
   {
     "unit": 1,
@@ -232,7 +267,8 @@
     "exercises": [
       "qa-3"
     ],
-    "answerEn": "The receipt is the source document. The sale of the book is the underlying transaction."
+    "answerEn": "The receipt is the source document. The sale of the book is the underlying transaction.",
+    "questionEn": "Which is the source document: the sale itself or the receipt?"
   },
   {
     "unit": 1,
@@ -248,7 +284,8 @@
     "exercises": [
       "pq-0"
     ],
-    "answerEn": "Yes. Omitting both sides of the entry leaves the difference between debits and credits at zero."
+    "answerEn": "Yes. Omitting both sides of the entry leaves the difference between debits and credits at zero.",
+    "questionEn": "Can the trial balance still balance if an entire sale is omitted?"
   },
   {
     "unit": 1,
@@ -264,35 +301,58 @@
     "exercises": [
       "ex-7"
     ],
-    "answerEn": "Use the balance sheet as at that date."
+    "answerEn": "Use the balance sheet as at that date.",
+    "questionEn": "Which statement shows total assets at 30 June?"
   },
   {
     "unit": 2,
     "page": 1,
-    "zh": "会计惯例导读",
-    "en": "Accounting conventions",
-    "definition": "A sale happens in April. The customer pays in May. <strong>Which month</strong> should show the revenue?",
-    "cn": "四月把书交给顾客，五月才收到钱。这笔收入应该算在哪个月？第二单元用一组记账规则回答这类问题。",
-    "tip": "先写下你直觉里的答案，读到第 15 页再回来检查。",
-    "question": "你会先确认哪两个日期？",
-    "answer": "确认何时赚得收入、何时收到现金，再看采用哪种会计基础。",
+    "zh": "四月交书，五月收款",
+    "en": "When is revenue earned?",
+    "definition": "The shop delivers a <strong>$20 book on 30 April</strong>. The customer pays on <strong>31 May</strong>. The shop uses accrual accounting.",
+    "cn": "4 月 30 日，书店把价值 20 澳元的书赊销给顾客。顾客到 5 月 31 日才付款。书店采用权责发生制。",
+    "tip": "先圈交货日，再圈收款日。一个日期决定销售收入归属，另一个日期说明应收账款何时变回现金。",
+    "question": "这 20 澳元算几月的销售收入？5 月收款时，哪两项资产发生了变化？",
+    "answer": "4 月交货时确认 20 澳元的销售收入，同时产生应收账款。5 月现金增加 20 澳元，应收账款减少 20 澳元，销售收入只确认一次。",
     "id": "u2p01",
     "exercises": [],
-    "answerEn": "Identify when revenue was earned and when cash was received. Then apply the specified basis of accounting."
+    "answerEn": "Recognise $20 of sales revenue and a receivable in April when the book is delivered. In May cash rises by $20 and the receivable falls by $20. Record revenue only once.",
+    "questionEn": "Under accrual accounting, which month earns the revenue? What changes in May?",
+    "previousQuestion": {
+      "question": "你会先确认哪两个日期？",
+      "answerEn": "Identify when revenue was earned and when cash was received. Then apply the specified basis of accounting.",
+      "answer": "确认何时赚得收入、何时收到现金，再看采用哪种会计基础。"
+    },
+    "focus": [
+      "Accrual basis",
+      "权责发生制",
+      "Accounts receivable",
+      "应收账款",
+      "Cash",
+      "现金"
+    ],
+    "jump": "u2p15"
   },
   {
     "unit": 2,
     "page": 2,
-    "zh": "本单元学什么",
-    "en": "Learning objectives",
-    "definition": "Start by naming the convention. Then <strong>apply it to a transaction</strong>.",
-    "cn": "先辨认情景涉及哪项惯例，再说明这项惯例怎样改变记录。",
-    "tip": "遇到“车值三万，实际买价两万”时，先找计量依据，再写入账金额。",
-    "question": "答情景题只写惯例名称够吗？",
-    "answer": "还要结合题中事实解释理由，并说明金额、时间或账户受到的影响。",
+    "zh": "用题里的事实解释记账依据",
+    "en": "Apply the convention",
+    "definition": "A classmate argues that May should show the sale because that is when the cash arrived. The shop delivered the book on <strong>30 April</strong>.",
+    "cn": "同学认为五月收到钱就该算五月的销售。书店在 4 月 30 日已经交货。请用权责发生制解释这两个日期。",
+    "tip": "用“哪条规则、题中哪个事实、账上怎样变化”组织一句话。举例时要写出金额和月份。",
+    "question": "怎样用会计惯例和交货事实说明四月的记录？",
+    "answer": "权责发生制按赚得收入的时间确认销售。书店在 4 月 30 日交付商品，因此在四月确认收入和应收账款各 20 澳元。五月收款只结清应收账款。",
     "id": "u2p02",
     "exercises": [],
-    "answerEn": "Relate the convention to the facts and state the effect on the amount, timing or accounts involved."
+    "answerEn": "Under accrual accounting, revenue is recognised when earned. Delivery on 30 April earns the $20 and creates a receivable. The May payment simply settles that receivable.",
+    "questionEn": "How would you justify the April entry using a convention and a fact from the sale?",
+    "previousQuestion": {
+      "question": "答情景题只写惯例名称够吗？",
+      "answerEn": "Relate the convention to the facts and state the effect on the amount, timing or accounts involved.",
+      "answer": "还要结合题中事实解释理由，并说明金额、时间或账户受到的影响。"
+    },
+    "jump": "u2p14"
   },
   {
     "unit": 2,
@@ -308,7 +368,8 @@
     "exercises": [
       "ex-12"
     ],
-    "answerEn": "It helps readers distinguish changes in business performance from differences caused by accounting methods."
+    "answerEn": "It helps readers distinguish changes in business performance from differences caused by accounting methods.",
+    "questionEn": "Why use consistent accounting methods from month to month?"
   },
   {
     "unit": 2,
@@ -324,7 +385,8 @@
     "exercises": [
       "ex-13"
     ],
-    "answerEn": "Apply the accounting entity convention. Identify whose transaction it is."
+    "answerEn": "Apply the accounting entity convention. Identify whose transaction it is.",
+    "questionEn": "The owner records personal clothing as a business cost. Which convention should you check first?"
   },
   {
     "unit": 2,
@@ -340,7 +402,8 @@
     "exercises": [
       "ex-17"
     ],
-    "answerEn": "Convert the amounts to one currency using the exchange rate given, then add them."
+    "answerEn": "Convert the amounts to one currency using the exchange rate given, then add them.",
+    "questionEn": "Can a purchase in renminbi be added directly to one in Australian dollars?"
   },
   {
     "unit": 2,
@@ -356,7 +419,8 @@
     "exercises": [
       "ex-14"
     ],
-    "answerEn": "Under historical cost, record the purchase at AUD 20,000. The transaction documents support this amount."
+    "answerEn": "Under historical cost, record the purchase at AUD 20,000. The transaction documents support this amount.",
+    "questionEn": "A friend values the vehicle at $30,000. Why not record that figure?"
   },
   {
     "unit": 2,
@@ -375,7 +439,8 @@
       "pq-2"
     ],
     "concept": 3,
-    "answerEn": "No. The wedding ring belongs to the owner personally. The business has acquired no asset."
+    "answerEn": "No. The wedding ring belongs to the owner personally. The business has acquired no asset.",
+    "questionEn": "Is the owner’s personal wedding ring an asset of the bookshop?"
   },
   {
     "unit": 2,
@@ -392,7 +457,8 @@
       "ex-16",
       "ex-18"
     ],
-    "answerEn": "No. It is a drawing by the owner and directly reduces owner’s equity."
+    "answerEn": "No. It is a drawing by the owner and directly reduces owner’s equity.",
+    "questionEn": "Can the owner’s private drawings reduce operating profit?"
   },
   {
     "unit": 2,
@@ -408,7 +474,8 @@
     "exercises": [
       "qa-2"
     ],
-    "answerEn": "No. The going concern assumption concerns continuing operations. A business can still make a loss."
+    "answerEn": "No. The going concern assumption concerns continuing operations. A business can still make a loss.",
+    "questionEn": "Does the going concern assumption guarantee a profit every year?"
   },
   {
     "unit": 2,
@@ -426,7 +493,8 @@
       "ex-20"
     ],
     "concept": 4,
-    "answerEn": "Regular reporting periods let users measure performance promptly and compare it across periods."
+    "answerEn": "Regular reporting periods let users measure performance promptly and compare it across periods.",
+    "questionEn": "Why divide a continuing business into reporting periods?"
   },
   {
     "unit": 2,
@@ -442,7 +510,8 @@
     "exercises": [
       "ex-21"
     ],
-    "answerEn": "Equity = AUD 70,000 − AUD 40,000 = AUD 30,000."
+    "answerEn": "Equity = AUD 70,000 − AUD 40,000 = AUD 30,000.",
+    "questionEn": "Assets are $70,000 and liabilities are $40,000. What is owner’s equity?"
   },
   {
     "unit": 2,
@@ -456,7 +525,8 @@
     "answer": "500 − 120 = 380。",
     "id": "u2p12",
     "exercises": [],
-    "answerEn": "The balance is 500 − 120 = 380."
+    "answerEn": "The balance is 500 − 120 = 380.",
+    "questionEn": "Revenue is $500 and expenses are $120. With no other equity changes, by how much does equity rise?"
   },
   {
     "unit": 2,
@@ -472,7 +542,8 @@
     "exercises": [
       "ex-11"
     ],
-    "answerEn": "Office furniture rises by 1,000 and cash falls by 1,000. The mix of assets changes, but the net change in total assets is zero."
+    "answerEn": "Office furniture rises by 1,000 and cash falls by 1,000. The mix of assets changes, but the net change in total assets is zero.",
+    "questionEn": "Why do total assets stay unchanged when the business pays cash for furniture?"
   },
   {
     "unit": 2,
@@ -489,7 +560,8 @@
       "ex-25",
       "pq-1"
     ],
-    "answerEn": "Recognising the same revenue twice overstates both revenue and profit."
+    "answerEn": "Recognising the same revenue twice overstates both revenue and profit.",
+    "questionEn": "What happens if sales revenue is recorded again when payment arrives in September?"
   },
   {
     "unit": 2,
@@ -507,7 +579,8 @@
       "ex-23",
       "ex-24"
     ],
-    "answerEn": "Under cash accounting, recognise the receipt in June. Under accrual accounting, the revenue was still earned in April."
+    "answerEn": "Under cash accounting, recognise the receipt in June. Under accrual accounting, the revenue was still earned in April.",
+    "questionEn": "If payment moves to June, which accounting basis changes the month of revenue?"
   },
   {
     "unit": 2,
@@ -523,7 +596,8 @@
     "exercises": [
       "ex-19"
     ],
-    "answerEn": "A justified change is possible. Explain the reason and its effects so readers can compare the periods."
+    "answerEn": "A justified change is possible. Explain the reason and its effects so readers can compare the periods.",
+    "questionEn": "Does consistency mean an accounting method can never change?"
   },
   {
     "unit": 2,
@@ -537,7 +611,8 @@
     "answer": "不允许。需要根据证据作出审慎的估计，不能故意歪曲结果。",
     "id": "u2p17",
     "exercises": [],
-    "answerEn": "No. Prudence requires estimates supported by evidence. Deliberately distorting the result is inappropriate."
+    "answerEn": "No. Prudence requires estimates supported by evidence. Deliberately distorting the result is inappropriate.",
+    "questionEn": "Does prudence permit deliberately understating profit?"
   },
   {
     "unit": 2,
@@ -551,6 +626,7 @@
     "answer": "独立解释一笔赊销、一次业主提款和一笔购买资产，指出惯例、账户和确认时间。",
     "id": "u2p18",
     "exercises": [],
-    "answerEn": "Explain a credit sale, an owner’s drawing and an asset purchase separately. For each, identify the convention, accounts affected and recognition date."
+    "answerEn": "Explain a credit sale, an owner’s drawing and an asset purchase separately. For each, identify the convention, accounts affected and recognition date.",
+    "questionEn": "How can you check your understanding before next week’s class?"
   }
 ]

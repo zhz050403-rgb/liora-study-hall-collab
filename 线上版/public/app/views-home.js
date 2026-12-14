@@ -25,7 +25,7 @@
       ? '<span class="ed-badge" style="font-size:11px;padding:1px 7px;background:#eef5fc;color:var(--navy-800)">🗓️ ' + esc(c.termBadge || 'Term 2 待开课') + '</span>'
       : (figCount ? '<span class="ed-badge ed-badge-gold" style="font-size:11px;padding:1px 7px">📊 ' + figCount + ' 张图解</span>' : '');
     var progMeta = c.placeholder
-      ? '<span>Term 2 新开课程占位</span><span>待导入大纲</span>'
+      ? '<span>开课前准备</span><span>待导入大纲</span>'
       : '<span>已完成 ' + p.done + '/' + p.total + ' 周</span><span>' + p.pct + '%</span>';
     return '<a class="ed-course-card" href="' + esc(href) + '">' +
       '<div class="ed-course-art">' + window.LioraCovers.svgFor(c.id) + '</div>' +
@@ -43,7 +43,9 @@
   }
 
   async function renderHome(app) {
+    const pageHash=location.hash;
     var idx = await window.LioraStore.loadIndex();
+    if (location.hash!==pageHash) return;
     var api = window.LioraStudyApi;
     var st = await api.loadStudy();
     var today = todayStr();
@@ -108,6 +110,7 @@
     });
 
     function draw() {
+      if (location.hash!==pageHash) return;
       var taskRows = daily.length ? daily.map(function (it, i) {
         if (editingIdx === i) {
           return '<div class="ed-hero-task">' +
@@ -213,7 +216,7 @@
           }).join('') + '</div>' +
         '</section>' +
 
-        '<div class="ed-section-head"><h2>我的核心课程（Term 1 五科 + Term 2 新开占位）</h2><span class="sub">点任意课程直接进入「图解速览 → 核心笔记 → 练习解析 → 课件术语」一条龙学习台</span></div>' +
+        '<div class="ed-section-head"><h2>我的核心课程</h2><span class="sub">先预习，再读讲义、做练习，最后复习疑问。</span></div>' +
         '<div class="ed-course-grid">' + mainCourses.map(renderCourseCard).join('') + '</div>' +
 
         '<div class="ed-section-head"><h2>提分工具与近期考期</h2><span class="sub">错题遗忘曲线 · 术语闪卡 · 多科刷题 · 4 色高光集</span></div>' +
@@ -336,14 +339,22 @@
   }
 
   async function renderCourses(app) {
+    const pageHash=location.hash;
     var idx = await window.LioraStore.loadIndex();
+    if (location.hash!==pageHash) return;
     var mainCourses = (idx.courses || []).filter(function (c) { return !c.extra; });
+    const active=mainCourses.filter(c=>!c.placeholder);
+    const total=active.reduce((n,c)=>n+window.LioraStore.courseProgress(c).total,0);
+    const upcoming=mainCourses.filter(c=>c.placeholder).map(c=>c.nameCn).join('、');
+    const summary=mainCourses.length?
+      (active.length?active.length+' 门课，共 '+total+' 组周课及补充资料。先预习，再跟课和练习。':'')+
+      (upcoming?upcoming+'待补充课件。':''):'当前账号尚未开通课程，请联系管理员。';
     app.innerHTML = '<div class="ed-container">' +
       '<section class="ed-hero ed-hero-art ed-hero-art-courses" style="grid-template-columns:1fr;padding:24px 28px;margin-bottom:20px">' +
         '<div>' +
           '<div class="ed-hero-kicker">UNSW FOUNDATION 2026 · CORE CURRICULUM</div>' +
           '<h1>课程中心 · 全科核心课程</h1>' +
-          '<p style="margin-bottom:0">五科共 107 组周课、补充资料与专题。先预习，再跟课和练习。管理学和商法待补充课件。</p>' +
+          '<p style="margin-bottom:0">'+esc(summary)+'</p>' +
         '</div>' +
       '</section>' +
       '<div class="ed-course-grid">' + mainCourses.map(renderCourseCard).join('') + '</div>' +
@@ -351,7 +362,9 @@
   }
 
   async function renderExtra(app) {
+    const pageHash=location.hash;
     var idx = await window.LioraStore.loadIndex();
+    if (location.hash!==pageHash) return;
     var extra = (idx.courses || []).find(function (c) { return c.extra; });
     if (!extra) {
       app.innerHTML = '<div class="ed-container"><div class="ed-card">🔒 课外拓展（企业法律与财富管理）需要管理员授权开通。如需阅读，请联系管理员开通对应权限。<br><br><a class="ed-btn ed-btn-sm ed-btn-primary" href="#/">返回首页</a></div></div>';

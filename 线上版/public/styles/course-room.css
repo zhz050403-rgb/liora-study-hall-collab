@@ -136,7 +136,7 @@
 #subject-room .r-prose :is(p,ul,ol,details,.callout,.diagram,.gx-def,.gx-stage,.gx-page,.en-model-box,.gx-step,.en-bi-box) {margin:12px 0 18px}
 #subject-room .r-prose .r-en {font:400 20px/1.76 var(--serif);color:var(--ink)}
 #subject-room .r-prose .r-zh {color:#475e6f;font-size:17px}
-#subject-room .r-hide-zh :is(.r-zh,ul) {display:none}
+#subject-room .r-hide-zh .r-zh {display:none}
 #subject-room .r-prose .kp-src,#subject-room .r-source {color:var(--muted);font-size:13px}
 #subject-room .r-prose .callout,#subject-room .r-prose .gx-def {padding:17px 20px;background:#f2f6f7;border-radius:0 9px 9px 0;border-left:3px solid #598399}
 #subject-room .r-prose .callout.red {background:#faf1e6;border-color:#b4733a}
@@ -404,3 +404,32 @@
 
 #subject-room .r-dir-topic {grid-column:1/-1;line-height:1.45;font-size:15px;max-height:4.35em;overflow:auto;font-weight:600;overflow-wrap:anywhere}
 #subject-room .r-dir-tools select {min-height:44px}
+
+#subject-room .r-opening {margin:0 0 25px;border-left:3px solid var(--accent);background:var(--sheet);padding:18px 24px 13px;border-radius:0 12px 12px 0;line-height:1.75;overflow-wrap:anywhere}
+#subject-room .r-opening h3 {margin:6px 0 12px;font:600 18px/1.5 var(--serif)}
+#subject-room .r-opening h3 [lang=en] {font-size:22px}
+#subject-room .r-opening :is(.r-case,p) {font:400 16px/1.75 -apple-system,"PingFang SC",sans-serif;color:var(--ink);margin:6px 0}
+#subject-room .r-opening .r-kicker {font-weight:650}
+#subject-room .r-opening .r-link {min-height:42px}
+#subject-room .r-opening .r-formula {border-block:1px solid var(--line);padding:0 3px;margin:12px 0}
+#subject-room .r-opening blockquote {font:400 19px/1.65 var(--serif);padding:0;margin:10px 0 16px}
+#subject-room .r-opening mark {background:#f9e8c6;color:inherit}
+#subject-room .r-prose .lesson-concept {background:#f4f8f7;border-color:var(--accent);padding:18px 24px}
+#subject-room .r-prose .concept-line .r-zh {font-size:16px}
+@media(max-width:740px){
+ #subject-room .r-opening,#subject-room .r-prose .lesson-concept {padding:15px 14px}
+ #subject-room .r-opening h3 [lang=en] {font-size:20px}
+ #subject-room .r-opening .r-formula {font-size:18px}
+ #subject-room .r-main {padding-top:16px}
+}
+
+#subject-room .r-opening p[lang=en] {font:500 18px/1.48 var(--serif);margin:12px 0 6px}
+#subject-room .r-case-links {display:flex;flex-wrap:wrap;gap:0 18px}
+#subject-room .r-case-links .r-link {min-height:44px}
+#subject-room .r-case-links .r-focus-link {color:#365d78}
+#subject-room .r-prose .lesson-concept:first-child {margin-top:0}
+#subject-room .r-prose .r-inline-practice {font-family:-apple-system,"PingFang SC",sans-serif}
+@media(max-width:740px) {
+  #subject-room .r-meta {margin-bottom:7px}
+  #subject-room h1.r-topic {margin-bottom:15px}
+}

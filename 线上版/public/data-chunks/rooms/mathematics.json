@@ -27,7 +27,11 @@
         "path": "sources/math-reference/f033b8a80808.pdf",
         "name": "Term 1 · Tutorial Guide（整学期）"
       }
-    ]
+    ],
+    "opening": {
+      "target": "sec-5",
+      "en": "Expand the brackets. Which terms can you collect before solving for x?"
+    }
   },
   "term1:2": {
     "en": "Gradient of a line",
@@ -57,7 +61,11 @@
         "path": "sources/math-reference/f033b8a80808.pdf",
         "name": "Term 1 · Tutorial Guide（整学期）"
       }
-    ]
+    ],
+    "opening": {
+      "target": "bc2",
+      "en": "Find the change in height per unit of horizontal distance."
+    }
   },
   "term1:3": {
     "en": "The turning point",
@@ -87,7 +95,11 @@
         "path": "sources/math-reference/f033b8a80808.pdf",
         "name": "Term 1 · Tutorial Guide（整学期）"
       }
-    ]
+    ],
+    "opening": {
+      "target": "bc1",
+      "en": "Can you find the minimum by completing the square?"
+    }
   },
   "term1:4": {
     "en": "Inverse functions",
@@ -117,7 +129,11 @@
         "path": "sources/math-reference/f033b8a80808.pdf",
         "name": "Term 1 · Tutorial Guide（整学期）"
       }
-    ]
+    ],
+    "opening": {
+      "target": "bc0",
+      "en": "Which input produces the output 8?"
+    }
   },
   "term1:5": {
     "en": "Domain of a logarithm",
@@ -147,7 +163,11 @@
         "path": "sources/math-reference/f033b8a80808.pdf",
         "name": "Term 1 · Tutorial Guide（整学期）"
       }
-    ]
+    ],
+    "opening": {
+      "target": "bc0",
+      "en": "What condition must the argument of a logarithm satisfy?"
+    }
   },
   "term1:6": {
     "en": "Break-even output",
@@ -173,7 +193,11 @@
         "path": "sources/math-reference/f033b8a80808.pdf",
         "name": "Term 1 · Tutorial Guide（整学期）"
       }
-    ]
+    ],
+    "opening": {
+      "target": "bc1",
+      "en": "At what sales volume do the revenue and cost lines meet?"
+    }
   },
   "term1:7": {
     "en": "From secant to tangent",
@@ -203,7 +227,11 @@
         "path": "sources/math-reference/f033b8a80808.pdf",
         "name": "Term 1 · Tutorial Guide（整学期）"
       }
-    ]
+    ],
+    "opening": {
+      "target": "bc1",
+      "en": "What happens to the secant slope as the second point approaches the first?"
+    }
   },
   "term1:8": {
     "en": "The normal line",
@@ -233,7 +261,11 @@
         "path": "sources/math-reference/f033b8a80808.pdf",
         "name": "Term 1 · Tutorial Guide（整学期）"
       }
-    ]
+    ],
+    "opening": {
+      "target": "bc1",
+      "en": "How does the normal’s slope relate to the tangent’s slope?"
+    }
   },
   "term1:9": {
     "en": "Maximum profit",
@@ -263,7 +295,11 @@
         "path": "sources/math-reference/f033b8a80808.pdf",
         "name": "Term 1 · Tutorial Guide（整学期）"
       }
-    ]
+    ],
+    "opening": {
+      "target": "bc0",
+      "en": "Which feasible output gives the highest profit?"
+    }
   },
   "term1:10": {
     "en": "Area under a curve",
@@ -293,7 +329,11 @@
         "path": "sources/math-reference/f033b8a80808.pdf",
         "name": "Term 1 · Tutorial Guide（整学期）"
       }
-    ]
+    ],
+    "opening": {
+      "target": "bc0",
+      "en": "What area does this integral measure between 0 and 3?"
+    }
   },
   "term1:11": {
     "en": "The chain rule",
@@ -323,7 +363,11 @@
         "path": "sources/math-reference/f033b8a80808.pdf",
         "name": "Term 1 · Tutorial Guide（整学期）"
       }
-    ]
+    ],
+    "opening": {
+      "target": "bc0",
+      "en": "Which factor comes from differentiating the exponent?"
+    }
   },
   "term1:12": {
     "en": "A logarithmic integral",
@@ -353,7 +397,11 @@
         "path": "sources/math-reference/f033b8a80808.pdf",
         "name": "Term 1 · Tutorial Guide（整学期）"
       }
-    ]
+    ],
+    "opening": {
+      "target": "bc0",
+      "en": "What function has derivative 1/x on this interval?"
+    }
   },
   "term1:13": {
     "en": "Choose the right tool",
@@ -375,7 +423,11 @@
         "path": "sources/math-reference/f033b8a80808.pdf",
         "name": "Term 1 · Tutorial Guide（整学期）"
       }
-    ]
+    ],
+    "opening": {
+      "target": "bc0",
+      "en": "Do you need the average cost or the rate at which cost changes?"
+    }
   },
   "term2:1": {
     "en": "Arithmetic sequences",
@@ -393,7 +445,11 @@
         "path": "sources/math-reference/e54648699513.pdf",
         "name": "Term 2 · Tutorial Guide（整学期）"
       }
-    ]
+    ],
+    "opening": {
+      "target": "bc0",
+      "en": "How many common differences separate the first and the required term?"
+    }
   },
   "term2:2": {
     "en": "Infinite geometric series",
@@ -411,7 +467,11 @@
         "path": "sources/math-reference/e54648699513.pdf",
         "name": "Term 2 · Tutorial Guide（整学期）"
       }
-    ]
+    ],
+    "opening": {
+      "target": "bc0",
+      "en": "Will the partial sums approach a finite limit?"
+    }
   },
   "term2:3": {
     "en": "Present value",
@@ -429,7 +489,11 @@
         "path": "sources/math-reference/e54648699513.pdf",
         "name": "Term 2 · Tutorial Guide（整学期）"
       }
-    ]
+    ],
+    "opening": {
+      "target": "bc1",
+      "en": "How much would grow to 121 after two years?"
+    }
   },
   "term2:4": {
     "en": "Counting arrangements",
@@ -447,7 +511,11 @@
         "path": "sources/math-reference/e54648699513.pdf",
         "name": "Term 2 · Tutorial Guide（整学期）"
       }
-    ]
+    ],
+    "opening": {
+      "target": "bc0",
+      "en": "Would swapping the chair and the recorder change the outcome?"
+    }
   },
   "term2:5": {
     "en": "The addition rule",
@@ -465,7 +533,11 @@
         "path": "sources/math-reference/e54648699513.pdf",
         "name": "Term 2 · Tutorial Guide（整学期）"
       }
-    ]
+    ],
+    "opening": {
+      "target": "bc0",
+      "en": "Which outcomes would be counted twice if you simply added the probabilities?"
+    }
   },
   "term2:6": {
     "en": "Conditional probability",
@@ -487,7 +559,11 @@
         "path": "sources/math-reference/e54648699513.pdf",
         "name": "Term 2 · Tutorial Guide（整学期）"
       }
-    ]
+    ],
+    "opening": {
+      "target": "bc1",
+      "en": "What becomes the new sample space once B is known?"
+    }
   },
   "term2:7": {
     "en": "The median",
@@ -505,7 +581,11 @@
         "path": "sources/math-reference/e54648699513.pdf",
         "name": "Term 2 · Tutorial Guide（整学期）"
       }
-    ]
+    ],
+    "opening": {
+      "target": "bc0",
+      "en": "Which observation is in the middle of the ordered list?"
+    }
   },
   "term2:8": {
     "en": "Measuring spread",
@@ -523,7 +603,11 @@
         "path": "sources/math-reference/e54648699513.pdf",
         "name": "Term 2 · Tutorial Guide（整学期）"
       }
-    ]
+    ],
+    "opening": {
+      "target": "bc0",
+      "en": "Which divisor is appropriate when the three values form the whole population?"
+    }
   },
   "term2:9": {
     "en": "Linear regression",
@@ -541,7 +625,11 @@
         "path": "sources/math-reference/e54648699513.pdf",
         "name": "Term 2 · Tutorial Guide（整学期）"
       }
-    ]
+    ],
+    "opening": {
+      "target": "bc0",
+      "en": "What does the fitted line predict at x = 4?"
+    }
   },
   "term2:10": {
     "en": "Expected value",
@@ -559,7 +647,11 @@
         "path": "sources/math-reference/e54648699513.pdf",
         "name": "Term 2 · Tutorial Guide（整学期）"
       }
-    ]
+    ],
+    "opening": {
+      "target": "bc0",
+      "en": "How should you weight each outcome when finding the mean?"
+    }
   },
   "term2:11": {
     "en": "Binomial probability",
@@ -577,7 +669,11 @@
         "path": "sources/math-reference/e54648699513.pdf",
         "name": "Term 2 · Tutorial Guide（整学期）"
       }
-    ]
+    ],
+    "opening": {
+      "target": "bc0",
+      "en": "How many distinct patterns give exactly two successes?"
+    }
   },
   "term2:12": {
     "en": "Probability as area",
@@ -595,7 +691,11 @@
         "path": "sources/math-reference/e54648699513.pdf",
         "name": "Term 2 · Tutorial Guide（整学期）"
       }
-    ]
+    ],
+    "opening": {
+      "target": "bc0",
+      "en": "What must the total area under the density curve be?"
+    }
   },
   "term2:13": {
     "en": "The normal distribution",
@@ -613,7 +713,11 @@
         "path": "sources/math-reference/e54648699513.pdf",
         "name": "Term 2 · Tutorial Guide（整学期）"
       }
-    ]
+    ],
+    "opening": {
+      "target": "bc0",
+      "en": "How many standard deviations separate 70 from the mean?"
+    }
   },
   "term2:14": {
     "en": "Which model fits?",
@@ -631,6 +735,10 @@
         "path": "sources/math-reference/e54648699513.pdf",
         "name": "Term 2 · Tutorial Guide（整学期）"
       }
-    ]
+    ],
+    "opening": {
+      "target": "bc0",
+      "en": "Which binomial quantity gives the long-run average count?"
+    }
   }
 }

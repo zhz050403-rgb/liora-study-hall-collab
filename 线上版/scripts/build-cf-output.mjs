@@ -8,6 +8,7 @@
  */
 
 import fs from 'node:fs';
+import { weekPacks } from './week-packs.mjs';
 import fsp from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -57,6 +58,13 @@ async function main() {
       return true;
     }
   });
+
+  // Only the five main subjects. Never duplicate private data or optional reading assets.
+  for (const [name, body] of weekPacks(ASSETS_DIR)) {
+    const file = path.join(ASSETS_DIR,'data-chunks','weeks',name);
+    await fsp.mkdir(path.dirname(file),{recursive:true});
+    await fsp.writeFile(file,body,{flag:'wx'});
+  }
 
   // 3. Write root config.json
   const rootConfig = {

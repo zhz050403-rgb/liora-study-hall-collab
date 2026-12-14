@@ -156,7 +156,11 @@
         "en": "Prepare one transaction for the journal.",
         "zh": "挑一笔业务写下借贷方向，下一周把它写进普通日记账。"
       }
-    ]
+    ],
+    "opening": {
+      "target": "bc5",
+      "en": "Which two accounts change when the owner invests $3,000 in cash?"
+    }
   },
   "term1:3": {
     "en": "Journal entries",
@@ -295,7 +299,11 @@
         "en": "Check both the accounts and the explanation.",
         "zh": "重写一笔课内分录，核对方向、金额和摘要。"
       }
-    ]
+    ],
+    "opening": {
+      "target": "bc0",
+      "en": "What increases and what decreases when the business pays $1,200 for equipment?"
+    }
   },
   "term1:4": {
     "en": "Adjusting entries",
@@ -406,7 +414,11 @@
         "en": "Classify an adjustment from its timing.",
         "zh": "给自己一个收付款时间和一段服务期。先分类，再写分录。"
       }
-    ]
+    ],
+    "opening": {
+      "target": "bc2",
+      "en": "How much of a $1,200 annual insurance premium has expired after one month?"
+    }
   },
   "term1:5": {
     "en": "T-accounts",
@@ -537,7 +549,11 @@
         "en": "Rebuild one ledger account from the journal.",
         "zh": "回到原日记账，只挑一个账户重做一次过账与结平。"
       }
-    ]
+    ],
+    "opening": {
+      "target": "bc2",
+      "en": "Can you reconstruct the bank balance from the opening balance and two entries?"
+    }
   },
   "term1:6": {
     "en": "Trial balance",
@@ -548,7 +564,11 @@
     "left": "现金 900 + 设备 600",
     "right": "资本 1,200",
     "value": "300",
-    "check": "借方余额合计 1,500，贷方差 300。补入应付账款后两方相等。"
+    "check": "借方余额合计 1,500，贷方差 300。补入应付账款后两方相等。",
+    "opening": {
+      "target": "bc2",
+      "en": "How much is missing from the credit column of this trial balance?"
+    }
   },
   "term1:7": {
     "en": "Midterm rehearsal",
@@ -559,7 +579,11 @@
     "left": "Cash at Bank",
     "right": "Accounts Receivable",
     "value": "480",
-    "check": "收款使现金增加，应收账款减少。不要第二次确认收入。"
+    "check": "收款使现金增加，应收账款减少。不要第二次确认收入。",
+    "opening": {
+      "target": "bc1",
+      "en": "Does collecting a $480 receivable create a second sale?"
+    }
   },
   "term1:8": {
     "en": "Income statement",
@@ -570,7 +594,11 @@
     "left": "销售收入 8,000",
     "right": "销货成本 4,500 · 经营费用 1,400",
     "value": "2100",
-    "check": "毛利 3,500，再扣除经营费用 1,400，净利润 2,100。复核公式可写成 =8000-4500-1400。"
+    "check": "毛利 3,500，再扣除经营费用 1,400，净利润 2,100。复核公式可写成 =8000-4500-1400。",
+    "opening": {
+      "target": "bc3",
+      "en": "Starting with sales, which costs must you deduct to reach net profit?"
+    }
   },
   "term1:9": {
     "en": "Balance sheet",
@@ -581,7 +609,11 @@
     "left": "现金、存货和设备",
     "right": "负债 4,000",
     "value": "6000",
-    "check": "资产合计 10,000，扣除负债后剩余 6,000。再代回资产等式核对。"
+    "check": "资产合计 10,000，扣除负债后剩余 6,000。再代回资产等式核对。",
+    "opening": {
+      "target": "bc0",
+      "en": "What belongs to the owner after all liabilities are deducted?"
+    }
   },
   "term1:10": {
     "en": "Ratio analysis",
@@ -592,7 +624,11 @@
     "left": "流动资产 12,000",
     "right": "流动负债 8,000",
     "value": "1.5",
-    "check": "12,000 ÷ 8,000 = 1.5。解释时要同时考虑存货与应收账款的变现情况。"
+    "check": "12,000 ÷ 8,000 = 1.5。解释时要同时考虑存货与应收账款的变现情况。",
+    "opening": {
+      "target": "bc1",
+      "en": "How many dollars of current assets are available per dollar of current liabilities?"
+    }
   },
   "term1:11": {
     "en": "Cash flow statement",
@@ -603,7 +639,11 @@
     "left": "经营 +900 · 筹资 +400",
     "right": "投资 −600",
     "value": "700",
-    "check": "900 − 600 + 400 = 700。折旧没有直接造成现金流出。"
+    "check": "900 − 600 + 400 = 700。折旧没有直接造成现金流出。",
+    "opening": {
+      "target": "bc3",
+      "en": "Which of these four items has no direct effect on cash?"
+    }
   },
   "term1:12": {
     "en": "Revision workshop",
@@ -614,7 +654,11 @@
     "left": "Wages Expense",
     "right": "Wages Payable",
     "value": "350",
-    "check": "费用增加记借，负债增加记贷。省略此笔会高估本期利润。"
+    "check": "费用增加记借，负债增加记贷。省略此笔会高估本期利润。",
+    "opening": {
+      "target": "bc2",
+      "en": "Which expense and liability must be recorded before the books close?"
+    }
   },
   "term1:13": {
     "en": "Exam rehearsal",
@@ -625,6 +669,10 @@
     "left": "Unearned Revenue",
     "right": "Service Revenue",
     "value": "300",
-    "check": "已履约部分 900 ÷ 3 = 300。预收负债减少，服务收入增加，本次不涉及现金。"
+    "check": "已履约部分 900 ÷ 3 = 300。预收负债减少，服务收入增加，本次不涉及现金。",
+    "opening": {
+      "target": "sec-2",
+      "en": "How much of a customer advance has now been earned?"
+    }
   }
 }

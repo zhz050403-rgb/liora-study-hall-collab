@@ -55,10 +55,11 @@
           <div class="group" id="modes"><button data-mode="prep">预习</button><button data-mode="class">跟课</button><button data-mode="review">复习</button></div>
           <div class="tools"><button id="language"></button><button id="pin"></button><button id="list"></button></div>
         </div>
+        <nav id="links" aria-label="本周学习资料"></nav>
         <article id="reading">
           <header class="pagehead"><span class="eyebrow" id="eyepage"></span><span class="rule"></span><small id="type"></small><button class="source push" id="source"></button></header>
           <div id="body"></div><div id="foot" class="pagefoot"></div>
-          <div id="links"></div>
+          <div id="related"></div>
         </article>
       </div>
     </div>
@@ -89,11 +90,13 @@
     let selected = current.exercises.includes(params.get('item')) ? params.get('item') : '';
     if (selected) mode = 'review';
     let both = params.get('lang')!=='en', filtered = [], example = -1, method='earned', readingPage;
-    const questionId = () => selected || current.id + (mode==='prep'?'-pre':'-recall');
+    // Revised prompts keep earlier work accessible without treating it as a new answer.
+    const quizKey=(p,part)=>p.id+(p.previousQuestion?'-v2':'')+'-'+part;
+    const questionId = () => selected || quizKey(current,mode==='prep'?'pre':'recall');
     const marked = p => draft.readChecks[p.id]==='watch';
     const revisit = it => ['unsure','stuck'].includes(it?.status);
     const getItem = id => draft.items[id] || {};
-    const touched = p => [p.id+'-pre',p.id+'-recall',...p.exercises].some(id=>revisit(getItem(id)));
+    const touched = p => [quizKey(p,'pre'),quizKey(p,'recall'),...p.exercises].some(id=>revisit(getItem(id)));
     const itemName = id => id.startsWith('ex-') ? '例 '+(1+Number(id.slice(3))) :
       id.startsWith('pq-') ? '思考 '+(1+Number(id.slice(3))) : '大题 '+(1+Number(id.slice(3)));
     const taskKey = k => slot+':'+k;
@@ -119,7 +122,7 @@
       filtered=pages.filter(p=>{
         if (!raw) return p.unit===current.unit;
         if (number) return p.unit===+(number[1]||current.unit) && p.page===+number[2];
-        const terms = [p.zh,p.en,p.cn,p.definition,p.tip,(extras[p.id]||[]).flat().join(' ')].join(' ');
+        const terms = [p.zh,p.en,p.cn,p.definition,p.tip,p.question,p.questionEn,(extras[p.id]||[]).flat().join(' ')].join(' ');
         return terms.toLowerCase().replace(/[\s-]/g,'').includes(normalized);
       });
       if (raw && !number) {
@@ -155,7 +158,11 @@
     }
     function quiz(p) {
       const x=getItem(questionId()), task=byId.get(selected), checked=x.revealed;
-      const body=task?task.promptHtml:'<h2>'+p.question+'</h2>';
+      const old=p.previousQuestion&&!task?getItem(p.id+(mode==='prep'?'-pre':'-recall')):null;
+      const history=old&&(old.answer||old.status||old.revealed)?`<details class="older-quiz"><summary>这道题已更新 · 查看原题与旧记录</summary>
+        <p>${esc(p.previousQuestion.question)}</p><p>${esc(old.answer||'未填写')}</p>
+        ${window.LioraAnswers.plain(p.previousQuestion.answerEn,p.previousQuestion.answer)}</details>`:'';
+      const body=task?task.promptHtml:`${history}<h2><span lang="en">${esc(p.questionEn||p.question)}</span>${p.questionEn?'<span class="zh" lang="zh-CN">'+esc(p.question)+'</span>':''}</h2>`;
       const solution=task?task.answerHtml:window.LioraAnswers.plain(p.answerEn,p.answer);
       return `<section class="recall">
         <div class="prompt">${body}</div><label for="ans" class="sr">我的回答</label>
@@ -181,12 +188,15 @@
       $('eyepage').textContent='Unit '+pad(p.unit)+'　/　P. '+pad(p.page);
       $('type').textContent=selected?itemName(selected):mode==='class'?'讲义提炼':mode==='prep'?'课前自测':'回忆练习';
       $('source').textContent='看第 '+p.page+' 页原件 ↗';
-      const brief=`<p class="def" lang="en">${p.definition}</p><p class="cn zh">${p.cn}</p>`;
+      const focus=p.focus&&mode!=='review'?`<div class="case-terms">${[0,2,4].map(k=>'<span><b lang="en">'+esc(p.focus[k])+'</b><small class="zh">'+esc(p.focus[k+1])+'</small></span>').join('')}</div>`:'';
+      const brief=`<p class="def" lang="en">${p.definition}</p><p class="cn zh" lang="zh-CN">${p.cn}</p>${focus}`;
+      const target=pages.find(x=>x.id===p.jump);
       const tip=example>=0?cycle[example][2]:p.tip;
       const englishCase = example>=0 && !both;
       $('body').innerHTML=`<h1 lang="en">${p.en}</h1><p class="sub zh">${p.zh}</p>
         ${mode!=='review'?brief:''}
         ${quizActive?quiz(p):diagram(p)+`<div class="note ${englishCase?'':'zh'}"><b>${englishCase?cycle[example][0]:example>=0?cycle[example][1]+' · 书店案例':p.id==='u2p07'||p.id==='u2p18'?'原件有疑点':'用例子记住'}</b><p>${englishCase?cycleEnglish[example]:tip}</p></div>`}
+        ${target&&!selected&&(mode==='class'||getItem(questionId()).revealed)?`<button class="source teach" data-teach="${target.id}">对应知识点 · U${target.unit} P${pad(target.page)}　${esc(target.zh)} →</button>`:''}
         ${marked(p)?'<section class="notearea"><label for="note">留给课堂的疑问</label><textarea id="note" rows="2" maxlength="600" placeholder="写下还没想通的地方"></textarea></section>':''}`;
       if ($('note')) {
         $('note').value=draft.readNotes[p.id]||'';
@@ -199,13 +209,17 @@
       $('foot').innerHTML=`<button class="quiet" id="prev" ${i===0?'disabled':''}>← 上一页</button>
         <small class="week-position">本周第 ${i+1} / 35 页</small>
         <button class="push primary" id="next">${next?(p.unit!==next.unit?'进入 Unit 2':'下一页　'+next.zh)+' →':'查看本周清单 →'}</button>`;
-      $('links').innerHTML=`<div class="supplement">
+      $('links').innerHTML=`<div class="week-quick">
+        ${io.live?`<a href="${route}?mode=prep">预习工作室</a>`:''}
+        <button data-action="concepts">双语重点 ${week.bilingualConcepts.length}</button>
+        ${week.tutorialAnswers?'<button data-action="homework">作业与中英答案</button>':''}
+        <button data-action="all">全部 ${exercises.length} 题</button>
+        <button data-action="resources">任务与资料</button>
+        ${io.live?`<a href="${route}?view=classic">精读与视频</a>`:''}
+      </div>`;
+      $('related').innerHTML=`<div class="supplement">
         ${p.exercises.map(id=>`<button data-item="${id}" class="${id===selected?'on':''}">${itemName(id)} · ${byId.get(id).kind==='example'?'配套练习':'自测'} ↗</button>`).join('')}
-        ${io.live&&mode==='prep'?`<a href="${route}?mode=prep">预习工作室 →</a><button data-mode="class">进入本页讲义 →</button>`:''}
-        ${week.tutorialAnswers?'<button data-action="homework">课后作业 · 中英答案</button>':''}
-        <button data-action="resources">任务与资料</button><button data-action="all">全部 33 题</button>
-        ${io.live?`${mode==='prep'?'':`<a href="${route}?mode=prep">预习工作室</a>`}<a href="${route}?view=classic">精读与视频</a>`:''}
-        </div>`;
+        ${mode==='prep'?'<button data-mode="class">进入本页讲义 →</button>':''}</div>`;
       if (model.unavailable) {
         const warning=document.createElement('p');
         warning.className='note';
@@ -246,7 +260,7 @@
     }
     function queue() {
       const rows=pages.map(p=>{
-        const links=[p.id+'-pre',p.id+'-recall',...p.exercises].filter(id=>revisit(getItem(id)));
+        const links=[quizKey(p,'pre'),quizKey(p,'recall'),...p.exercises].filter(id=>revisit(getItem(id)));
         const label='U'+p.unit+' · '+pad(p.page)+'　'+p.zh;
         return (marked(p)?`<button class="noteItem" data-pin="${p.id}">${label} · 疑问　${esc(draft.readNotes[p.id]||'回到讲义')}</button>`:'')+
           links.map(id=>`<button class="noteItem" data-retry="${id}">${label} · ${byId.has(id)?itemName(id):id.endsWith('pre')?'课前自测':'回忆练习'}　再练 →</button>`).join('');
@@ -301,6 +315,12 @@
         root.querySelector('[data-method="'+method+'"]').focus({preventScroll:true});
         return;
       }
+      if (d.teach) return go(pages.find(p=>p.id===d.teach),'class');
+      if (d.action==='concepts') return sheet('本周双语重点',pages.filter(p=>p.concept!==undefined).map(p=>{
+        const c=week.bilingualConcepts[p.concept];
+        return `<section class="week-focus"><h3>${esc(c.term)}</h3><p lang="en">${esc(c.en)}</p>
+          <p lang="zh-CN">${esc(c.zh||c.cn)}</p><button class="source" data-teach="${p.id}">跟课 · U${p.unit} P${pad(p.page)} →</button></section>`;
+      }).join(''));
       if (d.action==='homework') return sheet('课后作业 · Tutorial','<div class="ed-prose">'+window.LioraAnswers.tutorial(week)+'</div>');
       if (d.action==='resources') return resources();
       if (d.action==='all') return allExercises();
@@ -366,10 +386,7 @@
     const href=location.hash;
     const api=window.LioraStudyApi, store=window.LioraStore, studio=window.LioraPreClassStudio;
     const [pages,st]=await Promise.all([
-      cache || fetch('/data-chunks/accounting-week1/lessons.json?v=20261212-v34').then(r=>{
-        if (!r.ok) throw new Error('课件目录暂时无法加载');
-        return r.json();
-      }),api.loadStudy()
+      course.weekLessons || cache || store.readJSON('/data-chunks/accounting-week1/lessons.json?v=20261213-v35',x=>x?.length===35),api.loadStudy()
     ]);
     if (location.hash!==href) return;
     cache=pages;

@@ -283,3 +283,24 @@ body:has(#week-one,#subject-room) #app {margin:auto;max-width:none;padding:0}
   #week-one .pagefoot .week-position {display:block;grid-row:1;grid-column:1/-1;font-size:13px}
   #week-one .pagefoot #next {overflow-wrap:anywhere;min-width:0;white-space:normal;text-align:right}
 }
+
+#week-one #reading {margin-top:clamp(18px,3vh,36px)}
+#week-one .case-terms {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-block:1px solid var(--line);padding:12px 0;gap:10px;margin:20px 0}
+#week-one .case-terms>span {min-width:0;display:flex;flex-direction:column;justify-content:space-between;overflow-wrap:anywhere}
+#week-one .case-terms>span+span {border-left:1px solid var(--line);padding-left:14px}
+#week-one .case-terms b,#week-one .week-focus [lang=en] {font:600 17px/1.4 var(--serif);color:var(--ink)}
+#week-one .case-terms small {font-size:14px;color:var(--jade);margin-top:4px}
+#week-one .case-terms+.recall {border-top:0;padding-top:0;margin-top:16px}
+#week-one .prompt h2 [lang=en] {display:block;font:600 20px/1.46 var(--serif);margin-bottom:6px}
+#week-one .prompt h2 .zh {font:500 16px/1.6 -apple-system,"PingFang SC",sans-serif;color:#40596a}
+#week-one .teach,#week-one .older-quiz {margin:16px 0}
+#week-one .week-focus+.week-focus {border-top:1px solid var(--line);margin-top:20px;padding-top:20px}
+#week-one .week-focus p {margin:8px 0 12px;line-height:1.72}
+#week-one .week-focus [lang=en] {font-weight:400}
+@media(max-width:730px){
+  #week-one .case-terms b {font-size:15px}
+  #week-one .case-terms>span+span {padding-left:8px}
+  #week-one .case-terms {margin:12px 0;padding:9px 0;gap:7px}
+  #week-one .prompt h2 [lang=en] {font-size:18px}
+  #week-one #reading {margin-top:14px}
+}

@@ -6,6 +6,8 @@ const instance=()=>crypto.randomBytes(20).toString('hex');
 const mime={js:'application/javascript',html:'text/html',css:'text/css',ico:'image/x-icon',jpeg:'image/jpeg',jpg:'image/jpeg',png:'image/png',svg:'image/svg+xml',webp:'image/webp',pdf:'application/pdf',woff:'font/woff',woff2:'font/woff2',webmanifest:'application/manifest+json',json:'application/json',mp3:'audio/mpeg'};
 async function setup(engine='chrome'){
  const worker=(await import(require("node:url").pathToFileURL(path.join(root,'cloudflare/worker.js')).href)).default;
+ const {weekPacks}=await import(require('node:url').pathToFileURL(path.join(root,'scripts/week-packs.mjs')).href);
+ const packs=new Map(weekPacks(pub));
  const map=new Map(), reqs=[], errors=[], blocked=[],storeOps=[], fsFail=[];
  const env={SESSION_SECRET:instance(), AUTH_USER:'AuditOwner', STUDY_KV:{
    async get(k,t){storeOps.push(['read',k.split(':')[0]]);const v=map.get(k);return !v?null:t==='json'?JSON.parse(v):v},
@@ -13,6 +15,10 @@ async function setup(engine='chrome'){
    async delete(k){map.delete(k)}
  }, ASSETS:{fetch:async req=>{
    const p=decodeURIComponent(new URL(req.url).pathname),f=path.resolve(pub,'.'+p);
+   if(p.startsWith('/data-chunks/weeks/')){
+     const data=packs.get(p.slice('/data-chunks/weeks/'.length));
+     if(data)return new Response(data,{headers:{'Content-Type':'application/json'}});
+   }
    if(!f.startsWith(pub+'/')||!fs.existsSync(f)||!fs.statSync(f).isFile()){fsFail.push(p);return new Response('not found',{status:404})}
    return new Response(fs.readFileSync(f),{headers:{'Content-Type':(mime[path.extname(f).slice(1)]||'application/octet-stream')}})
  }}};

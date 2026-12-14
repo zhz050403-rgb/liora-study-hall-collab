@@ -41,6 +41,18 @@ async function test(){
         for(const t of c.terms)for(const w of t.weeks){
           count('weeks');
           const key=t.id+':'+w.num;
+          const prose=parse(w.graphicHtml||'');
+          for(const panel of prose.querySelectorAll('.lesson-concept')){
+            count('conceptPanels');
+            const lines=panel.querySelectorAll('.concept-line');
+            if(!lines.length)report(key,'empty concept panel');
+            for(const line of lines){
+              const en=line.querySelector('[lang=en]')?.textContent||'';
+              const zh=line.querySelector('[lang=zh-CN]')?.textContent||'';
+              if(!/[a-z]/i.test(en)||!/[\u3400-\u9fff]/.test(zh)||en===zh)report(key,'unpaired concept');
+              count('conceptLines');
+            }
+          }
           const model=models?models[key]:R.caseModel(w);
           const a=model?R.compile(c,t,w,model):null;
           const bundle=a?.bundle||window.LioraPreClassStudio.extractBundle(c,t,w);
@@ -84,7 +96,8 @@ async function test(){
     }
     const lessons=data('accounting-week1/lessons');
     const exams=data('exam-packs').packs.flatMap(x=>x.questions);
-    for(const row of lessons)assert.ok(row.answerEn&&row.answer,row.id);
+    assert.ok(totals.conceptPanels>=181&&totals.conceptLines>=586);
+    for(const row of lessons)assert.ok(row.questionEn&&row.question&&row.answerEn&&row.answer,row.id);
     for(const q of exams)assert.ok(q.explanationEn&&q.explanation,q.id);
     console.log(JSON.stringify({...totals,pages:lessons.length,examQuestions:exams.length,errors:failures.length}));
     if(failures.length)console.log('Failed keys',JSON.stringify(failures));
