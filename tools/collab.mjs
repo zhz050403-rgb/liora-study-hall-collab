@@ -107,8 +107,15 @@ export function checkout(cwd, allowed = [
       git('switch','--no-track','-c',task,base);
     } else if (ancestor(initial,base)) {
       git('merge','--ff-only',base);
-    } else {
-      ensure(ancestor(base,initial),'任务已分叉，请合入 origin/'+branch+' 并复测');
+    } else if (!ancestor(base,initial)) {
+      try {
+        git('merge','--no-edit',base);
+      } catch (error) {
+        if (existsSync(pathInGit('MERGE_HEAD'))) {
+          throw Error('合并有冲突，已保留工作区和双方提交。核对冲突、完成合并后重新测试');
+        }
+        throw error;
+      }
     }
     clean();
     ensure(current()===task && ancestor(base,head()) && tip()===base,'开工时版本又有变化，请重新同步');

@@ -35,6 +35,8 @@
 2. 仅在获准发布后，使用同一份输入运行 `node scripts/weekly-reads.mjs --publish "$PREVIEW_ID" < article.json`。`PREVIEW_ID` 必须是第一步返回的完整编号。脚本固定校验目标域名的版本能力，禁用跳转，不输出凭据和文章内容。
 3. 确认发布返回 `mode=publish`、匹配的 `id`、`added` 和固定链接。若连接中断，先用原稿重新预览。重复提交同一内容会得到同一编号。更改收录日期、标题、来源或正文等字段将产生新编号，原文保留。相同日期允许多篇，无覆盖模式。
 
+在 Windows PowerShell 中可用 `cmd.exe /d /c 'node scripts\weekly-reads.mjs --preview < article.json'`，以 UTF-8 保存稿件，直接将原文件字节交给发布工具。
+
 ## 接口约定
 
 | 方法与路径 | 行为 |
@@ -45,4 +47,4 @@
 | `GET /__api/admin/weekly-publisher` | 管理员仅检查是否启用，返回布尔值。 |
 | `POST /__api/admin/weekly-publisher` | 仅同源管理员可设置指纹或停用推送。 |
 
-长文使用独立的 `weekly_reads:v1:` 存储前缀，每篇单独写入内容与目录元数据，无需整表重写。读取使用 [KV 分页](https://developers.cloudflare.com/kv/api/list-keys/)，不向读者返回推送配置。每日简报接口按日期更新，与长文分开。仅在内存环境运行故障和重复发布测试，可执行 `node --test checks/worker-weekly.mjs` 以及 `node checks/learning/weekly-reads.cjs chrome` 和 `node checks/learning/weekly-reads.cjs webkit`。
+长文使用独立的 `weekly_reads:v1:` 存储前缀，每篇单独写入内容与目录元数据，无需整表重写。读取使用 [KV 分页](https://developers.cloudflare.com/kv/api/list-keys/)，不向读者返回推送配置。每日简报接口按日期更新，与长文分开。`npm run test:weekly` 使用内存 KV 测试故障和重复发布。安装 Playwright 后，运行 `node checks/learning/weekly-reads.cjs chrome`、`node checks/learning/weekly-reads.cjs edge` 或 `node checks/learning/weekly-reads.cjs webkit` 进行本地浏览器回归。

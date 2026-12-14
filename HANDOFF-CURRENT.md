@@ -87,13 +87,13 @@
 
 1. 用 `git status --short --branch` 检查现场，Mac 上先运行 `j here`。未提交、未跟踪、冲突或另一进程正在写入时先保留现场，识别改动归属。禁止自动 stash、reset、clean、强制切分支或整目录覆盖。
 2. 每个任务用唯一短分支。Mac 运行 `node tools/collab.mjs start mac/lesson-links`，Windows 运行 `node tools/collab.mjs start win/weekly-import`。任务名自行替换。先拉取并核对远端，快进本地共享分支，从最新提交创建任务分支。继续同一任务时，在该任务分支上用原名称再次运行。
-3. 若本地和远端各有提交，在自己的任务分支上检查 `git log --left-right --oneline HEAD...origin/feat/bilingual-video-config` 和双方差异，再执行 `git merge --no-edit origin/feat/bilingual-video-config`。逐处保留双方意图，尤其是同一课程、路由、缓存号、发布号及部署配置。确认无误后复测。语义冲突无法判断时，只暂停冲突部分。
+3. 在原任务分支上再次运行 `start` 会尝试合入最新共享提交。遇到冲突时保留 Git 的合并现场，逐处核对双方意图后完成合并。无论是否出现文本冲突，都要检查合并差异，尤其是同一课程、路由、缓存号、发布号及部署配置，然后重新测试。语义冲突无法判断时，只暂停冲突部分。
 4. 产品源码只改 `线上版/`，协作规则和工具放在仓库约定位置。修改前端 JS/CSS 同步更新引用版本。网站发布号根据合并后的最新版本递增，规则或文档变更不改网站版本。同步后重新读取可能更新的项目规则。
 
 ### 4.3 推送前再核对
 
 1. 检查差异、敏感信息和测试结果。只暂存本任务文件，在任务分支提交。禁止把登录凭据、学习记录、私有材料或构建产物带进公开仓库。
-2. 运行 `node tools/collab.mjs check-push`。核对输出的候选提交与实际测试版本。涉及产品时按影响范围运行原有 npm、Worker、浏览器测试与界面检查。协作工具用 `node --test tools/collab.test.mjs`。本机全量测试、打包沿用 `j heavy -- <命令>`。
+2. 运行 `node tools/collab.mjs check-push`。核对输出的候选提交与实际测试版本。协作工具用 `node --test tools/collab.test.mjs`。在 `线上版/` 运行 `npm test`、`npm run test:weekly` 和 `npm run build:cf`，再按影响范围进行浏览器验收。Windows PowerShell 中可用 `npm.cmd`，安装 Playwright 后可用 `node checks/learning/weekly-reads.cjs edge` 运行长文回归。Mac 本机全量测试和打包沿用 `j heavy -- <命令>`。
 3. 在已获本轮推送授权后运行 `node tools/collab.mjs push <已验证的40位提交号>`。脚本再次获取远端、检查祖先关系和工作区，将指定提交普通快进推送到共享分支并回读确认。拒绝非快进或远端再次变化时，回到 4.2 合并复测，禁止强推或沿用旧测试结果。
 4. 推送后若要回到共享分支，先确认干净，运行 `git switch feat/bilingual-video-config` 和 `git merge --ff-only origin/feat/bilingual-video-config`。保留任务分支。下一次工作仍需重新同步。
 

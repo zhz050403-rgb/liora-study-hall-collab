@@ -5,7 +5,9 @@
   "scripts": {
     "start": "node server.js",
     "dev": "node scripts/dev-server.js",
-    "test": "node checks/server-regression.cjs && node checks/notes-regression.cjs > /dev/null && node checks/notes-pipeline.cjs && node checks/accounts-regression.cjs && node checks/study-api-regression.cjs && node checks/frontend-smoke.cjs",
+    "build:cf": "node scripts/build-cf-output.mjs",
+    "test:weekly": "node --test checks/worker-weekly.mjs",
+    "test": "node checks/server-regression.cjs && node checks/notes-regression.cjs && node checks/notes-pipeline.cjs && node checks/accounts-regression.cjs && node checks/study-api-regression.cjs && node checks/frontend-smoke.cjs",
     "notes": "node notes/pipeline/cli.js"
   },
   "engines": {

@@ -19,7 +19,7 @@ async function setup(engine='chrome'){
      const data=packs.get(p.slice('/data-chunks/weeks/'.length));
      if(data)return new Response(data,{headers:{'Content-Type':'application/json'}});
    }
-   if(!f.startsWith(pub+'/')||!fs.existsSync(f)||!fs.statSync(f).isFile()){fsFail.push(p);return new Response('not found',{status:404})}
+   if(!f.startsWith(pub+path.sep)||!fs.existsSync(f)||!fs.statSync(f).isFile()){fsFail.push(p);return new Response('not found',{status:404})}
    return new Response(fs.readFileSync(f),{headers:{'Content-Type':(mime[path.extname(f).slice(1)]||'application/octet-stream')}})
  }}};
  const server=http.createServer(async (r,s)=>{
@@ -32,9 +32,12 @@ async function setup(engine='chrome'){
     s.writeHead(result.status,Object.fromEntries(result.headers));s.end(body);
    }catch(e){console.log(e.message);s.writeHead(500);s.end('failed');}
  });
+ const channel={chrome:'chrome',edge:'msedge'}[engine];
+ const browser=await (engine==='webkit'
+   ?webkit.launch({executablePath:process.env.WEBKIT_PATH || undefined,headless:true})
+   :chromium.launch({channel,headless:true}));
  await new Promise(ok=>server.listen(0,'127.0.0.1',ok));
  const origin='http://127.0.0.1:'+server.address().port;
- const browser=await (engine==='chrome'?chromium.launch({channel:'chrome',headless:true}):webkit.launch({executablePath:process.env.WEBKIT_PATH || undefined,headless:true}));
  const pw=instance();
  const context=await browser.newContext({viewport:{width:1440,height:900},locale:'zh-CN',timezoneId:'Asia/Shanghai',serviceWorkers:'block'});
  await context.route('**/*',r=>{const u=new URL(r.request().url());if(u.origin===origin||['data:','blob:'].includes(u.protocol))return r.continue();blocked.push(u.host);return r.abort()});

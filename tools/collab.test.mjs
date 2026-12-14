@@ -56,8 +56,7 @@ test('both clients advance without overwriting a concurrent task',t=>{
   win.push(winCommit);
   assert.throws(()=>mac.push(macCommit),/未包含/);
   assert.equal(mac.tip(),winCommit);
-  assert.throws(()=>mac.start('mac/reading'),/分叉/);
-  mac.g('merge','--no-edit','origin/'+branch);
+  mac.start('mac/reading');
   assert.throws(()=>mac.push(macCommit),/不一致/);
   const tested=mac.head();
   mac.push(tested);
@@ -70,6 +69,21 @@ test('both clients advance without overwriting a concurrent task',t=>{
   win.push(later);
   mac.start('mac/reading');
   assert.equal(mac.head(),later);
+});
+
+test('an automatic merge preserves both sides when the same line conflicts',t=>{
+  const {mac,win}=pair(t);
+  const file='线上版/cloudflare/worker.js';
+  mac.start('mac/reading');
+  win.start('win/study');
+  const macCommit=mac.commit(file,"release: '20261214-v41'\n");
+  const winCommit=win.commit(file,"release: '20261214-v42'\n");
+  win.push(winCommit);
+  assert.throws(()=>mac.start('mac/reading'),/合并有冲突/);
+  assert.equal(mac.head(),macCommit);
+  assert.equal(mac.g('rev-parse','MERGE_HEAD'),winCommit);
+  assert.equal(mac.g('show',':2:'+file),"release: '20261214-v41'");
+  assert.equal(mac.g('show',':3:'+file),"release: '20261214-v42'");
 });
 
 test('dirty, in-progress, existing hook and incorrect remotes fail safely',t=>{
