@@ -15,11 +15,14 @@
     return Math.round((new Date(b + 'T00:00:00Z') - new Date(a + 'T00:00:00Z')) / 86400000);
   }
 
+  function firstWeekHref(c) {
+    const term=c.terms?.[0];
+    return term ? '#/c/'+c.id+'/'+term.id+'/'+(term.weeks[0]?.num||1) : '#/c/'+c.id;
+  }
+
   function renderCourseCard(c) {
     var p = window.LioraStore.courseProgress(c);
-    var firstTerm = (c.terms && c.terms[0]) ? c.terms[0] : null;
-    var firstWeek = (firstTerm && firstTerm.weeks && firstTerm.weeks[0]) ? firstTerm.weeks[0].num : 1;
-    var href = firstTerm ? ('#/c/' + c.id + '/' + firstTerm.id + '/' + firstWeek) : ('#/c/' + c.id);
+    var href = firstWeekHref(c);
     var figCount = Number(c.diagramCount) || 0;
     var badgeHtml = c.placeholder
       ? '<span class="ed-badge" style="font-size:11px;padding:1px 7px;background:#eef5fc;color:var(--navy-800)">🗓️ ' + esc(c.termBadge || 'Term 2 待开课') + '</span>'
@@ -42,10 +45,9 @@
     '</a>';
   }
 
-  async function renderHome(app) {
-    const pageHash=location.hash;
+  async function renderHome(app,page) {
     var idx = await window.LioraStore.loadIndex();
-    if (location.hash!==pageHash) return;
+    if (!page.current()) return;
     var api = window.LioraStudyApi;
     var st = await api.loadStudy();
     var today = todayStr();
@@ -79,6 +81,7 @@
     if (curWeek > 14) curWeek = 0;
     var mainCourses = (idx.courses || []).filter(function (c) { return !c.extra; });
     var prepCourses = mainCourses.filter(function (c) { return !c.placeholder; });
+    if (last?.hash?.startsWith('#/c/') && !idx.courses.some(c=>last.hash.startsWith('#/c/'+c.id+'/'))) last=null;
     var allPreps = st.prepDrafts || {};
     var selectedPrepWeek = {};
     prepCourses.forEach(function (c) {
@@ -109,8 +112,28 @@
       }
     });
 
+    function prepStatus(curKey) {
+      var rec = allPreps[curKey] || null;
+      var sm = rec && rec.summary ? rec.summary : null;
+      var watchCnt = sm ? ((sm.watchRead || 0) + (sm.unsure || 0) + (sm.stuck || 0)) : 0;
+      const finished = sm && (sm.totalRead+sm.totalItems)>0 && sm.doneRead===sm.totalRead &&
+        sm.solved+sm.cleared===sm.totalItems && !watchCnt;
+      var statusBadge = st.unavailable ? '<span class="ed-badge">暂未读取</span>' : !sm
+        ? '<span class="ed-badge" style="font-size:11px">待预习</span>'
+        : (watchCnt > 0
+          ? '<span class="ed-badge ed-badge-red" style="font-size:11px">🔴 ' + watchCnt + ' 处必盯</span>'
+          : finished ? '<span class="ed-badge ed-badge-green" style="font-size:11px">✓ 已预习</span>' :
+            '<span class="ed-badge">预习中</span>');
+      var parts = curKey.split(':');
+      var targetHref = parts.length === 3 ? ('#/c/' + parts[0] + '/' + parts[1] + '/' + parts[2] + '?mode=prep') : '#/courses';
+      var metaTxt = st.unavailable ? '请在顶栏重试' : sm
+        ? ('已读 ' + (sm.doneRead || 0) + '/' + (sm.totalRead || 0) + ' · 已做 ' + ((sm.solved || 0) + (sm.unsure || 0) + (sm.stuck || 0) + (sm.cleared || 0)) + '/' + (sm.totalItems || 0) + ' 题')
+        : '未开始预习 · 约 20–30 分钟';
+      return {statusBadge,metaTxt,targetHref,label:(finished ? '回顾预习' : sm ? '继续预习' : '开始预习')};
+    }
+
     function draw() {
-      if (location.hash!==pageHash) return;
+      if (!page.current()) return;
       var taskRows = daily.length ? daily.map(function (it, i) {
         if (editingIdx === i) {
           return '<div class="ed-hero-task">' +
@@ -143,6 +166,9 @@
       }).join('') || '<p style="color:var(--muted);font-size:13.5px;margin:0">近期无紧迫考核，按周节奏稳步推进即可。</p>';
 
       app.innerHTML = '<div class="ed-container">' +
+        (prepCourses.length?'<nav class="home-subjects" aria-label="直接进入课程">'+prepCourses.map(c=>
+          '<a href="'+esc(firstWeekHref(c))+'">'+esc(({accounting:'会计',economics:'经济学',mathematics:'数学',computing:'计算机',english:'英语'})[c.id]||c.nameCn)+'</a>'
+        ).join('')+'</nav>':'')+
         '<section class="ed-hero ed-hero-art ed-hero-art-home">' +
           '<div>' +
             '<div class="ed-hero-kicker">UNSW FOUNDATION 2026 · PRIVATE STUDY HALL</div>' +
@@ -153,7 +179,8 @@
               '。选好今天最重要的一件事，直接开始。</p>' +
             '<div class="ed-hero-actions">' +
               (last ? '<a class="ed-btn ed-btn-gold" href="' + esc(last.hash) + '">▶ 继续上次：' + esc(last.title) + '</a>'
-                    : '<a class="ed-btn ed-btn-gold" href="#/c/accounting/term1/1">开始第一周预习 →</a>') +
+                    : prepCourses.length ? '<a class="ed-btn ed-btn-gold" href="'+esc(firstWeekHref(prepCourses[0]))+'">开始第一周预习 →</a>'
+                    : '<a class="ed-btn ed-btn-gold" href="#/courses">课程中心 →</a>') +
               '<a class="ed-btn" style="background:rgba(255,255,255,.14);color:#fff;border-color:rgba(255,255,255,.32)" href="#/handbooks">📚 全科通关手册</a>' +
               ((!window.__CLOUD_BOOT__ || !window.__CLOUD_BOOT__.role || window.__CLOUD_BOOT__.role === 'admin' || (window.__CLOUD_BOOT__.perms && window.__CLOUD_BOOT__.perms.ai) || window.__CLOUD_BOOT__.hasAiPerm)
                 ? '<button type="button" id="edHomeOpenAI" class="ed-btn" style="background:rgba(219,188,115,.22);color:#fff;border-color:rgba(235,208,148,.55)">🤖 打开 AI 伴学</button>'
@@ -183,17 +210,7 @@
           '</div>' +
           '<div class="ed-home-prep-grid">' + prepCourses.map(function (c) {
             var curKey = selectedPrepWeek[c.id] || '';
-            var rec = allPreps[curKey] || null;
-            var sm = rec && rec.summary ? rec.summary : null;
-            var watchCnt = sm ? ((sm.watchRead || 0) + (sm.unsure || 0) + (sm.stuck || 0)) : 0;
-            const finished = sm && (sm.totalRead+sm.totalItems)>0 && sm.doneRead===sm.totalRead &&
-              sm.solved+sm.cleared===sm.totalItems && !watchCnt;
-            var statusBadge = st.unavailable ? '<span class="ed-badge">暂未读取</span>' : !sm
-              ? '<span class="ed-badge" style="font-size:11px">待预习</span>'
-              : (watchCnt > 0
-                ? '<span class="ed-badge ed-badge-red" style="font-size:11px">🔴 ' + watchCnt + ' 处必盯</span>'
-                : finished ? '<span class="ed-badge ed-badge-green" style="font-size:11px">✓ 已预习</span>' :
-                  '<span class="ed-badge">预习中</span>');
+            const {statusBadge,metaTxt,targetHref,label}=prepStatus(curKey);
             var optsHtml = [];
             (c.terms || []).forEach(function (t) {
               (t.weeks || []).forEach(function (w) {
@@ -202,16 +219,11 @@
                 optsHtml.push('<option value="' + esc(k) + '"' + (k === curKey ? ' selected' : '') + '>' + esc(lbl) + '</option>');
               });
             });
-            var parts = curKey.split(':');
-            var targetHref = parts.length === 3 ? ('#/c/' + parts[0] + '/' + parts[1] + '/' + parts[2] + '?mode=prep') : ('#/c/' + c.id);
-            var metaTxt = st.unavailable ? '请在顶栏重试' : sm
-              ? ('已读 ' + (sm.doneRead || 0) + '/' + (sm.totalRead || 0) + ' · 已做 ' + ((sm.solved || 0) + (sm.unsure || 0) + (sm.stuck || 0) + (sm.cleared || 0)) + '/' + (sm.totalItems || 0) + ' 题')
-              : '未开始预习 · 约 20–30 分钟';
             return '<div class="ed-home-prep-item">' +
               '<div class="ed-home-prep-top"><b>' + esc(c.nameCn) + '</b>' + statusBadge + '</div>' +
-              '<select class="ed-home-prep-sel" data-prepsel="' + esc(c.id) + '">' + optsHtml.join('') + '</select>' +
+              '<select class="ed-home-prep-sel" aria-label="'+esc(c.nameCn)+'预习周次" data-prepsel="' + esc(c.id) + '">' + optsHtml.join('') + '</select>' +
               '<div class="ed-home-prep-meta">' + esc(metaTxt) + '</div>' +
-              '<a class="ed-btn ed-btn-sm ed-btn-primary" style="text-align:center;justify-content:center" href="' + esc(targetHref) + '">' + (finished ? '回顾预习' : sm ? '继续预习' : '开始预习') + ' →</a>' +
+              '<a class="ed-btn ed-btn-sm ed-btn-primary" style="text-align:center;justify-content:center" href="' + esc(targetHref) + '">' + label + ' →</a>' +
             '</div>';
           }).join('') + '</div>' +
         '</section>' +
@@ -255,8 +267,14 @@
 
       app.querySelectorAll('[data-prepsel]').forEach(function (sel) {
         sel.addEventListener('change', function () {
-          selectedPrepWeek[sel.getAttribute('data-prepsel')] = sel.value;
-          draw();
+          // Keep the native picker, page position and unfinished task inputs intact.
+          selectedPrepWeek[sel.dataset.prepsel] = sel.value;
+          const card=sel.closest('.ed-home-prep-item'), link=card.querySelector('a');
+          const status=prepStatus(sel.value);
+          card.querySelector('.ed-badge').outerHTML=status.statusBadge;
+          card.querySelector('.ed-home-prep-meta').textContent=status.metaTxt;
+          link.setAttribute('href',status.targetHref);
+          link.textContent=status.label+' →';
         });
       });
 
@@ -338,10 +356,9 @@
     draw();
   }
 
-  async function renderCourses(app) {
-    const pageHash=location.hash;
+  async function renderCourses(app,page) {
     var idx = await window.LioraStore.loadIndex();
-    if (location.hash!==pageHash) return;
+    if (!page.current()) return;
     var mainCourses = (idx.courses || []).filter(function (c) { return !c.extra; });
     const active=mainCourses.filter(c=>!c.placeholder);
     const total=active.reduce((n,c)=>n+window.LioraStore.courseProgress(c).total,0);
@@ -361,10 +378,9 @@
     '</div>';
   }
 
-  async function renderExtra(app) {
-    const pageHash=location.hash;
+  async function renderExtra(app,page) {
     var idx = await window.LioraStore.loadIndex();
-    if (location.hash!==pageHash) return;
+    if (!page.current()) return;
     var extra = (idx.courses || []).find(function (c) { return c.extra; });
     if (!extra) {
       app.innerHTML = '<div class="ed-container"><div class="ed-card">🔒 课外拓展（企业法律与财富管理）需要管理员授权开通。如需阅读，请联系管理员开通对应权限。<br><br><a class="ed-btn ed-btn-sm ed-btn-primary" href="#/">返回首页</a></div></div>';

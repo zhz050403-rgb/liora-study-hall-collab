@@ -478,7 +478,7 @@
     var activeStep = Number(draft.step) || 1;
     if (activeStep < 1 || activeStep > 4) activeStep = 1;
     var activeItemIdx = Math.max(0,bundle.items.findIndex(it => it.id === draft.activeItemId));
-    const requestedQuestion = new URLSearchParams(location.hash.split('?')[1]).get('question');
+    const requestedQuestion = new URLSearchParams((ctx.page?.hash||location.hash).split('?')[1]).get('question');
     const requestedIndex = bundle.items.findIndex(it=>it.id===requestedQuestion);
     if(requestedIndex>=0){activeItemIdx=requestedIndex;activeStep=3;}
     var itemFilter = 'all'; // all | todo | watch
@@ -1318,9 +1318,11 @@
     function destroy() {
       stopTimer();
       window.removeEventListener('liora:sync',onSync);
+      ctx.page?.signal.removeEventListener('abort',destroy);
       window.removeEventListener('hashchange',destroy);
     }
-    window.addEventListener('hashchange',destroy);
+    if (ctx.page) ctx.page.signal.addEventListener('abort',destroy,{once:true});
+    else window.addEventListener('hashchange',destroy);
     return {destroy};
   }
 

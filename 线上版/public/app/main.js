@@ -603,8 +603,8 @@
     });
   }
 
-  async function route() {
-    var hash = location.hash || '#/';
+  async function route(page) {
+    var hash = page.hash;
     if (hash === '#' || hash === '') hash = '#/';
     var app = document.getElementById('app');
     if (!app) return;
@@ -617,10 +617,10 @@
     var parts = cleanHash.replace(/^#\//, '').split('/').filter(Boolean);
     var p0 = parts[0] || '';
     try {
-      if (!p0) await window.LioraViewsHome.renderHome(app);
-      else if (p0 === 'courses') await window.LioraViewsHome.renderCourses(app);
-      else if (p0 === 'extra') await window.LioraViewsHome.renderExtra(app);
-      else if (p0 === 'c' && parts[1]) await window.LioraViewsCourse.renderCourse(app, parts[1], parts[2], parts[3]);
+      if (!p0) await window.LioraViewsHome.renderHome(app,page);
+      else if (p0 === 'courses') await window.LioraViewsHome.renderCourses(app,page);
+      else if (p0 === 'extra') await window.LioraViewsHome.renderExtra(app,page);
+      else if (p0 === 'c' && parts[1]) await window.LioraViewsCourse.renderCourse(app, parts[1], parts[2], parts[3], page);
       else if (p0 === 'reading') await window.LioraViewsReading.renderReadingShelf(app);
       else if (p0 === 'book' && parts[1]) await window.LioraViewsReading.renderBookReader(app, parts[1], parts[2] || 1);
       else if (p0 === 'read' && parts[1]) await window.LioraViewsReading.renderBookReader(app, parts[1], parts[3] || 1);
@@ -632,8 +632,9 @@
       else if (p0 === 'exam-packs') await window.LioraStudyViews.renderExamPacks(app);
       else if (p0 === 'annotations') await window.LioraStudyViews.renderAnnotations(app);
       else if (p0 === 'admin' && window.LioraViewsAdmin) await window.LioraViewsAdmin.renderAdmin(app);
-      else await window.LioraViewsHome.renderHome(app);
+      else await window.LioraViewsHome.renderHome(app,page);
 
+      if (!page.current()) return;
       /* 增强双栏学习室：目录收起 / 拖拽调宽 / 沉浸全屏 */
       if (window.LioraLayout && typeof window.LioraLayout.enhance === 'function') {
         window.LioraLayout.enhance(app);
@@ -643,7 +644,7 @@
         window.LioraHighlighter.refresh();
       }
     } catch (e) {
-      if ((location.hash || '#/') !== hash) return;
+      if (!page.current()) return;
       app.innerHTML = '<div class="ed-container"><div class="ed-card">页面渲染异常：' + esc(e && e.message) + ' · <a href="#/">返回首页</a></div></div>';
     }
   }
@@ -652,8 +653,7 @@
     initRoleAndNav();
     initSearch();
     initDock();
-    window.addEventListener('hashchange', route);
-    route();
+    window.LioraNav.start(route);
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', bootApp);

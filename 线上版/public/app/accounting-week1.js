@@ -77,7 +77,7 @@
       picker.setAttribute('aria-label','选择周次');picker.className='acc-week';
       io.weeks.forEach(row=>picker.add(new Option(row.href===route?row.name.split('　')[0]:row.name,row.href)));
       picker.value=route;
-      picker.onchange=()=>{location.hash=picker.value;};
+      picker.onchange=()=>window.LioraNav.go(picker.value);
       $('unitTitle').before(picker);
     }
     const params = new URLSearchParams((io.resume || location.hash || '').split('?')[1]);
@@ -362,33 +362,14 @@
     return () => {controller.abort(); document.body.classList.remove('show-week-tools');};
   }
 
-  // WebKit 限制短时间内连续更新历史。快速翻页时只保留末次地址，学习位置仍即时入队。
-  let cleanup, cache, addressTimer;
-  const historyTimes = [];
-  function rememberAddress(hash) {
-    clearTimeout(addressTimer);
-    if (location.hash===hash) return;
-    const now=Date.now();
-    while (historyTimes.length && historyTimes[0] < now-10500) historyTimes.shift();
-    if (historyTimes.length>=65) {
-      addressTimer=setTimeout(()=>rememberAddress(hash),Math.max(200,historyTimes[0]+10600-now));
-      return;
-    }
-    try {
-      history.replaceState(null,'',hash);
-      historyTimes.push(now);
-    } catch (error) {
-      if (error.name!=='SecurityError') throw error;
-      addressTimer=setTimeout(()=>rememberAddress(hash),11000);
-    }
-  }
-  async function open(host,course,term,week) {
-    const href=location.hash;
+  let cleanup, cache;
+  async function open(host,course,term,week,page) {
+    const href=page.hash;
     const api=window.LioraStudyApi, store=window.LioraStore, studio=window.LioraPreClassStudio;
     const [pages,st]=await Promise.all([
       course.weekLessons || cache || store.readJSON('/data-chunks/accounting-week1/lessons.json?v=20261213-v35',x=>x?.length===35),api.loadStudy()
     ]);
-    if (location.hash!==href) return;
+    if (!page.current()) return;
     cache=pages;
     const bundle=studio.extractBundle(course,term,week);
     const items=bundle.items;
@@ -400,7 +381,7 @@
     cleanup=mount(host,{pages,week,exercises:items,draft,unavailable:!!st.unavailable},{
       live:true,
       weeks:term.weeks.map(w=>({name:window.LioraOrder.weekLabel(term,w)+'　'+window.LioraOrder.title(w),href:'#/c/accounting/'+term.id+'/'+w.num})),
-      last:active?.id,resume:href===route&&active?last:'',
+      last:active?.id,resume:href===route&&active?last:href,
       image:p=>'/data-chunks/accounting-week1/u'+p.unit+'-'+pad(p.page)+'.jpg?v=20261211-v30',
       save(patch,current) {
         if (patch.items && Object.keys(patch.items).some(id=>items.some(x=>x.id===id))) {
@@ -409,7 +390,8 @@
         api.savePrep(slot,patch,false);
       },
       visit(hash,title) {
-        rememberAddress(hash);
+        if (!page.current()) return;
+        page.position(hash);
         if (st.unavailable) return;
         store.setLastVisit(hash,title);
       },
@@ -420,5 +402,5 @@
       toggleWeek:()=>store.toggleWeekDone('accounting','term1',1)
     });
   }
-  window.LioraWeekOne = {mount,open,close() {clearTimeout(addressTimer);cleanup?.();cleanup=null;}};
+  window.LioraWeekOne = {mount,open,close() {cleanup?.();cleanup=null;}};
 })();

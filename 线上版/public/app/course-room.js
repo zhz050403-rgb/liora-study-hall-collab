@@ -648,7 +648,7 @@
       });
       on(root,'change',e=>{
         const el=e.target;
-        if(el.matches('#r-week,[data-mobile-week]'))location.hash=el.value;
+        if(el.matches('#r-week,[data-mobile-week]'))window.LioraNav.go(el.value);
         if(el.hasAttribute('data-tick'))io.set(slot+':'+el.dataset.tick,el.checked);
       });
       on(root,'keydown',e=>{
@@ -737,16 +737,15 @@
     return {en,zh:week.title,fields,ask:cleanText(problem.q||problem),demo:(week.objectives||[]).slice(0,3).join(' · ')};
   }
   function close(){session++;cleanup?.();cleanup=null;}
-  async function open(host,course,term,week) {
+  async function open(host,course,term,week,page) {
     const token=session,api=window.LioraStudyApi,store=window.LioraStore,cid=course.id;
     const slot=[cid,term.id,week.num].join(':'),route=routeFor(cid,term,week);
-    const hash=location.hash;
+    const hash=page.hash;
     const [study,models]=await Promise.all([api.loadStudy(),cid==='extracurricular'||course.weekModel?null:load(cid)]);
-    if(token!==session||location.hash!==hash)return;
+    if(token!==session||!page.current())return;
     const model=course.weekModel||(models?models[term.id+':'+week.num]:caseModel(week));
     if(!model)throw Error('缺少训练内容');
     const prev=store.getLastVisit()?.hash||'';
-    let timer,latest=0;
     const dispose=mount(host,{course,term,week,model,draft:study.prepDrafts?.[slot],unavailable:study.unavailable},{
       live:true,hash:!hash.includes('?')&&prev.startsWith(route+'?part=')?prev:hash,
       save:delta=>api.savePrep(slot,delta,false),
@@ -755,19 +754,12 @@
       toggleWeek:()=>store.toggleWeekDone(cid,term.id,week.num),
       refresh:()=>window.LioraHighlighter?.refresh(),
       visit(link,title){
-        if(token!==session)return;
-        clearTimeout(timer);
-        const change=()=>{
-          if(token!==session||!host.querySelector('#subject-room'))return;
-          try {history.replaceState(null,'',link);latest=Date.now();}catch { /* Browser throttled history. */ }
-        };
-        if(location.hash!==link){
-          if(Date.now()-latest>380)change();else timer=setTimeout(change,390);
-        }
+        if(token!==session||!page.current())return;
+        page.position(link);
         if(!study.unavailable)store.setLastVisit(link,title);
       }
     });
-    cleanup=()=>{clearTimeout(timer);dispose();};
+    cleanup=dispose;
   }
   window.LioraCourseRoom={mount,compile,caseModel,load,open,close,supports:id=>Object.prototype.hasOwnProperty.call(tracks,id)};
 })();

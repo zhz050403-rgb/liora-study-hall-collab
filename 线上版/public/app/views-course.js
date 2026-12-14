@@ -710,29 +710,61 @@
     };
   }
 
-  async function renderCourse(app, courseId, termId, weekNum) {
-    const startHash=location.hash;
+  // Use the same syllabus order and routes in the reader, studio and loading state.
+  function weekBar(course,tid,num,suffix='') {
+    const term=course?.terms?.find(t=>t.id===tid);
+    if (!term || course.placeholder || !term.weeks.some(w=>w.num===Number(num))) return '';
+    const order=window.LioraOrder, adjacent=findAdjacentWeeks(course,tid,num);
+    const href=(t,n)=>'#/c/'+course.id+'/'+t+'/'+n+suffix;
+    const dest=course.extra?'#/extra':'#/courses';
+    const next=(item,direction,text)=>item?
+      '<a class="week-step" href="'+esc(href(item.termId,item.num))+'" aria-label="'+direction+' · '+esc(order.title(item))+'">'+text+'</a>':
+      '<span class="week-step" aria-disabled="true">'+text+'</span>';
+    const short=({accounting:'会计',mathematics:'数学',economics:'经济学',computing:'计算机',english:'英语'})[course.id]||'专题';
+    const label=course.extra?'M'+num:(tid==='term1x'?'补充':tid==='term2'?'T2':'T1')+' · W'+num;
+    const options=course.terms.map(t=>'<optgroup label="'+esc(order.termText(t))+'">'+t.weeks.map(w=>
+      '<option value="'+esc(href(t.id,w.num))+'"'+(t===term&&w.num===Number(num)?' selected':'')+'>'+
+      esc(order.weekLabel(t,w)+'　'+order.title(w))+'</option>').join('')+'</optgroup>').join('');
+    return '<nav class="course-weekbar" aria-label="切换课程和周次">'+
+      '<a class="week-return" href="'+dest+'">← '+(course.extra?'专题':'课程')+'</a>'+
+      '<label class="week-choice"><span aria-hidden="true">'+esc(short+'　'+label)+' <i></i></span>'+
+      '<select aria-label="切换学期和周次，当前'+esc(short+' '+label)+'">'+options+'</select></label>'+
+      next(adjacent.prev,course.extra?'上个专题':'上一周','‹')+next(adjacent.next,course.extra?'下个专题':'下一周','›')+'</nav>';
+  }
+  function bindWeekBar(app) {
+    const picker=app.querySelector('.course-weekbar select');
+    if (picker) picker.onchange=()=>window.LioraNav.go(picker.value);
+  }
+
+  async function renderCourse(app, courseId, termId, weekNum, page) {
+    const startHash=page.hash;
     const names={accounting:'会计',economics:'经济学',computing:'计算机',english:'英语',mathematics:'数学',extracurricular:'课外拓展'};
     const label=esc(names[courseId]||'课程')+(/^\d+$/.test(weekNum)?' · '+(courseId==='extracurricular'?'M':'W')+weekNum:'');
-    app.innerHTML='<div class="ed-container"><div class="ed-card" role="status">正在打开'+label+'…</div></div>';
+    const options=new URLSearchParams(startHash.split('?')[1]);
+    const suffix=options.get('mode')==='prep'?'?mode=prep':options.get('view')==='classic'?'?view=classic':'';
+    const preview=weekBar(window.LioraStore.courseOutline(courseId),termId,weekNum,suffix);
+    app.innerHTML='<div class="course-opening">'+preview+'<div class="ed-container"><div class="ed-card" role="status">正在打开'+label+
+      '… <a href="'+(courseId==='extracurricular'?'#/extra':'#/courses')+'">返回目录</a></div></div></div>';
+    bindWeekBar(app);
     const loading=app.firstElementChild;
     var course;
     try {
-      course=await window.LioraStore.loadWeek(courseId,termId,weekNum);
+      course=await window.LioraStore.loadWeek(courseId,termId,weekNum,page.signal);
     } catch (e) {
-      if (startHash!==location.hash || app.firstElementChild!==loading) return;
+      if (!page.current() || app.firstElementChild!==loading) return;
       const reason=e.status===401?'登录已过期，重新登录后会回到这一周。':
         e.status===403?'当前账号没有这门课的访问权限。':
         navigator.onLine===false?'设备已离线。请在网络恢复后重试。':
         e.status===404?'没有找到这份课程资料，请重试或从课程中心重新选择。':'未完整收到课程资料，请检查网络后重试。';
       const action=e.status===401?'<a class="ed-btn ed-btn-primary" href="/__login?next='+encodeURIComponent('/'+startHash)+'">重新登录</a>':
         e.status===403?'':'<button type="button" class="ed-btn ed-btn-primary" data-retry-week>重新加载本周</button>';
-      app.innerHTML='<div class="ed-container"><section class="ed-card" role="alert"><h2>'+label+'</h2><p>'+reason+'</p>'+
+      app.innerHTML=(e.status===401||e.status===403?'':preview)+'<div class="ed-container"><section class="ed-card" role="alert"><h2>'+label+'</h2><p>'+reason+'</p>'+
         action+' <a class="ed-btn" href="#/courses">返回课程中心</a></section></div>';
-      app.querySelector('[data-retry-week]')?.addEventListener('click',()=>window.dispatchEvent(new Event('hashchange')),{once:true});
+      bindWeekBar(app);
+      app.querySelector('[data-retry-week]')?.addEventListener('click',window.LioraNav.retry,{once:true});
       return;
     }
-    if (startHash!==location.hash || app.firstElementChild!==loading) return;
+    if (!page.current() || app.firstElementChild!==loading) return;
     var terms = course.terms || [];
     var term = termId ? terms.find(function (t) { return t.id === termId; }) : terms[0];
     var weeks = term?.weeks || [];
@@ -755,23 +787,29 @@
     }
     var route = '#/c/' + course.id + '/' + term.id + '/' + week.num;
     const isSample = route === '#/c/accounting/term1/1';
-    const options = new URLSearchParams(location.hash.split('?')[1]);
+    function readerBar() {
+      if (!page.current()) return;
+      app.insertAdjacentHTML('afterbegin',weekBar(course,term.id,week.num));
+      bindWeekBar(app);
+    }
     if (isSample && options.get('mode') !== 'prep' && options.get('view') !== 'classic' && window.LioraWeekOne) {
       try {
-        await window.LioraWeekOne.open(app,course,term,week);
+        await window.LioraWeekOne.open(app,course,term,week,page);
+        readerBar();
         return;
       } catch {
-        if (startHash!==location.hash) return;
+        if (!page.current()) return;
         window.LioraStudyApi.toast('跟课页暂时未打开，已切回原版精读');
       }
     }
     const hasRoom = !isSample && window.LioraCourseRoom?.supports(course.id);
     if (hasRoom && options.get('mode') !== 'prep' && options.get('view') !== 'classic') {
       try {
-        await window.LioraCourseRoom.open(app,course,term,week);
+        await window.LioraCourseRoom.open(app,course,term,week,page);
+        readerBar();
         return;
       } catch {
-        if (startHash !== location.hash) return;
+        if (!page.current()) return;
         window.LioraCourseRoom.close();
         window.LioraStudyApi.toast('跟课页暂时未打开，已切回原版精读');
       }
@@ -780,7 +818,7 @@
     const order=window.LioraOrder;
     const classLink=route+(isSample?'?lesson=class':'?part=read&item=sec-0');
     const switcher=hasReader?'<div class="week-switch"><a href="'+classLink+'">进入本周讲义 →</a></div>':'';
-    function enterClass(){ location.hash=classLink; }
+    function enterClass(){ window.LioraNav.go(classLink); }
     function remember() {
       window.LioraStore.setLastVisit(route + (prepMode ? '?mode=prep' : hasReader ? '?view=classic' : ''), (course.nameCn || course.id) + ' · ' + (week.title || 'Week ' + week.num));
     }
@@ -798,10 +836,11 @@
     } catch (e) {}
     var api = window.LioraStudyApi;
     var st = await api.loadStudy();
-    if (startHash!==location.hash) return;
+    if (!page.current()) return;
     var adj = findAdjacentWeeks(course, term.id, week.num);
 
     function draw() {
+      if (!page.current()) return;
       remember();
       if (activePrepInst && typeof activePrepInst.destroy === 'function') {
         activePrepInst.destroy();
@@ -833,13 +872,9 @@
         '</button>';
       }).join('');
 
-      const mobileWeek='<label class="ed-week-mobile">选课 <select aria-label="切换学期和周次">'+terms.map(t=>
-        '<optgroup label="'+esc(order.termText(t))+'">'+t.weeks.map(w=>
-          '<option value="#/c/'+esc(course.id)+'/'+esc(t.id)+'/'+w.num+(prepMode?'?mode=prep':'?view=classic')+'" '+
-          (t===term&&w===week?'selected':'')+'>'+esc(order.termText(t)+' · '+order.weekLabel(t,w)+'　'+order.title(w))+'</option>').join('')+'</optgroup>').join('')+'</select></label>';
+      const mobileWeek=weekBar(course,term.id,week.num,prepMode?'?mode=prep':'?view=classic');
       function connectWeeks(){
-        const select=app.querySelector('.ed-week-mobile select');
-        if(select)select.onchange=()=>{location.hash=select.value;};
+        bindWeekBar(app);
         const current=app.querySelector('.ed-week-btn.active'),box=current?.closest('.ed-sidebar');
         if(current&&box){
           current.setAttribute('aria-current','page');
@@ -873,8 +908,7 @@
         connectWeeks();
         app.querySelectorAll('[data-goto]').forEach(function (b) {
           b.addEventListener('click', function () {
-            if (b.getAttribute('data-goto')===location.hash) return;
-            location.hash = b.getAttribute('data-goto');
+            window.LioraNav.go(b.getAttribute('data-goto'));
           });
         });
         // The end action opens the current week, without changing its completion state.
@@ -888,6 +922,7 @@
           draw();
         });
         activePrepInst = window.LioraPreClassStudio.render(document.getElementById('edPrepStudioMount'), {
+          page: page,
           course: course,
           term: term,
           week: week,
@@ -1114,11 +1149,11 @@
       ['edTogglePrepBtn', 'edStepPrepBtn'].forEach(function (bid) {
         var el = document.getElementById(bid);
         if (el) el.addEventListener('click', function () {
-          location.hash=route+'?mode=prep';
+          window.LioraNav.go(route+'?mode=prep');
         });
       });
       app.querySelectorAll('[data-goto]').forEach(function (b) {
-        b.addEventListener('click', function () { location.hash = b.getAttribute('data-goto'); });
+        b.addEventListener('click', function () { window.LioraNav.go(b.getAttribute('data-goto')); });
       });
       app.querySelectorAll('[data-nm]').forEach(function (b) {
         b.addEventListener('click', function () { noteMode = b.getAttribute('data-nm'); draw(); });
@@ -1689,7 +1724,7 @@
         if (clrBtn) clrBtn.addEventListener('click', function () { inp.value = ''; clearHits(); updateMapFilter(''); inp.focus(); });
 
         /* 若从顶部全站搜索带 ?q=... 跳转过来，自动填入并滚动高亮直达！ */
-        var urlQ = new URLSearchParams(location.hash.split('?')[1] || '').get('q');
+        var urlQ = new URLSearchParams(startHash.split('?')[1] || '').get('q');
         if (urlQ && !inp.dataset.autoRan) {
           inp.dataset.autoRan = '1';
           inp.value = urlQ;

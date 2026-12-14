@@ -105,11 +105,16 @@
   // No persistent course cache across account changes. Only share concurrent requests.
   const inflight = new Map(), recentWeeks = new Map();
   const denied = e => e.status===401 || e.status===403;
-  function readJSON(path, validate, attempts=2) {
-    if (inflight.has(path)) return inflight.get(path);
+  function readJSON(path, validate, attempts=2, owner) {
+    // A route owns its week request. Other callers share long-lived reads
+    // (index/search/review) that must not be cancelled when switching weeks.
+    if (!owner && inflight.has(path)) return inflight.get(path);
     const run=async()=>{
       for (let attempt=1; ; attempt++) {
+        if (owner?.aborted) throw new DOMException('已离开本周','AbortError');
         const controller=new AbortController();
+        const cancel=()=>controller.abort();
+        owner?.addEventListener('abort',cancel,{once:true});
         const timer=setTimeout(()=>controller.abort(),12000);
         try {
           const r=await fetch(path,{credentials:'same-origin',cache:attempt>1?'reload':'default',signal:controller.signal});
@@ -119,11 +124,12 @@
           if (!validate(data)) throw Error('课程内容不完整');
           return data;
         } catch (error) {
-          if (denied(error) || error.status===404 || attempt>=attempts || navigator.onLine===false) throw error;
-        } finally { clearTimeout(timer); }
+          if (owner?.aborted || denied(error) || error.status===404 || attempt>=attempts || navigator.onLine===false) throw error;
+        } finally { clearTimeout(timer); owner?.removeEventListener('abort',cancel); }
         await new Promise(ok=>setTimeout(ok,400));
       }
     };
+    if (owner) return run();
     const pending=run().finally(()=>inflight.delete(path));
     inflight.set(path,pending);
     return pending;
@@ -135,16 +141,16 @@
     chunks.index=idx;
     return idx;
   }
-  async function loadWeek(id,term,num) {
+  async function loadWeek(id,term,num,signal) {
     if (!boot.weekPacks || !['accounting','mathematics','economics','computing','english'].includes(id) ||
-        !/^term[12]x?$/.test(term) || !/^\d+$/.test(num)) return loadCourse(id);
+        !/^term[12]x?$/.test(term) || !/^\d+$/.test(num)) return loadCourse(id,2,signal);
     const key=id+'/'+term+'-'+Number(num);
     if (recentWeeks.has(key)) return recentWeeks.get(key);
     try {
       const pack=await readJSON('/data-chunks/weeks/'+key+'.json?v=20261213-v35',data=>
         data?.course?.id===id && data.term===term && data.week?.num===Number(num) &&
         data.course.terms?.find(t=>t.id===term)?.weeks?.some(w=>w.num===Number(num)) &&
-        (key==='accounting/term1-1'?data.lessons?.length===35:!!data.model?.en));
+        (key==='accounting/term1-1'?data.lessons?.length===35:!!data.model?.en),2,signal);
       // Navigation uses all titles, but only this week has a lesson body. Keep it
       // separate from loadCourse() so the flashcard and review views stay complete.
       const course=orderCourse(pack.course);
@@ -157,15 +163,15 @@
       recentWeeks.set(key,course);
       return course;
     } catch (e) {
-      if (denied(e) || navigator.onLine===false) throw e;
-      return loadCourse(id,1);
+      if (signal?.aborted || denied(e) || navigator.onLine===false) throw e;
+      return loadCourse(id,1,signal);
     }
   }
 
-  async function loadCourse(courseId,attempts=2) {
+  async function loadCourse(courseId,attempts=2,signal) {
     if (Object.prototype.hasOwnProperty.call(chunks.courses,courseId)) return chunks.courses[courseId];
     const data=await readJSON('/data-chunks/courses/' + encodeURIComponent(courseId) + '.json?v=20261213-v35',
-      x=>x?.id===courseId && Array.isArray(x.terms),attempts);
+      x=>x?.id===courseId && Array.isArray(x.terms),attempts,signal);
     const course=orderCourse(data);
     // Pre-class and the new reader use the very same excerpts and task IDs.
     if (courseId === 'english' && window.LioraCourseRoom) {
@@ -290,6 +296,10 @@
 
   window.LioraStore = {
     loadIndex, loadWeek, readJSON,
+    courseOutline(id) {
+      return chunks.index?.courses.find(c=>c.id===id) || chunks.courses[id] ||
+        Array.from(recentWeeks.values()).find(c=>c.id===id);
+    },
     loadCourse: loadCourse,
     loadBook: loadBook,
     isWeekDone: isWeekDone,
