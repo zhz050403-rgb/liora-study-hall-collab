@@ -1,4 +1,8 @@
-# 课程笔记验收
+# 学习小屋线上版
+
+[正式站](https://study.jiaweidong.com/) 使用 Cloudflare Workers。请先查看[当前交接指南](../HANDOFF-CURRENT.md)与[版本标识](https://study.jiaweidong.com/__health)。追加每周精选长文请使用[长文发布入口](WEEKLY-READS.md)，不需要更新整站。
+
+## 课程笔记验收
 
 在本目录执行 `npm test`。它运行服务端既有回归和笔记结构回归，检查入口脚本解析、图文笔记判定、搜索实体解码路径、数据缓存规则和重复路由。执行 `node checks/notes-regression.cjs` 可输出最新清单，与 `checks/notes-inventory.json` 比对。清单的 SHA-256 对应每页优先展示的笔记字段。只有经过内容验收且指纹未变的页面可以跳过逐页复核。布局或渲染代码变化后应重新抽测实际页面。
 
@@ -6,7 +10,9 @@
 
 Economics 2026 附件在数据重建后从本目录执行 `python checks/sync-economics-attachments.py` 恢复，随后运行 `npm test`。脚本使用工作区内 2026 O2 原始课程目录，按网站现行周次映射连接 PDF，重复运行可验证输出稳定。
 
-## 板块独立更新
+## 旧版板块独立更新（仅作历史记录）
+
+以下 WorkBuddy 和 Node 板块编辑流程已停用。
 
 首次在原 WorkBuddy 应用更新发布后，用主人账号访问 `/board-editor.html`。管理页从 `public/board-catalog.js` 读取板块列表，共 19 个独立板块。五门课程按周，八本书按章，课外拓展按模块。备考题库、备考排期、复习计划、学科学习档案和英语素材库也各有版本。管理页只显示当前条目支持修改的字段，并只提交变化的字段。
 

@@ -17,6 +17,17 @@
     var prefix = inSubdir ? '../' : '';
 
     if (nav) {
+      const daily = nav.querySelector('a[href$="daily-brief.html"]');
+      if (daily && (isAdmin || perms.reading !== false)) {
+        const weekly = document.createElement('a');
+        weekly.href = prefix + 'weekly-reads.html';
+        weekly.textContent = '每周长文';
+        if (/\/weekly-reads(?:\.html)?$/.test(location.pathname)) {
+          weekly.className = 'active';
+          weekly.setAttribute('aria-current','page');
+        }
+        daily.after(weekly);
+      }
       if (!isAdmin) {
         if (perms.extra !== true) {
           var ex = nav.querySelector('a[data-nav="extra"]');

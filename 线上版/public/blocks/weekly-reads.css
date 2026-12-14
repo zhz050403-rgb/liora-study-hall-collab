@@ -1,0 +1,75 @@
+body {background:#f6f6f2}
+#readProgress {height:2px;background:#a57a35;transform:scaleX(0);transform-origin:left}
+.wr {--green:#225954;--line:#d9e1dc;--muted:#546b71;--size:18px;--paper:#fffefa;color:var(--navy-900);max-width:1170px;padding:0 30px 72px;margin:auto}
+.wr [hidden] {display:none!important}
+.wr a {color:var(--green);text-underline-offset:4px}
+.wr .mast,.wr .row,.wr .controls {display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px}
+.wr .controls {justify-content:flex-start;gap:10px;font-size:14px}
+.wr .mast {padding:37px 0 24px;border-bottom:1px solid #c6cfc9;margin-bottom:23px;align-items:end}
+.wr .mast a+a {border-left:1px solid #bcc9c1;padding-left:12px}
+.wr .kicker,.wr .date {font:600 12px/1.45 Georgia,serif;letter-spacing:.16em;color:#8b6120;text-transform:uppercase}
+.wr .kicker::before {content:"";display:inline-block;width:28px;height:2px;background:#b88a46;vertical-align:middle;margin:0 10px 3px 0}
+.wr h1,.wr h2,.wr h3 {font-family:var(--serif);line-height:1.37;margin:0;color:var(--navy-900)}
+.wr h1 {font-size:32px;letter-spacing:.03em;margin-top:5px}
+.wr h2 {font-size:21px}
+.wr button,.wr input,.wr textarea {font:inherit;box-sizing:border-box;border:1px solid #cdd9d3;background:white;color:inherit;border-radius:7px;padding:9px 12px}
+.wr button {font-size:14px;line-height:1.35;cursor:pointer}
+.wr button:hover {border-color:var(--green);background:#f0f5f1;color:var(--green)}
+.wr button:disabled {opacity:.55;cursor:default}
+.wr button.primary,#compose {background:var(--green);color:#fff;border-color:var(--green);padding-inline:18px}
+.wr button.primary:hover,#compose:hover {background:#133e39}
+.wr :is(button,input,textarea,a):focus-visible {outline:2px solid #b98023;outline-offset:3px}
+.wr .layout {display:grid;grid-template-columns:245px minmax(0,1fr);align-items:start;gap:25px}
+.wr .layout:has(#shelf[hidden]),.wr .layout.focus {display:block}
+.wr .focus #shelf {display:none}
+.wr .focus #desk,#editor {max-width:865px;margin:auto}
+#shelf {position:sticky;top:105px;padding:13px 2px}
+#shelf h2 {font-size:18px}
+#count,#position,#issues small {font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
+#find {width:100%;font-size:14px;margin:16px 0 12px}
+#issues {max-height:calc(100dvh - 270px);overflow:auto;scrollbar-width:thin}
+#issues a {display:block;padding:13px 12px;border-block-end:1px solid var(--line);border-inline-start:3px solid transparent;color:var(--navy-900);font-size:15px;font-weight:600;line-height:1.6;text-decoration:none;overflow-wrap:anywhere}
+#issues a:hover {background:#fffefa}
+#issues a[aria-current] {background:#e3eee8;border-inline-start-color:var(--green);color:#153e39}
+#issues small {display:block;font-weight:500;margin-bottom:4px}
+.wr .sheet {background:var(--paper);border:1px solid #dfe2d8;box-shadow:0 8px 30px #36463507;border-radius:12px;padding:25px clamp(28px,5vw,72px) 68px}
+#readingTools {padding:0 0 14px;border-bottom:1px solid #e3e4dc;gap:6px}
+#readingTools button {background:transparent;border-color:transparent;padding:4px 7px;font-size:13px;color:var(--green)}
+#readingTools button:hover,#readingTools button[aria-pressed=true] {background:#e3eee8}
+#desk {scroll-margin:120px}
+#paper {outline:0;scroll-margin:135px}
+.wr .copy {font-size:var(--size);line-height:1.98;overflow-wrap:anywhere;color:#24384a}
+.wr .copy h2 {font-size:1.95em;line-height:1.42;margin-top:.42em;text-wrap:pretty}
+.wr .copy h3 {font-size:1.28em;margin:1.6em 0 .6em}
+.wr .copy h4 {margin:1em 0 .5em}
+.wr .copy p {margin:.85em 0;white-space:pre-wrap}
+.wr .copy .date {margin-top:32px}
+.wr .copy .en {font:italic 1.17em/1.45 Georgia,serif;color:#566d73;margin:.32em 0 .7em}
+.wr .copy .by {font-size:14px;color:var(--muted);margin:15px 0 26px}
+.wr .copy .lead,.wr .copy blockquote {background:#eff5ef;color:#254f49;padding:.9em 1.2em;border-left:3px solid #719589;margin:1.35em 0;font-size:.95em;line-height:1.85}
+.wr .copy .end {margin-top:36px;border-top:1px solid var(--line);padding-top:20px;font-size:15px}
+.wr .empty {text-align:center;padding:50px 10px 34px;font-size:16px}
+.wr .empty h2 {font-size:24px}
+.wr .empty p {font-size:15px;color:var(--muted);margin:10px 0 16px}
+.wr .empty svg {max-width:100%;height:auto}
+.wr #notice,#editorMessage,#connection,#audience {color:#665020;font-size:14px;line-height:1.7}
+.wr #notice {padding:12px 18px;background:#fcf3de;border-radius:7px}
+.wr #notice button {margin-left:12px}
+#editor {padding-bottom:38px}
+#editor fieldset {border:0;min-width:0;padding:0;margin:18px 0}
+#editor label {display:block;font-size:14px;font-weight:600;margin:10px 0}
+#editor input,#editor textarea {display:block;width:100%;font-size:16px;font-weight:400;line-height:1.7;resize:vertical;margin-top:4px}
+#editor .fields {display:grid;grid-template-columns:3fr 2fr;gap:14px}
+#editor details {padding-top:20px;border-top:1px solid var(--line);font-size:14px;color:var(--muted)}
+#editor summary {cursor:pointer}
+@media (max-width:820px) {
+ .wr {padding-inline:15px;--size:17px}
+ .wr .mast {padding:22px 0 16px;margin-bottom:12px}
+ .wr h1 {font-size:27px}
+ .wr .layout,#editor .fields {display:block}
+ .wr .sheet {padding:16px 20px 35px}
+ #shelf {position:static;padding:0 0 12px}
+ #issues {max-height:130px}
+ #find {margin:8px 0}
+ .wr .copy h2 {font-size:1.5em}
+}

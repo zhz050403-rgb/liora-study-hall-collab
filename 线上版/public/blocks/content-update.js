@@ -105,13 +105,13 @@
     '#liora-upd-fab.busy .liora-upd-ico{animation:lioraUpdSpin .9s linear infinite}' +
     '@keyframes lioraUpdSpin{to{transform:rotate(360deg)}}' +
     '@media (prefers-reduced-motion:reduce){#liora-upd-fab.busy .liora-upd-ico{animation:none}}' +
-    '#liora-upd-bar{position:fixed;top:0;left:0;right:0;z-index:9999;display:none;' +
+    '#liora-upd-bar{position:fixed;bottom:calc(18px + env(safe-area-inset-bottom));right:14px;max-width:calc(100vw - 28px);box-sizing:border-box;z-index:9999;display:none;' +
       'align-items:center;justify-content:center;gap:8px;cursor:pointer;text-align:center;' +
-      'padding:calc(10px + env(safe-area-inset-top)) 46px 10px;' +
+      'padding:12px 46px 12px 16px;border-radius:12px;' +
       'background:#0b2545;color:#f2e6c9;font-size:14px;line-height:1.5;' +
       'box-shadow:0 4px 18px rgba(11,37,69,.32);font-family:inherit}' +
     '#liora-upd-bar b{color:#ffd98a;text-decoration:underline;text-underline-offset:3px}' +
-    '#liora-upd-close{position:absolute;right:8px;top:calc(6px + env(safe-area-inset-top));' +
+    '#liora-upd-close{position:absolute;right:8px;top:50%;transform:translateY(-50%);' +
       'width:34px;height:34px;border:0;background:transparent;color:#b8cbe2;font-size:20px;' +
       'line-height:1;cursor:pointer}' +
     '#liora-upd-toast{position:fixed;left:50%;bottom:calc(70px + env(safe-area-inset-bottom));' +
@@ -216,7 +216,7 @@
     }
     b.setAttribute('data-sig', sig);
     b.querySelector('.liora-upd-bar-text').innerHTML =
-      '✨ ' + label + ' · <b>点此更新</b>（不用重装 App）';
+      label + ' · <b>刷新查看</b>';
     b.style.display = 'flex';
   }
 
@@ -282,6 +282,8 @@
 
   function init() {
     if (!/^https?:$/.test(location.protocol)) return;
+    // Capture static cards before daily-brief.js merges KV, but wait for all script tags.
+    baseSnap.vs = vsOf(document);
     ensureCss();
     buildFab();
     /* 页面刚打开时不打扰；3 秒后建立首次检查 */

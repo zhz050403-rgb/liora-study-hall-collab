@@ -1,0 +1,94 @@
+// Run with node checks/learning/weekly-reads.cjs chrome  (or webkit).
+const assert=require('node:assert/strict');
+const {setup}=require('./harness.cjs');
+const {weeklyFixture}=require('./weekly-fixture.cjs');
+const fs=require('node:fs');
+const path=require('node:path');
+const engine=process.argv[2]||'chrome';
+const api='/__api/weekly-reads';
+const title='为什么读懂一句话，却没读懂整篇文章？';
+const text='## 先找到作者要回答的问题\n\nA shop sells twice as many books this month. Is the business doing better?\n\n书店这个月卖出的书比上月多了一倍。读到这里，先别急着判断生意变好了。试着写下你还需要知道的一个数字。\n\n> Sales volume is only part of the story.\n\n## 把证据放回原句\n\n**销量**告诉我们卖了多少本，但没有说明每本书赚了多少钱。如果书店为了清仓大幅降价，即便多卖了书，毛利也可能下降。\n\n## 试着用英语复述\n\n- The author argues that …\n- The evidence suggests …';
+async function run() {
+ const h=await setup(engine);
+ try {
+  const credentials=await weeklyFixture(h.env,1);
+  await h.add('WeeklyStudent');
+  const p=await h.page();
+  const l=sel=>p.locator(sel).first(),tap=sel=>l(sel).click(),show=sel=>l(sel).waitFor();
+  const nav='#edMainNav a[href="weekly-reads.html"]';
+  const snapshot=async name=>{
+   if (!process.env.WEEKLY_SHOTS) return;
+   const file=path.join(process.env.WEEKLY_SHOTS,engine+'-'+name+'.png');
+   if(!fs.existsSync(file)) await p.screenshot({path:file});
+  };
+  const fits=async()=>assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
+  await h.go(p,'#/');
+  await show(nav);
+  assert.ok(await l(nav).evaluate(x=>x.previousElementSibling.textContent==='每日简报'));
+  await tap(nav);await show('.empty');await fits();
+  assert.equal(await l('#compose').isVisible(),false);
+  await snapshot('empty');
+  await tap('.mast [href="daily-brief.html"]');await show('#dailyBriefMain');
+  await p.waitForFunction(()=>document.querySelectorAll('#liora-upd-fab:not(.busy)').length===1);
+  assert.equal(await p.evaluate(()=>window.LioraUpdate.bannerText()),'');
+  await p.evaluate(()=>window.LioraUpdate.check({fakeRemote:true}));
+  await show('#liora-upd-bar');
+  await tap(nav);await show('.empty');
+  await tap('.mast [href="index.html#/reading"]');
+  await tap('#app a[href="weekly-reads.html"]');await show('.empty');
+  const auth=await h.context.request.post(h.origin+'/__login',{data:credentials,headers:{Origin:h.origin}});
+  assert.equal(auth.status(),200);
+  await p.reload();await tap('#compose');
+  const fill=async (name,value)=>l('#entry [name="'+name+'"]').fill(value);
+  const draft=async (heading,body,day)=>{
+   await fill('edition',day);
+   await fill('title',heading);
+   await fill('body',body);
+   await tap('#entry .primary');await show('#proof h2');
+   assert.equal(await l('#proof h2').textContent(),heading);
+  };
+  await draft('如何看懂一段论证？','Observe <img src=x onerror=alert(1)> as text.','2026-12-01');
+  assert.equal(await p.locator('#proof img').count(),0);
+  assert.equal([...h.map.keys()].filter(k=>k.startsWith('weekly_reads')).length,0);
+  await tap('#revise');
+  await draft('从一个问题读起','## 小练习\n\nTry asking why.\n\n试着问一句为什么。','2026-12-01');
+  await tap('#send');await show('#paper h2');
+  assert.equal(await l('#paper h2').textContent(),'从一个问题读起');
+  await tap('#compose');
+  await draft('图表里的两种变化','What changed?\n\n观察数量与价格。','2026-12-08');
+  await tap('#send');await show('#paper h2');
+  await tap('#compose');
+  await fill('titleEn','Reading Beyond the Sentence');
+  await fill('source','学习小屋 · 本地示例');
+  await fill('intro','用书店的一个例子，练习区分作者的观点、证据和隐含条件。');
+  await draft(title,text,'2026-12-14');
+  await p.route('**'+api+'/publish',r=>r.fulfill({status:503,json:{ok:false,error:'暂时无法发布'}}),{times:1});
+  await tap('#send');await p.waitForFunction(()=>document.querySelector('#editorMessage').textContent.includes('暂时'));
+  assert.equal(await l('#entry [name=body]').inputValue(),text);
+  await tap('#send');await show('#paper strong');
+  assert.equal(await l('#paper strong').textContent(),'销量');
+  await show('#issues a:nth-child(3)');
+  const link=p.url();
+  await h.login('WeeklyStudent');
+  await p.reload();assert.equal(p.url(),link);await show('#paper strong');await fits();
+  assert.equal(await l('#compose').isVisible(),false);
+  assert.equal(await l('#paper h2').textContent(),title);
+  await snapshot('reader');
+  await l('#find').fill('图表');
+  assert.equal(await p.locator('#issues a').count(),1);
+  await tap('#issues a');await p.waitForFunction(()=>document.querySelector('#paper h2')?.textContent==='图表里的两种变化');
+  await p.goBack();await show('#paper strong');
+  await tap('#larger');await tap('#focus');
+  assert.equal(await l('#shelf').isVisible(),false);
+  await tap('#focus');await l('#find').fill('');
+  for (const width of [1024,1280,1440]) {await p.setViewportSize({width,height:840});await fits();}
+  await p.route('**'+api,r=>r.fulfill({status:503,json:{ok:false,error:'读取失败'}}),{times:1});
+  await p.goto(h.origin+'/weekly-reads');await tap('#notice button');await show('#paper strong');
+  assert.equal(await l('#paper h2').textContent(),title);
+  assert.deepEqual(h.errors,[]);
+  assert.equal([...h.map.keys()].filter(k=>k.startsWith('weekly_reads:')).length,3);
+  assert.equal(h.map.has('daily_brief:items'),false);
+  console.log('PASS weekly reader, nav, preview, publish, retry, archive and reader sign-in',engine);
+ } finally {await h.finish();}
+}
+run().catch(e=>{console.error(e);process.exitCode=1});

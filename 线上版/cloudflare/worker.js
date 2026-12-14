@@ -1113,6 +1113,10 @@ async function handleAdminApi(req, url, env, sess) {
   }
   const p = url.pathname;
 
+  if (p === '/__api/admin/weekly-publisher') {
+    return weeklyPublisher(req, env.STUDY_KV).catch(weeklyUnavailable);
+  }
+
   // Admin AI channel configuration (stored server-side in KV, never returns raw key)
   if (p === '/__api/admin/ai-config') {
     if (req.method === 'GET') {
@@ -1529,6 +1533,157 @@ function validIsoDate(raw) {
   const d = new Date(s + 'T00:00:00Z');
   return Number.isFinite(+d) && d.toISOString().slice(0, 10) === s ? s : '';
 }
+
+// Weekly essays have a separate, append-only namespace. A single KV put contains
+// both the body and its archive metadata. Never read/modify/write a shared list.
+const WEEKLY_API = '/__api/weekly-reads';
+const WEEKLY_PREFIX = 'weekly_reads:v1:article:';
+const WEEKLY_PUBLISHER = 'weekly_reads:v1:publisher';
+const WEEKLY_ID = /^\d{8}-[a-f0-9]{64}$/;
+const weeklyError = (status, error) => jsonRes({ ok:false, error }, status);
+const weeklyHash = async text => hexFromBuf(await crypto.subtle.digest('SHA-256', enc.encode(text)));
+
+function weeklyAdminOrigin(req) {
+  return isSameOriginMutation(req) && req.headers.get('origin') === new URL(req.url).origin;
+}
+
+// The publisher sends its SHA-256 fingerprint. The secret stays on its machine.
+async function weeklyPublisher(req, kv) {
+  if (req.method === 'GET') return jsonRes({ok:true, configured:!!(await kv.get(WEEKLY_PUBLISHER))});
+  if (req.method !== 'POST') return weeklyError(405, '不支持此操作');
+  if (!weeklyAdminOrigin(req)) return weeklyError(403, '请在本站设置');
+  const input = await weeklyJSON(req, 1024);
+  if (input instanceof Response) return input;
+  if (input?.disable === true && Object.keys(input).length === 1) {
+    await kv.delete(WEEKLY_PUBLISHER);
+    return jsonRes({ok:true, configured:false});
+  }
+  if (typeof input?.digest !== 'string' || !/^[0-9a-f]{64}$/.test(input.digest) || Object.keys(input).length !== 1) {
+    return weeklyError(400, '请填写长文发布工具生成的 64 位指纹');
+  }
+  await kv.put(WEEKLY_PUBLISHER, input.digest);
+  return jsonRes({ok:true, configured:true});
+}
+
+async function weeklyJSON(req, limit) {
+  if (!/^application\/json(?:\s*;|$)/i.test(req.headers.get('content-type') || '')) return weeklyError(415,'请以 JSON 提交');
+  const large = () => weeklyError(413,'内容超出大小上限，请缩短后重试');
+  if (Number(req.headers.get('content-length')) > limit) return large();
+  const reader = req.body?.getReader();
+  if (!reader) return weeklyError(400,'缺少请求内容');
+  let size = 0, text = '';
+  try {
+    const decoder = new TextDecoder('utf-8', {fatal:true});
+    for (;;) {
+      const {value,done} = await reader.read();
+      if (done) break;
+      size += value.byteLength;
+      if (size > limit) { await reader.cancel(); return large(); }
+      text += decoder.decode(value, {stream:true});
+    }
+    return JSON.parse(text + decoder.decode());
+  } catch { return weeklyError(400,'请检查 JSON 和文字编码'); }
+}
+
+function weeklyKey(id) {
+  // KV lists keys lexicographically. Invert the date for newest-first pages.
+  return WEEKLY_PREFIX + String(99999999 - Number(id.slice(0,8))).padStart(8,'0') + id.slice(8);
+}
+
+function weeklyArticle(raw) {
+  const limits = {edition:10, title:120, titleEn:160, intro:600, source:140, url:2048, body:100000};
+  if (!record(raw) || Object.keys(raw).some(k=>!Object.hasOwn(limits,k))) return null;
+  const item = {};
+  for (const [name,max] of Object.entries(limits)) {
+    const v = Object.hasOwn(raw,name) ? raw[name] : '';
+    if (typeof v !== 'string' || /[\x00-\x08\x0b\x0c\x0e-\x1f]/.test(v)) return null;
+    const value = v.replace(/\r\n?/g,'\n').trim();
+    if (value.length > max || (name !== 'body' && name !== 'intro' && value.includes('\n'))) return null;
+    item[name] = value;
+  }
+  if (!item.title || !item.body || !validIsoDate(item.edition)) return null;
+  if (item.url) {
+    try {
+      const u = new URL(item.url);
+      if (u.protocol !== 'https:' || !u.hostname || u.username || u.password) return null;
+      item.url = u.href;
+    } catch { return null; }
+  }
+  return item;
+}
+
+async function weeklyPublish(req, env) {
+  if (req.method !== 'POST') return weeklyError(405,'请用 POST 提交长文');
+  const kv = env.STUDY_KV;
+  if (req.headers.has('authorization')) {
+    const token = /^Bearer (wr_[a-f0-9]{64})$/i.exec(req.headers.get('authorization'))?.[1];
+    const expected = token && await kv.get(WEEKLY_PUBLISHER);
+    if (!expected || !timingSafeEqualBytes(enc.encode(expected),enc.encode(await weeklyHash(token)))) {
+      return weeklyError(401,'长文推送凭据无效');
+    }
+  } else {
+    const session = await verifySession(req, env);
+    if (!session) return weeklyError(401,'请先登录');
+    if (session.role !== 'admin' || !weeklyAdminOrigin(req)) return weeklyError(403,'仅限本站管理员发布');
+  }
+  const data = await weeklyJSON(req, 512*1024);
+  if (data instanceof Response) return data;
+  if (!record(data) || Object.keys(data).some(k=>!['article','mode','confirm'].includes(k)) ||
+      (data.mode !== undefined && !['preview','publish'].includes(data.mode))) {
+    return weeklyError(400,'每次只可追加一篇长文');
+  }
+  const article = weeklyArticle(data.article);
+  if (!article) return weeklyError(400,'请检查日期、标题、正文、可选字段长度和 HTTPS 原文地址');
+  const id = article.edition.replaceAll('-','') + '-' + await weeklyHash(JSON.stringify(article));
+  const {edition,title,titleEn} = article;
+  const metadata = {edition,title,titleEn};
+  if (enc.encode(JSON.stringify(metadata)).length > 1024) return weeklyError(400,'请缩短中英文标题');
+  const key = weeklyKey(id);
+  const result = {id, ...article};
+  const serialized = JSON.stringify(result);
+  const existing = await kv.get(key);
+  if (existing !== null && existing !== serialized) return weeklyError(409,'存档校验异常，原文已保留');
+  if (data.mode !== 'publish') {
+    return jsonRes({ok:true, mode:'preview', id, exists:existing!==null, article:result});
+  }
+  if (data.confirm !== id) return weeklyError(409,'长文内容未确认或已变化，请重新预览');
+  // Concurrent retries have identical bytes, even when sent to different locations.
+  if (existing === null) await kv.put(key, serialized, {metadata});
+  return jsonRes({ok:true, mode:'publish', id, added:existing===null, path:'/weekly-reads.html#'+id},existing===null ? 201 : 200);
+}
+
+async function weeklyRead(req, url, kv, sess) {
+  if (sess.role !== 'admin' && !sess.perms.reading) return weeklyError(403,'当前账号未开通读书权限');
+  if (req.method !== 'GET') return weeklyError(405,'只支持读取长文');
+  if (url.pathname === WEEKLY_API) {
+    const cursor = url.searchParams.get('cursor') || '';
+    if (cursor.length > 2048) return weeklyError(400,'无效的翻页位置');
+    const result = await kv.list({prefix:WEEKLY_PREFIX, limit:100, ...(cursor ? {cursor} : {})});
+    const items = result.keys.map(({name,metadata})=>{
+      const {edition,title,titleEn} = metadata;
+      const id = edition.replaceAll('-','') + name.slice(WEEKLY_PREFIX.length+8);
+      if (!WEEKLY_ID.test(id) || weeklyKey(id)!==name || !title) throw new Error('Invalid weekly record');
+      return {id,edition,title,titleEn};
+    });
+    if (!result.list_complete && !result.cursor) throw new Error('Incomplete weekly archive');
+    return jsonRes({ok:true,items,cursor:result.list_complete ? '' : result.cursor});
+  }
+  const id = url.pathname.slice(WEEKLY_API.length+1);
+  if (!WEEKLY_ID.test(id)) return weeklyError(404,'没有找到这篇长文');
+  const article = await kv.get(weeklyKey(id),'json');
+  if (!article) return weeklyError(404,'暂时没有找到这篇长文，刚发布的文章请稍后重试');
+  const {id:storedId, ...fields} = article;
+  const checked = weeklyArticle(fields);
+  if (storedId !== id || !checked || await weeklyHash(JSON.stringify(checked)) !== id.slice(9)) {
+    throw new Error('Invalid weekly content');
+  }
+  return jsonRes({ok:true,article:{id,...checked}});
+}
+
+function weeklyUnavailable() {
+  return weeklyError(503,'长文存档暂时不可用，请稍后重试');
+}
+
 
 function normalizeBriefArticle(raw) {
   if (!raw || typeof raw !== 'object') return { error: '每篇简报必须是 JSON 对象' };
@@ -2144,7 +2299,13 @@ export default {
     const isHttps = url.protocol === 'https:';
 
     if (p === '/__health') {
-      return jsonRes({ ok: true, runtime: 'cloudflare-workers', multiUser: true, release: '20261213-v38', ts: Date.now() });
+      return jsonRes({ ok: true, runtime: 'cloudflare-workers', multiUser: true, release: '20261214-v39', weeklyReads: 'append-v1', ts: Date.now() });
+    }
+
+    if (p === WEEKLY_API + '/publish') {
+      const result = weeklyPublish(request, env).catch(weeklyUnavailable);
+      if (request.method === 'POST') ctx?.waitUntil?.(result.then(()=>{}));
+      return result;
     }
 
     if (p === '/__api/daily-brief/publish') {
@@ -2326,6 +2487,10 @@ export default {
       });
     }
 
+    if (p === WEEKLY_API || p.startsWith(WEEKLY_API + '/')) {
+      return weeklyRead(request, url, env.STUDY_KV, sess).catch(weeklyUnavailable);
+    }
+
     if (p === '/__api/daily-brief') {
       const items = await readDailyBriefItems(env);
       return jsonRes({
@@ -2395,6 +2560,7 @@ export default {
       if (!sess.perms.reading && (
         decP.startsWith('/data-chunks/books/') ||
         decP === '/data-chunks/wishlist-books.json' ||
+        decP === '/weekly-reads' || decP === '/weekly-reads.html' ||
         decP === '/reading-data.js' ||
         decP.startsWith('/reading/')
       )) {
@@ -2452,7 +2618,7 @@ export default {
       const remapped = new URL(request.url);
       remapped.pathname = '/english/index.html';
       assetReq = new Request(remapped.toString(), request);
-    } else if (/^\/(daily-brief|bilingual-video|guide|exam-prep|todo|econ-handbook)$/.test(p)) {
+    } else if (/^\/(daily-brief|weekly-reads|bilingual-video|guide|exam-prep|todo|econ-handbook)$/.test(p)) {
       const remapped = new URL(request.url);
       remapped.pathname = p + '.html';
       assetReq = new Request(remapped.toString(), request);

@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>每周精选长文 · Liora 的学习小屋</title>
+  <link rel="icon" href="favicon.ico">
+  <link rel="stylesheet" href="styles/theme.css?v=20261122-v4">
+  <link rel="stylesheet" href="styles/editorial.css?v=20261213-v37">
+  <link rel="stylesheet" href="blocks/weekly-reads.css?v=20261214-v39">
+  <script defer src="app/learning-session.js?v=20261213-v38"></script>
+  <script defer src="app/subpage-header.js?v=20261214-v39"></script>
+  <script defer src="blocks/weekly-reads.js?v=20261214-v39"></script>
+</head>
+<body>
+<header class="ed-header">
+  <div class="ed-header-inner">
+    <a class="ed-brand" href="index.html#/"><span class="ed-crest"><img src="cabin-art/crest-badge-clean.png" alt=""></span>Liora 的学习小屋</a>
+    <nav class="ed-nav" id="edMainNav" aria-label="主导航">
+      <a href="index.html#/">首页</a>
+      <a href="index.html#/courses">课程中心</a>
+      <a href="index.html#/handbooks">全科手册</a>
+      <a href="index.html#/mistakes">错题刷题</a>
+      <a href="index.html#/annotations">高光集</a>
+      <a href="index.html#/reading" data-nav="reading">读书</a>
+      <a href="index.html#/prep">复习计划</a>
+      <a href="index.html#/extra" data-nav="extra">课外拓展</a>
+      <a href="daily-brief.html">每日简报</a>
+      <a href="english/index.html" data-nav="english">英语学习</a>
+      <a href="guide.html">使用指南</a>
+    </nav>
+    <span id="edSyncChip" class="ed-sync-dot"></span>
+  </div>
+  <div id="readProgress" aria-hidden="true"></div>
+</header>
+<main class="wr">
+  <div class="mast">
+    <div><div class="kicker" lang="en">The Weekly Read</div><h1>每周精选长文</h1></div>
+    <div class="controls">
+      <a href="daily-brief.html">每日简报</a><a href="index.html#/reading">读书书架</a>
+      <button id="compose" hidden>＋ 收录长文</button>
+    </div>
+  </div>
+  <p id="notice" role="status" hidden></p>
+  <section id="editor" class="sheet" aria-label="收录长文" hidden>
+    <div class="row"><h2>收录长文</h2><button id="closeEditor">返回阅读</button></div>
+    <form id="entry">
+      <fieldset>
+        <div class="fields">
+          <label>标题<input name="title" required maxlength="120"></label>
+          <label>收录日期<input name="edition" type="date" required></label>
+        </div>
+        <label>英文副标题（选填）<input name="titleEn" lang="en" maxlength="160"></label>
+        <label>导读（选填）<textarea name="intro" rows="2" maxlength="600"></textarea></label>
+        <label>正文<textarea name="body" placeholder="粘贴已获准发布的文章。段落之间留一行，用 ## 标记小标题，用 **文字** 标出重点。" required rows="10" maxlength="100000"></textarea></label>
+        <div class="fields">
+          <label>作者或来源（选填）<input name="source" maxlength="140"></label>
+          <label>原文地址（选填）<input type="url" name="url" placeholder="https://" maxlength="2048"></label>
+        </div>
+        <button type="submit" class="primary">预览排版</button>
+      </fieldset>
+    </form>
+    <section id="review" hidden>
+      <div id="proof" class="copy"></div>
+      <p id="audience">发布后，已开通读书权限的账号均可阅读。存档只可追加，请核对来源、正文和发布授权。</p>
+      <div class="controls"><button id="revise">继续编辑</button><button id="send" class="primary">确认发布</button></div>
+    </section>
+    <p id="editorMessage" role="status"></p>
+    <details id="config">
+      <summary>外部发布工具设置</summary>
+      <p>仅在需要连接外部工具时设置。它只能预览和追加长文，不能修改已有文章。这里仅填写工具生成的 SHA-256 指纹，请勿粘贴密钥。</p>
+      <p id="connection" role="status"></p>
+      <form id="bind">
+        <label>发布工具指纹<input name="digest" autocomplete="off" required pattern="[a-f0-9]{64}" placeholder="64 位小写十六进制指纹"></label>
+        <div class="controls"><button type="submit">保存指纹</button><button id="unbind" type="button" hidden>停用外部发布</button></div>
+      </form>
+    </details>
+  </section>
+  <div id="library" class="layout">
+    <aside id="shelf" aria-label="长文存档" hidden>
+      <div class="row"><h2>长文存档</h2><span id="count"></span></div>
+      <input type="search" id="find" placeholder="搜索标题或日期" aria-label="搜索标题或日期">
+      <nav id="issues" aria-label="全部长文"></nav>
+    </aside>
+    <section id="desk" class="sheet" aria-label="长文阅读区">
+      <div id="readingTools" class="row" hidden>
+        <span id="position"></span>
+        <div class="controls">
+          <button id="smaller" aria-label="缩小字号">A−</button><button id="larger" aria-label="放大字号">A＋</button>
+          <button id="focus" aria-pressed="false">专注阅读</button>
+        </div>
+      </div>
+      <article id="paper" class="copy" tabindex="-1" aria-live="polite">正在打开长文存档…</article>
+    </section>
+  </div>
+  <template id="empty">
+    <div class="empty">
+      <svg viewBox="0 0 224 128" width="224" height="128" fill="none" aria-hidden="true">
+        <circle cx="113" cy="57" r="47" fill="#f8edd5"/><circle cx="113" cy="57" r="36" stroke="#d6ac69"/>
+        <g stroke="#456566" stroke-linejoin="round" stroke-width="1.7">
+          <path d="M5 109h214M31 116h163" opacity=".38"/>
+          <path d="M20 61q43-11 92 12 49-23 92-12v44q-47-13-92 10-45-23-92-10Z" fill="#294b50"/>
+          <path d="M26 56q43-10 86 16 43-26 86-16v44q-43-11-86 11-43-22-86-11Z" fill="#faf3e2"/>
+          <path d="M33 44q44-3 79 26 35-29 79-26v50q-38-5-79 17-41-22-79-17Z" fill="#fffef8"/>
+          <path d="M112 70v41M44 58q29 0 55 17M44 67q29 0 55 16M44 76q29 0 55 15M180 58q-29 0-55 17M180 67q-29 0-55 16M180 76q-29 0-55 15" opacity=".5"/>
+        </g>
+        <path d="M157 48l12-3v36l-6-5-6 8Z" fill="#b67a31"/>
+      </svg>
+      <h2>还没有收录长文</h2>
+      <p>第一篇发布后，会在这里展开。往期文章按收录日期归档。</p>
+      <a href="daily-brief.html">先读每日简报 →</a>
+    </div>
+  </template>
+</main>
+</body>
+</html>

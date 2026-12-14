@@ -53,8 +53,9 @@
           if (extraLink) extraLink.style.display = 'none';
         }
         if (perms.reading === false) {
-          var readLink = nav.querySelector('a[href="#/reading"]');
-          if (readLink) readLink.style.display = 'none';
+          nav.querySelectorAll('a[href="#/reading"],a[href="weekly-reads.html"]').forEach(function (link) {
+            link.style.display = 'none';
+          });
         }
         if (perms.english === false) {
           var engLink = nav.querySelector('a[href="english/index.html"]');

@@ -2,11 +2,13 @@
 
 这是你的私人学习门户，样式仿照大学官网：汇总本学年全部课程，按 Week 1–13 清晰列出每周的**课件文件、学习任务和自动生成的预习笔记**，并提供作业批改解析入口。
 
-## 如何打开
+## 正式站与发布入口
 
-- **正式网址（推荐）**：`https://liora-study-hall.app.workbuddy.host/` —— 手机/电脑都能开，进度存在云端账号。
-- **本地编辑入口（仅维护时用）**：`网站/线上版/public/index.html`。所有 AI 都只改这一处，不要再去改旧的根目录 `网站/index.html`（已于 2026-11-05 退役，移入 `归档/`）。
-- 修改后，在 WorkBuddy 应用点「更新发布」即可上线，用上面的网址核对。
+- [学习小屋](https://study.jiaweidong.com/) 由 Cloudflare Workers 的 `liora-study-hall` 提供服务。[健康检查](https://study.jiaweidong.com/__health) 可查看当前版本与长文接口标识。
+- 开发前先读 [当前交接指南](HANDOFF-CURRENT.md)。前端位于 `线上版/public/`，服务端位于 `线上版/cloudflare/worker.js`。WorkBuddy 的旧网址和发布流程已停用。
+- [每周精选长文](https://study.jiaweidong.com/weekly-reads.html) 允许追加文章。请按[长文接入说明](线上版/WEEKLY-READS.md)预览和确认，无需发布整站。每日简报有独立的存档和定时任务。
+
+以下为早期页面与文件结构说明。涉及部署、账号及数据存储时，请以当前交接指南为准。
 
 ## 页面导览
 

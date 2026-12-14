@@ -1,8 +1,8 @@
-# Liora 的学习小屋 · Codex / WorkBuddy 协作开发规范
+# Liora 的学习小屋 · 协作开发指南
 
-> 这份手册给 **Codex / WorkBuddy / 任何后续接手改代码的 AI 助手** 看，直接发给它就能保证不改坏现有线上版、不丢功能、不泄露密钥。
+[正式站](https://study.jiaweidong.com/) 当前由 Cloudflare Workers 的 `liora-study-hall` 发布。请先核对[交接入口](../HANDOFF-CURRENT.md)及[在线版本](https://study.jiaweidong.com/__health)。WorkBuddy 相关说明仅用于查阅旧流程。
 
----
+**收录《每周精选长文》请直接看[长文接入说明](WEEKLY-READS.md)。** 使用 `POST /__api/weekly-reads/publish`，默认预览。下文的英语素材库和每日简报各有独立用途。
 
 ## 一、给 Codex 上传「每日简报原文」到英语素材库的专属指令
 
@@ -41,6 +41,6 @@
 6. **上线到 Cloudflare 的 2 行标准命令**（在有 Cloudflare 登录态的电脑上进入 `线上版/` 执行）：
    ```bash
    node scripts/build-cf-output.mjs --kv-id 65e3a9a7f93f4a6b8367606804f874da
-   cloudflare deploy --prebuilt
+   cf deploy --prebuilt
    ```
    > 提示：不要动 `线上版/cloudflare/worker.js` 里的 KV key 前缀（`users:registry`、`state:<uid>`、`study:<uid>`），否则会影响已有账号的数据隔离与云端存档。

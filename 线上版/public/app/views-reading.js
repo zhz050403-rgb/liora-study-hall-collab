@@ -50,7 +50,8 @@
       '<div class="ed-hero ed-hero-art ed-hero-art-reading" style="grid-template-columns:1fr;padding:24px 28px">' +
         '<div><div class="ed-hero-kicker">PRIVATE LIBRARY · 个人书房</div>' +
         '<h1>学院书库 · 精读书架</h1>' +
-        '<p style="margin-bottom:0">已完整收录 <b>' + books.length + ' 本经典好书</b>（支持沉浸书页阅读、4 色荧光笔高光与阅读进度同步）；另收纳 ' + wishlist.length + ' 本想读书单。</p></div>' +
+        '<p style="margin-bottom:0">已完整收录 <b>' + books.length + ' 本经典好书</b>（支持沉浸书页阅读、4 色荧光笔高光与阅读进度同步）；另收纳 ' + wishlist.length + ' 本想读书单。</p>' +
+        '<a class="ed-btn ed-btn-sm ed-btn-gold" style="margin-top:14px" href="weekly-reads.html">每周精选长文 ↗</a></div>' +
       '</div>' +
       '<div class="ed-section-head"><h2>已收录可精读书架（' + books.length + ' 本）</h2><span class="sub">点击任意书封直接打开沉浸书页阅读器</span></div>' +
       '<div class="ed-bookshelf">' + shelfCards + '</div>' +
