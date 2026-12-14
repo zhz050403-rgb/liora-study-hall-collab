@@ -736,6 +736,25 @@
     if (picker) picker.onchange=()=>window.LioraNav.go(picker.value);
   }
 
+  function desktopWeeks(app) {
+    const bar=app.querySelector('.course-weekbar');
+    const anchor=app.querySelector('.acc-week,#r-week,.ed-sidebar-title');
+    if (!anchor || !bar) return;
+    // Keep the same term boundaries and outline order as the week picker.
+    const steps=document.createElement('nav');
+    steps.className='desktop-weeks';
+    steps.setAttribute('aria-label','周次导航');
+    const back=bar.querySelector('.week-return').cloneNode(true);
+    steps.append(back);
+    bar.querySelectorAll('.week-step').forEach((source,i)=>{
+      const link=source.cloneNode(true);
+      if (link.hasAttribute('href')) link.title=source.getAttribute('aria-label');
+      link.textContent=back.hash==='#/extra'?(i?'下节 ›':'‹ 上节'):(i?'下周 ›':'‹ 上周');
+      steps.append(link);
+    });
+    anchor.after(steps);
+  }
+
   async function renderCourse(app, courseId, termId, weekNum, page) {
     const startHash=page.hash;
     const names={accounting:'会计',economics:'经济学',computing:'计算机',english:'英语',mathematics:'数学',extracurricular:'课外拓展'};
@@ -791,6 +810,7 @@
       if (!page.current()) return;
       app.insertAdjacentHTML('afterbegin',weekBar(course,term.id,week.num));
       bindWeekBar(app);
+      desktopWeeks(app);
     }
     if (isSample && options.get('mode') !== 'prep' && options.get('view') !== 'classic' && window.LioraWeekOne) {
       try {
@@ -875,6 +895,7 @@
       const mobileWeek=weekBar(course,term.id,week.num,prepMode?'?mode=prep':'?view=classic');
       function connectWeeks(){
         bindWeekBar(app);
+        desktopWeeks(app);
         const current=app.querySelector('.ed-week-btn.active'),box=current?.closest('.ed-sidebar');
         if(current&&box){
           current.setAttribute('aria-current','page');

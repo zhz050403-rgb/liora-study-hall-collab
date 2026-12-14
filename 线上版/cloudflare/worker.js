@@ -536,14 +536,29 @@ const PORTAL_KEY = 'xinnan-portal-state-v1';
 const record = v => !!v && typeof v === 'object' && !Array.isArray(v);
 const validKey = key => typeof key === 'string' && key.length > 0 && key.length < 180 &&
   !['__proto__','prototype','constructor'].includes(key) && !/[\x00-\x1f]/.test(key);
+function validVisit(visit) {
+  return record(visit) && typeof visit.hash === 'string' && /^#\/[^\s<>"']{0,550}$/.test(visit.hash) &&
+    typeof visit.title === 'string' && visit.title.length <= 240 && Number.isFinite(visit.at);
+}
+function visitCourse(visit) {
+  return typeof visit?.hash==='string' && visit.hash.match(/^#\/c\/(accounting|mathematics|computing|economics|english|extracurricular)\/(?:term1x?|term2|modules)\/\d+(?:\?|$)/)?.[1];
+}
+function rememberVisits(progress,items) {
+  for (const item of items) {
+    const cid=visitCourse(item);
+    if (!cid || !validVisit(item)) continue;
+    const byCourse=progress.courseVisits ||= {};
+    if (!byCourse[cid] || byCourse[cid].at<=item.at) byCourse[cid]=item;
+  }
+}
 function validProgress(x) {
-  if (!record(x) || Object.keys(x).some(k => !['weeks','tasks','lastVisit'].includes(k))) return false;
+  if (!record(x) || Object.keys(x).some(k => !['weeks','tasks','lastVisit','courseVisits'].includes(k))) return false;
   for (const name of ['weeks','tasks']) {
     if (name in x && (!record(x[name]) || !Object.entries(x[name]).every(([k,v]) => validKey(k) && typeof v === 'boolean'))) return false;
   }
-  const visit = x.lastVisit;
-  return visit == null || (record(visit) && typeof visit.hash === 'string' && /^#\/[^\s<>"']{0,550}$/.test(visit.hash) &&
-    typeof visit.title === 'string' && visit.title.length <= 240 && Number.isFinite(visit.at));
+  if (x.courseVisits!==undefined && (!record(x.courseVisits) ||
+      !Object.entries(x.courseVisits).every(([cid,v])=>validVisit(v)&&visitCourse(v)===cid))) return false;
+  return x.lastVisit==null || validVisit(x.lastVisit);
 }
 function progressFrom(state) {
   const source = state.data[PORTAL_KEY];
@@ -585,6 +600,9 @@ async function handleProgress(request,env,sess) {
       else delete next[name][key];
     }
   }
+  // Seed the previous course before a legacy lastVisit is replaced. Each
+  // subject has its own clock, so late writes cannot move another course.
+  rememberVisits(next,[next.lastVisit,...Object.values(patch.courseVisits||{}),patch.lastVisit]);
   if (patch.lastVisit && (!next.lastVisit || patch.lastVisit.at >= next.lastVisit.at)) next.lastVisit = patch.lastVisit;
   const obj = {updatedAt:Math.max(Date.now(),cur.updatedAt+1), data:{...cur.data,[PORTAL_KEY]:JSON.stringify(next)}};
   await writeStateKV(env,sess.uid,obj);
@@ -672,6 +690,10 @@ async function restoreSection(env,sess,legacy,body) {
     const a = progressFrom(cur), b = progressFrom(src);
     if (!validProgress(a) || !validProgress(b)) return fail('进度格式无法安全恢复');
     const merged = strategy === 'replace' ? b : {...b,...a,weeks:{...b.weeks,...a.weeks},tasks:{...b.tasks,...a.tasks}};
+    if (strategy==='merge') {
+      if (a.courseVisits||b.courseVisits) merged.courseVisits={...b.courseVisits,...a.courseVisits};
+      rememberVisits(merged,[b.lastVisit,a.lastVisit]);
+    }
     next = {...cur,data:{...cur.data,[PORTAL_KEY]:JSON.stringify(merged)}};
   } else {
     if (!checkedStudy(src) || !checkedStudy(cur)) return fail('学习记录结构或数量无法安全恢复');
@@ -2077,7 +2099,7 @@ export default {
     const isHttps = url.protocol === 'https:';
 
     if (p === '/__health') {
-      return jsonRes({ ok: true, runtime: 'cloudflare-workers', multiUser: true, release: '20261213-v36', ts: Date.now() });
+      return jsonRes({ ok: true, runtime: 'cloudflare-workers', multiUser: true, release: '20261213-v37', ts: Date.now() });
     }
 
     if (p === '/__api/daily-brief/publish') {

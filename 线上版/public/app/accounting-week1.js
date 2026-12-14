@@ -352,7 +352,7 @@
     document.addEventListener('keydown',e=>{
       if ($('doc').open || e.metaKey || e.ctrlKey || e.altKey || e.isComposing) return;
       if (e.key==='Escape') {closeSide();$('q').value='';sidebar();$('q').blur();return;}
-      if (e.target.closest('input,textarea,select,[contenteditable],dialog,.lh-drawer')) return;
+      if (e.defaultPrevented || e.shiftKey || e.target.closest?.('input,textarea,select,[contenteditable],dialog,.lh-drawer')) return;
       if (e.key==='/') {e.preventDefault();openSide();}
       if (!$('side').classList.contains('show') && (e.key==='ArrowLeft'||e.key==='ArrowRight')) go(pages[pages.indexOf(current)+(e.key==='ArrowLeft'?-1:1)]);
     },opts);

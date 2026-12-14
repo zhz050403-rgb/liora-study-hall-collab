@@ -22,7 +22,10 @@
 
   function renderCourseCard(c) {
     var p = window.LioraStore.courseProgress(c);
-    var href = firstWeekHref(c);
+    const resume=window.LioraStore.courseVisit(c);
+    var href = resume?.hash || firstWeekHref(c);
+    const [,,,term,num]=href.split('?')[0].split('/');
+    const termLabel=({term2:'T2',term1x:'补充',term1:'T1'})[term];
     var figCount = Number(c.diagramCount) || 0;
     var badgeHtml = c.placeholder
       ? '<span class="ed-badge" style="font-size:11px;padding:1px 7px;background:#eef5fc;color:var(--navy-800)">🗓️ ' + esc(c.termBadge || 'Term 2 待开课') + '</span>'
@@ -39,6 +42,7 @@
         '</div>' +
         '<div class="ed-course-title">' + esc(c.nameCn) + '</div>' +
         '<div class="ed-course-en">' + esc(c.name) + '</div>' +
+        (resume?'<div class="ed-card-resume">继续上次 · '+esc(termLabel+' W'+num)+' →</div>':'') +
         '<div class="ed-prog-bar"><i style="width:' + (c.placeholder ? 0 : p.pct) + '%"></i></div>' +
         '<div class="ed-prog-meta">' + progMeta + '</div>' +
       '</div>' +
@@ -50,6 +54,20 @@
     if (!page.current()) return;
     var api = window.LioraStudyApi;
     var st = await api.loadStudy();
+    if (!page.current()) return;
+    // Keep the original controls and timer alive across redraws and navigation.
+    const dock=document.getElementById('lh-dock');
+    const desktop=window.matchMedia('(min-width:1001px)');
+    function placeDock() {
+      if (!dock || !page.current()) return;
+      const spot=desktop.matches && app.querySelector('.ed-course-tools');
+      (spot || document.body).append(dock);
+    }
+    desktop.addEventListener('change',placeDock);
+    page.signal.addEventListener('abort',()=>{
+      desktop.removeEventListener('change',placeDock);
+      if (dock && app.contains(dock)) document.body.append(dock);
+    },{once:true});
     var today = todayStr();
 
     var hasSavedToday = !!(st.dailyFocus && st.dailyFocus.day === today && Array.isArray(st.dailyFocus.items));
@@ -62,7 +80,7 @@
         ];
     var editingIdx = -1;
 
-    var now = Date.now();
+    const now=Date.now();
     var dueMistakes = (st.mistakes || []).filter(function (m) { return !m.mastered && (!m.nextReviewAt || m.nextReviewAt <= now); }).length;
     var focusMins = (st.focusSessions || []).filter(function (f) { return f.day === today; }).reduce(function (a, b) { return a + (Number(b.minutes) || 0); }, 0);
     var last = window.LioraStore.getLastVisit();
@@ -84,7 +102,20 @@
     if (last?.hash?.startsWith('#/c/') && !idx.courses.some(c=>last.hash.startsWith('#/c/'+c.id+'/'))) last=null;
     var allPreps = st.prepDrafts || {};
     var selectedPrepWeek = {};
+    const courseLinks=new Map();
     prepCourses.forEach(function (c) {
+      const visit=window.LioraStore.courseVisit(c);
+      const saved=visit?.hash.split('?')[0];
+      for (const t of c.terms) for (const w of t.weeks) {
+        const key=[c.id,t.id,w.num].join(':'), route='#/c/'+c.id+'/'+t.id+'/'+w.num;
+        const match=saved===route;
+        if (match) selectedPrepWeek[c.id]=key;
+        const resume=match && !visit.hash.includes('mode=prep');
+        courseLinks.set(key,{topic:window.LioraOrder.title(w),url:resume?visit.hash:route,
+          link:resume?'继续学习':'进入本周',resume,preview:match&&!resume,
+          short:window.LioraOrder.termText(t).replace('Term ','T')+' · '+window.LioraOrder.weekLabel(t,w).replace(/ /g,'')});
+      }
+      if (selectedPrepWeek[c.id]) return;
       var t0 = (c.terms && c.terms[0]) ? c.terms[0] : null;
       var ws = (t0 && t0.weeks) ? t0.weeks : [];
       var defW = ws.length ? ws[0].num : 1;
@@ -128,8 +159,9 @@
       var targetHref = parts.length === 3 ? ('#/c/' + parts[0] + '/' + parts[1] + '/' + parts[2] + '?mode=prep') : '#/courses';
       var metaTxt = st.unavailable ? '请在顶栏重试' : sm
         ? ('已读 ' + (sm.doneRead || 0) + '/' + (sm.totalRead || 0) + ' · 已做 ' + ((sm.solved || 0) + (sm.unsure || 0) + (sm.stuck || 0) + (sm.cleared || 0)) + '/' + (sm.totalItems || 0) + ' 题')
-        : '未开始预习 · 约 20–30 分钟';
-      return {statusBadge,metaTxt,targetHref,label:(finished ? '回顾预习' : sm ? '继续预习' : '开始预习')};
+        : (courseLinks.get(curKey)?.preview ? '已打开预习 · 等待作答' : '未开始预习 · 约 20–30 分钟');
+      const started=sm || courseLinks.get(curKey)?.preview;
+      return {statusBadge,metaTxt,targetHref,label:finished ? '回顾预习' : started ? '继续预习' : '开始预习'};
     }
 
     function draw() {
@@ -175,7 +207,7 @@
             '<h1>欢迎回到 Liora 的学习小屋</h1>' +
             '<p>' + (curWeek ? '当前推算 <b>Term 1 · Week ' + curWeek + '</b> · ' : '') +
               (st.unavailable ? '暂时无法统计专注时间' : '今日已专注 <b>' + focusMins + ' 分钟</b>') +
-              (st.unavailable ? ' · 学习记录暂未读取' : dueMistakes ? ' · 今日待复习错题 <b>' + dueMistakes + ' 题</b>' : ' · 错题已清零') +
+              (st.unavailable ? ' · 学习记录暂未读取' : dueMistakes ? ' · 今日待复习错题 <b>' + dueMistakes + ' 题</b>' : ' · 今日暂无待复习错题') +
               '。选好今天最重要的一件事，直接开始。</p>' +
             '<div class="ed-hero-actions">' +
               (last ? '<a class="ed-btn ed-btn-gold" href="' + esc(last.hash) + '">▶ 继续上次：' + esc(last.title) + '</a>'
@@ -203,27 +235,31 @@
         '<section class="ed-home-prep-card">' +
           '<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">' +
             '<div>' +
-              '<b style="font-family:var(--serif);font-size:17px;color:var(--navy-900)">课前预习</b>' +
-              '<div style="font-size:12.5px;color:var(--muted);margin-top:2px">选好学期和周次，先读关键词，做课前题，把没弄懂的地方带到课堂。</div>' +
+              '<b style="font-family:var(--serif);font-size:17px;color:var(--navy-900)">选课与预习</b>' +
+              '<div style="font-size:12.5px;color:var(--muted);margin-top:2px">每科保留上次学习的位置。选择周次后，可以先预习，也可以直接进入课程。</div>' +
             '</div>' +
-            '<span class="ed-badge ed-badge-gold">先作答，再看中英解析</span>' +
+            '<div class="ed-course-tools"><span class="ed-badge ed-badge-gold">先作答，再看中英解析</span></div>' +
           '</div>' +
           '<div class="ed-home-prep-grid">' + prepCourses.map(function (c) {
             var curKey = selectedPrepWeek[c.id] || '';
             const {statusBadge,metaTxt,targetHref,label}=prepStatus(curKey);
+            const active=courseLinks.get(curKey);
             var optsHtml = [];
             (c.terms || []).forEach(function (t) {
               (t.weeks || []).forEach(function (w) {
                 var k = c.id + ':' + t.id + ':' + w.num;
                 var lbl = window.LioraOrder.termText(t)+' · '+window.LioraOrder.weekLabel(t,w)+'　'+window.LioraOrder.title(w);
-                optsHtml.push('<option value="' + esc(k) + '"' + (k === curKey ? ' selected' : '') + '>' + esc(lbl) + '</option>');
+                optsHtml.push('<option value="'+esc(k)+'" data-label="'+esc(lbl)+'"'+(k===curKey?' selected':'')+'>'+
+                  esc(k===curKey?active.short:lbl)+'</option>');
               });
             });
             return '<div class="ed-home-prep-item">' +
               '<div class="ed-home-prep-top"><b>' + esc(c.nameCn) + '</b>' + statusBadge + '</div>' +
               '<select class="ed-home-prep-sel" aria-label="'+esc(c.nameCn)+'预习周次" data-prepsel="' + esc(c.id) + '">' + optsHtml.join('') + '</select>' +
+              '<div class="ed-week-topic" title="'+esc(active.topic)+'">'+esc(active.topic)+'</div>'+
               '<div class="ed-home-prep-meta">' + esc(metaTxt) + '</div>' +
-              '<a class="ed-btn ed-btn-sm ed-btn-primary" style="text-align:center;justify-content:center" href="' + esc(targetHref) + '">' + label + ' →</a>' +
+              '<div class="ed-course-actions"><a class="ed-btn ed-btn-sm ed-btn-primary" href="'+esc(targetHref)+'">'+esc(label)+' →</a>'+
+              '<a class="ed-enter-week" data-resume="'+active.resume+'" href="'+esc(active.url)+'">'+esc(active.link)+' →</a></div>'+
             '</div>';
           }).join('') + '</div>' +
         '</section>' +
@@ -259,6 +295,7 @@
         window.LioraSession.stage('daily',{day:today,entries:daily});
       }
 
+      placeDock();
       var openAiBtn = document.getElementById('edHomeOpenAI');
       if (openAiBtn) openAiBtn.addEventListener('click', function () {
         var dockBtn = document.getElementById('lhDockAI');
@@ -275,6 +312,12 @@
           card.querySelector('.ed-home-prep-meta').textContent=status.metaTxt;
           link.setAttribute('href',status.targetHref);
           link.textContent=status.label+' →';
+          const active=courseLinks.get(sel.value),topic=card.querySelector('.ed-week-topic'),enter=card.querySelector('.ed-enter-week');
+          for (const opt of sel.options) opt.textContent=opt.selected?active.short:opt.dataset.label;
+          topic.textContent=topic.title=active.topic;
+          enter.setAttribute('href',active.url);
+          enter.textContent=active.link+' →';
+          enter.dataset.resume=String(active.resume);
         });
       });
 

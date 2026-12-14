@@ -109,3 +109,20 @@ test('malformed stored records fail closed rather than resetting personal data',
   await call(prep,{weekKey,patch:{readNotes:{b:'b'}}},503);
   assert.equal(store.get(k),raw);
 });
+
+test('course visits survive a subject change, older writes, account switches and legacy clients',async()=>{
+  const {call,user}=await fixture();
+  const a={hash:'#/c/accounting/term1/2?part=read&item=sec-1',at:50,title:'A'};
+  const b={hash:'#/c/english/term1/4',at:75,title:'B'};
+  const m={hash:'#/c/mathematics/term2/1?mode=prep',at:65,title:'M'};
+  await call(save,{patch:{lastVisit:a}});
+  await call(save,{patch:{lastVisit:b,courseVisits:{mathematics:m,english:b}}});
+  await call(save,{patch:{lastVisit:{...a,at:10},courseVisits:{english:{...b,at:70}}}});
+  await call(save,{patch:{courseVisits:{computing:a}}},400);
+  await call(save,{patch:{courseVisits:{english:{...b,hash:'#/c/english/term1/4<script>'}}}},400);
+  const state=JSON.parse((await call(save)).data['xinnan-portal-state-v1']);
+  assert.deepEqual(state.lastVisit,b);
+  assert.deepEqual(state.courseVisits,{accounting:a,english:b,mathematics:m});
+  const other=await user('OtherDesktop');
+  assert.deepEqual((await other.call(save)).data,{});
+});

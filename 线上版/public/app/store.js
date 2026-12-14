@@ -10,8 +10,15 @@
   function decode(raw) {
     try { return JSON.parse(raw || 'null'); } catch { return null; }
   }
+  function visitCourse(hash) {
+    return typeof hash==='string' && hash.match(/^#\/c\/(accounting|mathematics|computing|economics|english|extracurricular)\/(?:term1x?|term2|modules)\/\d+(?:\?|$)/)?.[1];
+  }
   function overlay(base,patch) {
     const copy = Object.assign({lastVisit:null},base,patch);
+    const prior=visitCourse(base?.lastVisit?.hash);
+    copy.courseVisits={...base?.courseVisits};
+    if (prior && !copy.courseVisits[prior]) copy.courseVisits[prior]=base.lastVisit;
+    Object.assign(copy.courseVisits,patch.courseVisits);
     for (const name of ['tasks','weeks']) {
       copy[name] = Object.assign({},base?.[name]);
       for (const [k,v] of Object.entries(patch[name] || {})) {
@@ -58,9 +65,20 @@
   function setLastVisit(hash,title) {
     const last = state.lastVisit;
     if (last && last.hash === hash && last.title === title) return;
-    update({lastVisit:{hash:hash,title:String(title || '').slice(0,80),at:Date.now()}});
+    const lastVisit={hash,title:String(title||'').slice(0,80),at:Date.now()};
+    const cid=visitCourse(hash);
+    update(cid?{lastVisit,courseVisits:{[cid]:lastVisit}}:{lastVisit});
   }
   function getLastVisit() { return state.lastVisit; }
+  function courseVisit(course) {
+    if (course.placeholder) return null;
+    const last=state.lastVisit;
+    const saved=last?.hash?.startsWith('#/c/'+course.id+'/')?last:state.courseVisits?.[course.id];
+    if (visitCourse(saved?.hash)!==course.id) return null;
+    const [,,,term,n]=saved.hash.split('?')[0].split('/');
+    const t=course.terms.find(x=>x.id===term);
+    return t?.weeks.some(w=>String(w.num)===n)?saved:null;
+  }
 
 
   function courseProgress(courseMeta) {
@@ -308,7 +326,7 @@
     isTaskDone: isTaskDone,
     toggleTaskDone: toggleTaskDone,
     setLastVisit: setLastVisit,
-    getLastVisit: getLastVisit,
+    getLastVisit: getLastVisit, courseVisit,
     courseProgress: courseProgress,
     searchAll: searchAll
   };

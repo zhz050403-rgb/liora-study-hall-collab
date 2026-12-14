@@ -161,7 +161,7 @@
       put(key,JSON.stringify({value, rev:crypto.randomUUID()}));
     };
     for (const [k,v] of Object.entries(patch)) {
-      if (['weeks','tasks','items','readNotes','readChecks'].includes(k)) {
+      if (['weeks','tasks','courseVisits','items','readNotes','readChecks'].includes(k)) {
         for (const [id,val] of Object.entries(v)) add(k+'/'+id,val);
       } else add(k,v);
     }

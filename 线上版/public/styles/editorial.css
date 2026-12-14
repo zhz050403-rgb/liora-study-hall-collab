@@ -3427,3 +3427,41 @@ body.ed-focus .ed-main-col { max-width: 820px; margin: 0 auto; width: 100%; }
 }
 @media(min-width:861px){.ed-course-shell .course-weekbar {display:none}}
 @media(max-width:360px){.course-weekbar {margin-inline:12px;font-size:13px;grid-template-columns:auto minmax(0,1fr) 44px 44px}}
+
+/* Desktop course navigation, shared by the reader, preview and classic view. */
+.desktop-weeks,.ed-enter-week,.ed-card-resume {display:none}
+.ed-week-topic {color:var(--navy-800);font-size:13px;line-height:1.55;overflow-wrap:anywhere}
+@media(min-width:1001px){
+  .ed-home-prep-grid {grid-template-columns:repeat(5,minmax(0,1fr))}
+  .ed-home-prep-item {gap:8px;min-width:0;padding:13px}
+  .ed-course-tools:has(#lh-dock)>.ed-badge {display:none}
+  .ed-course-tools #lh-dock {position:static;inset:auto;transform:none;box-shadow:none;z-index:auto;padding:4px 6px;border:0}
+  .ed-home-prep-sel {min-width:0;min-height:34px;padding-inline:7px;font-size:13px}
+  .ed-week-topic {min-height:3.1em;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;font-weight:600}
+  .ed-home-prep-meta {margin-top:auto}
+  .ed-course-actions {display:grid;grid-template-columns:1fr 1fr;gap:5px}
+  .ed-course-actions :is(a.ed-btn,.ed-enter-week) {min-width:0;min-height:36px;display:flex;align-items:center;justify-content:center;border-radius:7px;text-decoration:none;font-size:13px;font-weight:600;white-space:nowrap;padding:6px 2px}
+  .ed-course-actions .ed-enter-week {border:1px solid #ccdade;background:#eff4f6;color:#1b405c}
+  .ed-course-actions .ed-enter-week[data-resume=true] {background:#e7f2ed;color:#175b49;border-color:#bad6cb}
+  .ed-course-actions .ed-enter-week:hover {background:#d5e9e2;color:#133f37}
+  .ed-card-resume {display:block;margin:6px 0;color:#1c6657;font-size:13px;font-weight:600}
+  #app .desktop-weeks {display:grid;grid-template-columns:1.2fr 1fr 1fr;align-items:center;column-gap:3px;margin:0 0 10px;color:#21455d}
+  #app .desktop-weeks :is(a,span) {font:600 13px/1.4 -apple-system,"PingFang SC",sans-serif;display:flex;min-height:34px;align-items:center;justify-content:center;text-decoration:none;white-space:nowrap;color:inherit;border-radius:6px}
+  #app .desktop-weeks .week-return {justify-content:flex-start;color:#42637c}
+  #app .desktop-weeks .week-step {background:#e8efef;color:#1a4d53}
+  #app .desktop-weeks [aria-disabled] {background:transparent;color:#94a0a8}
+  #app .desktop-weeks a:hover {background:#d5e7e2;color:#143e35}
+  #app .desktop-weeks a:focus-visible {outline:2px solid #326f69;outline-offset:1px}
+  #app #subject-room:has(.desktop-weeks) .r-back {display:none}
+  #app #week-one .acc-week {margin-bottom:6px}
+  #app #week-one .desktop-weeks {margin-bottom:2px}
+  #app #week-one aside {padding-top:22px}
+  #app #week-one .find {margin-block:12px}
+}
+@media(min-width:1001px) and (max-height:800px) {
+  .ed-hero.ed-hero-art-home {padding:17px 22px}
+  .ed-home-prep-card {margin-top:12px;padding:12px 14px}
+  .ed-home-prep-grid {margin-top:9px;gap:8px}
+  .ed-home-prep-item {gap:6px;padding:10px 11px}
+}
+@media(max-width:1000px){.ed-course-actions .ed-btn {width:100%;justify-content:center}}
