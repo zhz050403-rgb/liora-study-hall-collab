@@ -557,10 +557,10 @@
             '<div class="prep-j-row prep-j-th"><span>借方科目 (Dr Account)</span><span>借方金额</span><span>贷方科目 (Cr Account)</span><span>贷方金额</span><span></span></div>' +
             rows.map(function (r, ri) {
               return '<div class="prep-j-row" data-jrow="' + ri + '">' +
-                '<input class="prep-in" data-jf="drAcct" data-ji="' + ri + '" placeholder="如 Accounts Receivable" value="' + esc(r.drAcct || '') + '">' +
-                '<input class="prep-in prep-in-num" data-jf="drAmt" data-ji="' + ri + '" placeholder="0" value="' + esc(r.drAmt || '') + '">' +
-                '<input class="prep-in" data-jf="crAcct" data-ji="' + ri + '" placeholder="如 Sales Revenue" value="' + esc(r.crAcct || '') + '">' +
-                '<input class="prep-in prep-in-num" data-jf="crAmt" data-ji="' + ri + '" placeholder="0" value="' + esc(r.crAmt || '') + '">' +
+                '<input class="prep-in" data-jf="drAcct" maxlength="80" data-ji="' + ri + '" placeholder="如 Accounts Receivable" value="' + esc(r.drAcct || '') + '">' +
+                '<input class="prep-in prep-in-num" data-jf="drAmt" maxlength="24" data-ji="' + ri + '" placeholder="0" value="' + esc(r.drAmt || '') + '">' +
+                '<input class="prep-in" data-jf="crAcct" maxlength="80" data-ji="' + ri + '" placeholder="如 Sales Revenue" value="' + esc(r.crAcct || '') + '">' +
+                '<input class="prep-in prep-in-num" data-jf="crAmt" maxlength="24" data-ji="' + ri + '" placeholder="0" value="' + esc(r.crAmt || '') + '">' +
                 '<button type="button" class="prep-j-del" data-jdel="' + ri + '" title="删除此行">×</button>' +
               '</div>';
             }).join('') +
@@ -581,15 +581,15 @@
           '<div class="prep-grid-2">' +
             '<div>' +
               '<label class="prep-lbl">① 曲线变动判断（沿线移动 vs 整线平移 + 决定因素）</label>' +
-              '<input class="prep-in" id="prepEcoShift" placeholder="例：Demand shifts RIGHT (non-price determinant: income rises)" value="' + esc(ec.shift || '') + '">' +
+              '<input class="prep-in" id="prepEcoShift" maxlength="300" placeholder="例：Demand shifts RIGHT (non-price determinant: income rises)" value="' + esc(ec.shift || '') + '">' +
             '</div>' +
             '<div>' +
               '<label class="prep-lbl">② 均衡价格与数量变化（Equilibrium P &amp; Q）</label>' +
-              '<input class="prep-in" id="prepEcoEq" placeholder="例：Equilibrium P ↑, Q ↑ (movement UP ALONG Supply)" value="' + esc(ec.eq || '') + '">' +
+              '<input class="prep-in" id="prepEcoEq" maxlength="300" placeholder="例：Equilibrium P ↑, Q ↑ (movement UP ALONG Supply)" value="' + esc(ec.eq || '') + '">' +
             '</div>' +
           '</div>' +
           '<label class="prep-lbl" style="margin-top:8px">③ 完整机制解释 / 简答草稿（先自己用英文或双语写一遍）</label>' +
-          '<textarea class="prep-ta" id="prepEcoReason" rows="4" placeholder="按「定义 → 机制传导（Ceteris paribus）→ 市场结果/局限」写下你的答案…">' + esc(ec.reason || itemDraft.answer || '') + '</textarea>' +
+          '<textarea class="prep-ta" id="prepEcoReason" maxlength="1800" rows="4" placeholder="按「定义 → 机制传导（Ceteris paribus）→ 市场结果/局限」写下你的答案…">' + esc(ec.reason || itemDraft.answer || '') + '</textarea>' +
         '</div>';
       }
 
@@ -602,11 +602,11 @@
             return '<button type="button" class="prep-sym-btn" data-sym="' + esc(s) + '">' + esc(s) + '</button>';
           }).join('') + '</div>' +
           '<label class="prep-lbl">① 已知条件与选用公式 / 定理</label>' +
-          '<input class="prep-in prep-mono" id="prepMathFormula" placeholder="例：dy/dx = ... 或 Present Value PV = ..." value="' + esc(ma.formula || '') + '">' +
+          '<input class="prep-in prep-mono" id="prepMathFormula" maxlength="400" placeholder="例：dy/dx = ... 或 Present Value PV = ..." value="' + esc(ma.formula || '') + '">' +
           '<label class="prep-lbl" style="margin-top:8px">② 推导步骤（先自己算到底，别急着偷看答案！）</label>' +
-          '<textarea class="prep-ta prep-mono" id="prepMathSteps" rows="5" placeholder="Step 1:\nStep 2:\nStep 3:">' + esc(ma.steps || itemDraft.answer || '') + '</textarea>' +
+          '<textarea class="prep-ta prep-mono" id="prepMathSteps" maxlength="2200" rows="5" placeholder="Step 1:\nStep 2:\nStep 3:">' + esc(ma.steps || itemDraft.answer || '') + '</textarea>' +
           '<label class="prep-lbl" style="margin-top:8px">③ 最终答案（Final Answer）</label>' +
-          '<input class="prep-in prep-mono" id="prepMathFinal" placeholder="例：(a) -27   (b) 5" value="' + esc(ma.final || '') + '">' +
+          '<input class="prep-in prep-mono" id="prepMathFinal" maxlength="300" placeholder="例：(a) -27   (b) 5" value="' + esc(ma.final || '') + '">' +
         '</div>';
       }
 
@@ -619,9 +619,9 @@
             return '<button type="button" class="prep-sym-btn prep-mono" data-cfn="' + esc(f) + '">' + esc(f) + '</button>';
           }).join('') + '</div>' +
           '<label class="prep-lbl">① 目标公式 / 语法（检查绝对引用 $ 与参数逗号）</label>' +
-          '<input class="prep-in prep-mono" id="prepCompFormula" placeholder="例：=B2*$F$1 或 =XLOOKUP(A2, $E$2:$E$20, $F$2:$F$20)" value="' + esc(cp.formula || '') + '">' +
+          '<input class="prep-in prep-mono" id="prepCompFormula" maxlength="500" placeholder="例：=B2*$F$1 或 =XLOOKUP(A2, $E$2:$E$20, $F$2:$F$20)" value="' + esc(cp.formula || '') + '">' +
           '<label class="prep-lbl" style="margin-top:8px">② 操作路径 / 原理说明 / 易错点自查</label>' +
-          '<textarea class="prep-ta" id="prepCompSteps" rows="4" placeholder="写下关键步骤、菜单路径或为什么这样写公式…">' + esc(cp.steps || itemDraft.answer || '') + '</textarea>' +
+          '<textarea class="prep-ta" id="prepCompSteps" maxlength="1800" rows="4" placeholder="写下关键步骤、菜单路径或为什么这样写公式…">' + esc(cp.steps || itemDraft.answer || '') + '</textarea>' +
         '</div>';
       }
 
@@ -654,7 +654,7 @@
       return String(promptHtml || '').replace(/<span\b[^>]*class="[^"]*\ben-blank\b[^"]*"[^>]*>[\s\S]*?<\/span>/gi, function () {
         var cur = idx++;
         var val = (Array.isArray(blanksArr) && blanksArr[cur]) ? blanksArr[cur] : '';
-        return '<input type="text" class="prep-blank-in" data-bidx="' + cur + '" placeholder="填空 #' + (cur + 1) + '" value="' + esc(val) + '">';
+        return '<input type="text" class="prep-blank-in" maxlength="140" data-bidx="' + cur + '" placeholder="填空 #' + (cur + 1) + '" value="' + esc(val) + '">';
       });
     }
 
@@ -995,7 +995,7 @@
               '</div>' +
 
               '<div class="prep-stuck-row">' +
-                '<input type="text" class="prep-in" id="prepStuckNote" placeholder="卡壳备忘（选填）：记下你哪一步卡住了，明天上课直接听老师讲这一步…" value="' + esc(curDraft.stuckNote || '') + '">' +
+                '<input type="text" class="prep-in" id="prepStuckNote" maxlength="500" placeholder="卡壳备忘（选填）：记下你哪一步卡住了，明天上课直接听老师讲这一步…" value="' + esc(curDraft.stuckNote || '') + '">' +
                 '<button type="button" class="ed-btn ed-btn-sm ed-btn-gold" id="prepPushMistake" style="white-space:nowrap">➕ 收入错题本</button>' +
               '</div>' +
 
@@ -1104,6 +1104,7 @@
           if (!Array.isArray(curDraft.journal) || !curDraft.journal.length) {
             curDraft.journal = [{ drAcct: '', drAmt: '', crAcct: '', crAmt: '' }, { drAcct: '', drAmt: '', crAcct: '', crAmt: '' }];
           }
+          if (curDraft.journal.length>=16) { api.toast('每道题最多保存 16 行分录'); return; }
           curDraft.journal.push({ drAcct: '', drAmt: '', crAcct: '', crAmt: '' });
           scheduleSave(false);
           renderStep3(stage);
@@ -1150,8 +1151,10 @@
           btn.addEventListener('click', function () {
             if (!lastMathTarget) return;
             var sym = btn.getAttribute('data-sym');
-            var s = lastMathTarget.selectionStart || lastMathTarget.value.length;
-            lastMathTarget.value = lastMathTarget.value.slice(0, s) + sym + lastMathTarget.value.slice(lastMathTarget.selectionEnd || s);
+            var s = lastMathTarget.selectionStart ?? lastMathTarget.value.length;
+            const next=lastMathTarget.value.slice(0,s)+sym+lastMathTarget.value.slice(lastMathTarget.selectionEnd??s);
+            if (next.length>lastMathTarget.maxLength) { api.toast('已达到本栏的字数上限'); return; }
+            lastMathTarget.value=next;
             lastMathTarget.focus();
             lastMathTarget.dispatchEvent(new Event('input'));
           });

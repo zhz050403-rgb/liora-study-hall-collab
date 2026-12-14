@@ -25,7 +25,7 @@
   }
 
   const sync = window.LioraSession;
-  let loading, generation = 0;
+  let loading, confirmedDuringRead, generation = 0;
   async function apiGet(path) { return sync.request(path); }
   async function apiPost(path, body) {
     try {
@@ -43,7 +43,7 @@
   function localDrafts() {
     const records = {};
     for (const k of sync.slots()) {
-      if (k !== 'state' && k !== 'daily') records[k] = sync.pending(k).patch;
+      if (k !== 'state' && k !== 'daily' && !k.startsWith('annotation:')) records[k] = sync.pending(k).patch;
     }
     return records;
   }
@@ -64,25 +64,45 @@
   async function loadStudy(force) {
     if (!force && cache.study) return withPending(cache.study);
     if (!loading) {
-      const start = generation;
-      loading = apiGet('/__api/study').then(data => {
-        if (start === generation) cache.study = data;
+      // A slow read can arrive after a save has already removed its local
+      // queue entry. Include confirmations received during this exact read.
+      const reading=new Map();
+      confirmedDuringRead=reading;
+      loading = (async () => {
+        let start=generation;
+        let data=await apiGet('/__api/study');
+        if (start!==generation) {
+          start=generation;
+          data=await apiGet('/__api/study');
+        }
+        for (const [slot,ack] of reading) {
+          if (data.updatedAt>ack.updatedAt) continue;
+          if (ack.dailyFocus) data.dailyFocus=ack.dailyFocus;
+          if (ack.record) (data.prepDrafts||={})[slot]=ack.record;
+        }
+        if (start===generation) cache.study=data;
         sync.status('read','已同步');
         return data;
-      }).catch(() => {
+      })().catch(() => {
         sync.status('read','读取失败',true);
         return {...(cache.study || {mistakes:[],annotations:[],grades:[],flashcards:{},dailyFocus:{day:'',items:[]},focusSessions:[],prepDrafts:{}}),unavailable:true};
-      }).finally(() => { loading = null; });
+      }).finally(() => { loading = null; confirmedDuringRead=null; });
     }
     return withPending(await loading);
   }
   window.addEventListener('liora:saved',e => {
-    if (e.detail.data.dailyFocus) {
+    if (e.detail.slot.startsWith('annotation:')) {
       generation++;
+      cache.study=null;
+      return;
+    }
+    if (e.detail.data.dailyFocus || e.detail.data.record) {
+      confirmedDuringRead?.set(e.detail.slot,e.detail.data);
+    }
+    if (e.detail.data.dailyFocus) {
       if (cache.study) cache.study.dailyFocus = e.detail.data.dailyFocus;
     }
     if (!e.detail.data.record) return;
-    generation++;
     if (cache.study) {
       cache.study.prepDrafts ||= {};
       cache.study.prepDrafts[e.detail.slot] = e.detail.data.record;
@@ -118,9 +138,10 @@
   }
 
   async function saveAnnotation(payload) {
-    var res = await apiPost('/__api/study/annotations', payload);
-    cache.study = null;
-    return res;
+    const result=await sync.saveAnnotation(payload);
+    generation++;
+    cache.study=null;
+    return result;
   }
 
   async function saveFocus(payload) {

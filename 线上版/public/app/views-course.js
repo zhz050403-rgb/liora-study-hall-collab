@@ -1240,8 +1240,11 @@
       if (noteBtn) noteBtn.addEventListener('click', async function () {
         var txt = window.prompt('写一句本周（' + (week.title || 'Week ' + week.num) + '）的学习批注或避坑提醒：');
         if (!txt || !txt.trim()) return;
-        await api.saveAnnotation({ route: route, course: course.id, title: week.title || ('Week ' + week.num), kind: 'note', note: txt.trim() });
+        try {
+          await api.saveAnnotation({ route: route, course: course.id, title: week.title || ('Week ' + week.num), kind: 'note', note: txt.trim() });
+        } catch (e) { api.toast(e.message); return; }
         st = await api.loadStudy(true);
+        if (!page.current()) return;
         api.toast('批注已保存到云端');
         draw();
       });

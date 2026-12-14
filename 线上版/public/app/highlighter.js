@@ -124,7 +124,7 @@
       return await window.LioraStudyApi.saveAnnotation(payload);
     }
     const sync = window.LioraSession;
-    return sync.write('study',() => sync.post('/__api/study/annotations',payload));
+    return sync.saveAnnotation(payload);
   }
 
   /* 收集容器内所有可高亮文本节点及线性偏移表 */
@@ -295,7 +295,7 @@
             }).join('') +
           '</div>' +
         '</div>' +
-        '<textarea id="lhPopNote" placeholder="写一句你对这段话的理解或避坑提醒…"></textarea>' +
+        '<textarea id="lhPopNote" maxlength="2000" placeholder="写一句你对这段话的理解或避坑提醒…"></textarea>' +
         '<div class="pop-actions">' +
           '<button type="button" class="pop-del" id="lhPopDel">🗑 擦除高光</button>' +
           '<div style="display:flex;gap:6px">' +

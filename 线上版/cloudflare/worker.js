@@ -493,9 +493,9 @@ function emptyStudy() {
 
 async function readStateKV(env, uid, legacyAdminName) {
   if (!env.STUDY_KV) return emptyState();
-  let raw = await env.STUDY_KV.get(`state:${safeKey(uid)}`, 'json');
+  let raw = await learningStorage('state_read',()=>env.STUDY_KV.get(`state:${safeKey(uid)}`, 'json'));
   if (!raw && uid === ADMIN_UID && legacyAdminName) {
-    raw = await env.STUDY_KV.get(`state:${safeKey(legacyAdminName)}`, 'json');
+    raw = await learningStorage('state_read',()=>env.STUDY_KV.get(`state:${safeKey(legacyAdminName)}`, 'json'));
   }
   if (raw == null) return emptyState();
   if (!record(raw) || !record(raw.data)) throw new Error('Unreadable saved state');
@@ -505,15 +505,15 @@ async function readStateKV(env, uid, legacyAdminName) {
 
 async function writeStateKV(env, uid, obj) {
   if (!env.STUDY_KV) throw new Error('Storage unavailable');
-  await env.STUDY_KV.put(`state:${safeKey(uid)}`, JSON.stringify(obj));
+  await learningStorage('state_write',()=>env.STUDY_KV.put(`state:${safeKey(uid)}`, JSON.stringify(obj)));
 }
 
 async function readStudyKV(env, uid, legacyAdminName) {
   const base = emptyStudy();
   if (!env.STUDY_KV) return base;
-  let raw = await env.STUDY_KV.get(`study:${safeKey(uid)}`, 'json');
+  let raw = await learningStorage('study_read',()=>env.STUDY_KV.get(`study:${safeKey(uid)}`, 'json'));
   if (!raw && uid === ADMIN_UID && legacyAdminName) {
-    raw = await env.STUDY_KV.get(`study:${safeKey(legacyAdminName)}`, 'json');
+    raw = await learningStorage('study_read',()=>env.STUDY_KV.get(`study:${safeKey(legacyAdminName)}`, 'json'));
   }
   if (raw == null) return base;
   if (!record(raw) || (raw.version != null && raw.version !== 1)) throw new Error('Unreadable study version');
@@ -529,7 +529,7 @@ async function readStudyKV(env, uid, legacyAdminName) {
 async function writeStudyKV(env, uid, d) {
   if (!env.STUDY_KV) throw new Error('Storage unavailable');
   d.updatedAt = Math.max(Date.now(), (Number(d.updatedAt)||0)+1);
-  await env.STUDY_KV.put(`study:${safeKey(uid)}`, JSON.stringify(d));
+  await learningStorage('study_write',()=>env.STUDY_KV.put(`study:${safeKey(uid)}`, JSON.stringify(d)));
 }
 
 const PORTAL_KEY = 'xinnan-portal-state-v1';
@@ -566,21 +566,46 @@ function progressFrom(state) {
   if (!record(data) || ['weeks','tasks'].some(k=>k in data && !record(data[k]))) throw new Error('Invalid saved progress');
   return data;
 }
-// 减少同一个 Worker 实例上同时读改写的冲突。不替代跨节点事务。
+// Keep work and promises in their own request context. Only a short-lived
+// reservation is shared within this isolate. KV across isolates is not transactional.
 const learningWrites = new Map();
-async function learningRequest(uid,method,run) {
+async function learningRequest(uid,method,path,run) {
   if (method!=='POST') return run();
-  const previous = learningWrites.get(uid);
-  let release;
-  const gate = new Promise(resolve=>{release=resolve;});
-  learningWrites.set(uid,gate);
-  try {
-    if (previous) await previous;
-    return await run();
-  } finally {
-    release();
-    if (learningWrites.get(uid)===gate) learningWrites.delete(uid);
+  const parts=path==='/__api/backup/import'?['state','study']:[path==='/__api/state'?'state':'study'];
+  const keys=parts.map(part=>part+':'+uid);
+  for(let i=0;keys.some(k=>learningWrites.get(k)?.until>Date.now());i++) {
+    if(i===18) return jsonRes({ok:false,code:'save_busy',error:'正在保存上一条学习记录，请稍后重试'},429);
+    await new Promise(resolve=>setTimeout(resolve,Math.min(200,20*(i+1))));
   }
+  const token={until:Date.now()+45000};
+  for(const k of keys) learningWrites.set(k,token);
+  try { return await run(); }
+  finally {
+    for(const k of keys) if(learningWrites.get(k)===token) learningWrites.delete(k);
+  }
+}
+
+class LearningStorageError extends Error {
+  constructor(stage,cause) {
+    super(stage);
+    this.stage=stage;
+    this.limited=/429|rate limit/i.test(String(cause));
+  }
+}
+async function learningStorage(stage,work) {
+  try { return await work(); }
+  catch (err) { throw new LearningStorageError(stage,err); }
+}
+function learningFailure(path,error) {
+  const op=path==='/__api/state'?'state':path==='/__api/study/prep'?'prep':
+    path==='/__api/study/annotations'?'annotation':
+    path.startsWith('/__api/backup/')?'backup':'study';
+  const stage=error instanceof LearningStorageError?error.stage:
+    /^(Unreadable|Invalid saved)/.test(error?.message||'')?'invalid_record':'handler';
+  const status=error.limited||/429|rate limit/i.test(String(error))?429:503;
+  // Do not log a stack, KV keys, request bodies, user identifiers or headers.
+  console.warn('learning_sync',op,stage,status);
+  return jsonRes({ok:false,code:stage,error:'暂时无法访问学习记录，请稍后重试'},status);
 }
 async function handleProgress(request,env,sess) {
   const legacy = sess.role === 'admin' ? sess.user : '';
@@ -608,6 +633,18 @@ async function handleProgress(request,env,sess) {
   await writeStateKV(env,sess.uid,obj);
   return jsonRes({ok:true,...obj});
 }
+function validAnswer(item) {
+  const fieldsFit=(obj,limits)=>record(obj) && Object.entries(limits).every(([k,n])=>
+    obj[k]===undefined || (typeof obj[k]==='string' && obj[k].length<=n));
+  if (!fieldsFit(item,{answer:3500,stuckNote:500})) return false;
+  if (item.blanks!==undefined && (!Array.isArray(item.blanks) || item.blanks.length>40 ||
+      !item.blanks.every(x=>x===null || (typeof x==='string' && x.length<=140)))) return false;
+  if (item.journal!==undefined && (!Array.isArray(item.journal) || item.journal.length>16 ||
+      !item.journal.every(row=>fieldsFit(row,{drAcct:80,drAmt:24,crAcct:80,crAmt:24})))) return false;
+  return (item.math===undefined || fieldsFit(item.math,{formula:400,steps:2200,final:300})) &&
+    (item.econ===undefined || fieldsFit(item.econ,{shift:300,eq:300,reason:1800})) &&
+    (item.comp===undefined || fieldsFit(item.comp,{formula:500,steps:1800}));
+}
 function validDraftFields(d) {
   if (!record(d)) return false;
   if (d.activeItemId !== undefined && (typeof d.activeItemId !== 'string' || d.activeItemId.length > 96)) return false;
@@ -619,8 +656,7 @@ function validDraftFields(d) {
       if (!validKey(k) || k.length > 48) return false;
       if (name === 'readChecks' && !['','ok','watch','cleared'].includes(v)) return false;
       if (name === 'readNotes' && (typeof v !== 'string' || v.length > 600)) return false;
-      if (name === 'items' && (!record(v) || (v.answer !== undefined && (typeof v.answer !== 'string' || v.answer.length > 3500)) ||
-        (v.stuckNote !== undefined && (typeof v.stuckNote !== 'string' || v.stuckNote.length > 500)))) return false;
+      if (name === 'items' && !validAnswer(v)) return false;
     }
   }
   return true;
@@ -798,6 +834,7 @@ async function handleStudyApi(req, url, env, sess) {
     if (!sess.perms.highlight && sess.role !== 'admin') {
       return jsonRes({ ok: false, error: '当前账号未开通高光标注权限' }, 403);
     }
+    if (String(body.note||'').trim().length>2000) return jsonRes({ok:false,error:'批注请控制在 2000 字以内'},400);
     if (body.action === 'delete') {
       const id = String(body.id || '');
       d.annotations = d.annotations.filter(x => x.id !== id);
@@ -819,9 +856,17 @@ async function handleStudyApi(req, url, env, sess) {
     const quote = String(body.quote || '').trim().slice(0, 800);
     const note = String(body.note || '').trim().slice(0, 2000);
     if (!route || (!quote && !note)) return jsonRes({ ok: false, error: '标注位置与内容不能为空' }, 400);
+    const id=String(body.id || '').trim() || randomId('hl_');
+    // An acknowledgement may have been interrupted after the original put.
+    const existing=d.annotations.find(x=>x.id===id);
+    if (existing) {
+      if (existing.route!==route || existing.quote!==quote || existing.note!==note)
+        return jsonRes({ok:false,error:'该批注已有其他修改，请核对后再保存'},409);
+      return jsonRes({ok:true,item:existing,total:d.annotations.length,updatedAt:d.updatedAt});
+    }
     const now = Date.now();
     const item = {
-      id: String(body.id || '').trim() || randomId('hl_'),
+      id,
       route,
       course: String(body.course || '').trim().slice(0, 40),
       title: String(body.title || '').trim().slice(0, 140),
@@ -920,7 +965,7 @@ async function handleStudyApi(req, url, env, sess) {
       return jsonRes({ ok: false, error: '预习草稿数量已达上限' }, 400);
     }
     const patch = body.patch && typeof body.patch === 'object' ? body.patch : body;
-    if (!validDraftFields(patch)) return jsonRes({ok:false,error:'预习字段过长或格式无效，原记录未改动'},400);
+    if (!validDraftFields(patch)) return jsonRes({ok:false,error:'内容过长或格式无效，请检查本周笔记和答案。云端原记录未改动'},400);
     const prev = d.prepDrafts[weekKey] && typeof d.prepDrafts[weekKey] === 'object' ? d.prepDrafts[weekKey] : {};
     const out = {
       ...prev,
@@ -2099,7 +2144,7 @@ export default {
     const isHttps = url.protocol === 'https:';
 
     if (p === '/__health') {
-      return jsonRes({ ok: true, runtime: 'cloudflare-workers', multiUser: true, release: '20261213-v37', ts: Date.now() });
+      return jsonRes({ ok: true, runtime: 'cloudflare-workers', multiUser: true, release: '20261213-v38', ts: Date.now() });
     }
 
     if (p === '/__api/daily-brief/publish') {
@@ -2301,12 +2346,13 @@ export default {
         return jsonRes({ok:false,ownerChanged:true,error:'账号已变化，请重新打开页面'},409);
       }
       if (!env.STUDY_KV) return jsonRes({ok:false,error:'学习存储暂不可用'},503);
-      try {
-        return await learningRequest(sess.uid,request.method,() =>
-          p === '/__api/state' ? handleProgress(request,env,sess) : handleStudyApi(request,url,env,sess));
-      } catch (error) {
-        return jsonRes({ok:false,error:'暂时无法访问学习记录，请稍后重试'},/429|rate limit/i.test(String(error)) ? 429 : 503);
-      }
+      const result=learningRequest(sess.uid,request.method,p,() =>
+        p==='/__api/state'?handleProgress(request,env,sess):handleStudyApi(request,url,env,sess)
+      ).catch(error=>learningFailure(p,error));
+      // A reload may close the connection while an authenticated save is in KV.
+      // Keep that operation alive, but still wait for its real result before acknowledging it.
+      if (request.method==='POST') ctx?.waitUntil?.(result.then(()=>{}));
+      return result;
     }
 
     if (p === '/api/ai-info' || p.startsWith('/__api/ai/')) {
