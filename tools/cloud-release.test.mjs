@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync, mkdtempSync, mkdirSync, writeFileSync, rmSync } from 'node:fs';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
-import { branch, repo } from './collab.mjs';
+import { branch, repo, workerOnly, production } from './collab.mjs';
 import { execute, job, request } from './cloud-release.mjs';
 
 const commit='b'.repeat(40);
@@ -90,4 +90,36 @@ test('Actions configuration confines the token to the final step',()=>{
   assert.equal((yaml.match(/secrets\./g)||[]).length,1);
   assert.ok(yaml.indexOf('secrets.')>yaml.indexOf('npm ci --ignore-scripts'));
   for(const line of yaml.split('\n').filter(s=>s.includes('uses:'))) assert.match(line,/@[a-f0-9]{40} #/);
+});
+
+test('the Worker bundle preserves the existing domain without any zone writes',()=>{
+  const config={name:'liora-study-hall',domains:['study.jiaweidong.com'],workersDev:true,previewUrls:false,
+    env:{STUDY_KV:{type:'kv',id:'test'}},triggers:[{type:'scheduled',schedule:'0 23 * * *'}]};
+  const result=workerOnly(config);
+  assert.ok(!('domains' in result));
+  assert.deepEqual(result.env,config.env);
+  assert.deepEqual(result.triggers,config.triggers);
+  for(const changes of [{name:'different'}, {domains:['elsewhere.test']}, {domains:[]}, {domains:[...config.domains,'elsewhere.test']},
+    {routes:['other']},{route:'other'}, {previewUrls:true}, {workersDev:false}])
+    assert.throws(()=>workerOnly({...config,...changes}));
+});
+
+test('a missing or changed briefing schedule blocks publication, with no redirect or retry',async t=>{
+  const {tree}=fixture(t);
+  const id='f'.repeat(32);
+  writeFileSync(join(tree.cwd,'HANDOFF-CURRENT.md'),'Account ID '+id+' Namespace ID '+id);
+  const service=production(tree.cwd,'test-only');
+  let response=[{cron:'0 23 * * *'}],calls=0;
+  t.mock.method(globalThis,'fetch',async(url,opts)=>{
+    calls++;
+    assert.equal(url,'https://api.cloudflare.com/client/v4/accounts/'+id+'/workers/scripts/liora-study-hall/schedules');
+    assert.equal(opts.redirect,'error');
+    assert.equal(opts.method??'GET','GET');
+    assert.equal(opts.headers.Authorization,'Bearer test-only');
+    return Response.json({success:true,result:{schedules:response}});
+  });
+  await service.checkSchedule();
+  for(response of [null,[],[{cron:'1 1 * * *'}],[{cron:'0 23 * * *'},{cron:'1 1 * * *'}]])
+    await assert.rejects(()=>service.checkSchedule(),/定时任务/);
+  assert.equal(calls,5);
 });

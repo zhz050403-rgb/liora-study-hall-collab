@@ -177,10 +177,34 @@ export function releaseInfo(deployment,message,health) {
     '正式站健康版本与部署记录无法互证，请人工核对，未授权覆盖');
   return {id,version,release:match[1],short:match[2]};
 }
+// With cf 0.15.0 even an unchanged domains list requests a zone-level write.
+// Validate the expected host, then omit domain management in the isolated bundle.
+// The custom domain stays attached and is verified by live() before and after.
+export function workerOnly(config) {
+  ensure(config.name===worker && Array.isArray(config.domains) && config.domains.length===1 &&
+    config.domains[0]===domain && !('routes' in config) && !('route' in config) &&
+    config.workersDev===true && config.previewUrls===false,'域名或预览配置异常，请核对现有访问入口');
+  const {domains,...bundle}=config;
+  return bundle;
+}
+
 export function production(cwd, token) {
   const {account,kv} = deploymentSettings(cwd);
+  async function checkSchedule() {
+    ensure(token,'缺少专用凭据');
+    const url='https://api.cloudflare.com/client/v4/accounts/'+account+'/workers/scripts/'+worker+'/schedules';
+    const result=await fetch(url,{
+      headers:{Authorization:'Bearer '+token},redirect:'error',signal:AbortSignal.timeout(15000)
+    }).then(r=>r.ok ? r.json() : null).catch(()=>null);
+    const schedules=result?.result?.schedules;
+    ensure(result?.success && Array.isArray(schedules) && schedules.length===1 &&
+      schedules[0].cron==='0 23 * * *','无法确认每日简报定时任务，先核实线上状态');
+  }
   function live() {
     const api = (...args)=>json(cloud(cwd,args,account,token));
+    const script = api('workers','get',worker);
+    ensure(script.name===worker && script.subdomain?.enabled===true && script.subdomain.previews_enabled===false &&
+      script.subdomain.url,'现有 Worker 访问入口或预览设置不符');
     const history = api('workers','deployments','list','--worker',worker,'--per-page','2');
     const current = (history.deployments || history)[0];
     const version = current?.versions?.[0]?.version_id;
@@ -207,21 +231,22 @@ export function production(cwd, token) {
       env:{...process.env,CLOUDFLARE_ACCOUNT_ID:account,CF_STUDY_KV_ID:kv,CF_CUSTOM_DOMAIN:domain,CF_BRIEF_CRON:'0 23 * * *'}
     });
     const out = join(site,'.cloudflare/output/v0/workers/default');
-    const config = json(read(join(out,'worker.config.json')));
-    ensure(config.name===worker && config.domains?.length===1 && config.domains[0]===domain &&
-      config.env?.STUDY_KV?.id===kv && config.env.STUDY_KV.type==='kv' &&
+    const path = join(out,'worker.config.json');
+    const config = workerOnly(json(read(path)));
+    ensure(config.env?.STUDY_KV?.id===kv && config.env.STUDY_KV.type==='kv' &&
       ['AUTH_USER','AUTH_PASS_HASH','SESSION_SECRET'].every(k=>config.env[k]?.type==='secret') &&
       config.triggers?.length===1 && config.triggers[0].schedule==='0 23 * * *' &&
       read(join(out,'bundle/index.js')).includes("release: '"+release+"'"),'部署包与正式站配置不符');
+    writeFileSync(path,JSON.stringify(config));
     cloud(site,['deploy','--prebuilt','--dry-run'],account,token);
     return () => {
       const result = cloud(site,['deploy','--prebuilt','--message','Study-Hall-'+release+'-'+target],account,token);
-      ensure(result.includes(kv) && result.includes(domain) && result.includes('0 23 * * *'),
-        '部署请求已发出，回执未确认存储、域名与定时任务，请先核实，不可直接重发');
-      console.log('部署回执已核对 STUDY_KV、'+domain+' 和每日简报 0 23 * * *');
+      ensure(result.includes(kv) && result.includes('0 23 * * *'),
+        '部署请求已发出，回执未确认存储与定时任务，请先核实，不可直接重发');
+      console.log('部署回执已核对 STUDY_KV 和每日简报 0 23 * * *');
     };
   }
-  return {live,build};
+  return {live,build,checkSchedule};
 }
 
 export function checkLive(tree, service, target) {

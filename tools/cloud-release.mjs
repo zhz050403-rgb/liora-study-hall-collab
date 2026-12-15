@@ -42,14 +42,17 @@ export function execute(tree, service, {mode,commit}) {
   return '已发布并验证正式站，提交 '+commit;
 }
 
-function runJob() {
+async function runJob() {
   const task=job(process.env);
   const token=process.env.STUDY_HALL_WORKER_TOKEN;
   delete process.env.STUDY_HALL_WORKER_TOKEN;
   delete process.env.CLOUDFLARE_API_TOKEN;
   ensure(token,'缺少学习小屋专用 Actions secret');
-  // Only the cf calls receive this credential. No git, tests or project build script needs it.
-  const result=execute(checkout(root),production(root,token),task);
+  // Only the scoped Cloudflare calls use this credential, never git, tests or build scripts.
+  const service=production(root,token);
+  await service.checkSchedule();
+  const result=execute(checkout(root),service,task);
+  if (task.mode==='deploy') await service.checkSchedule();
   console.log(result);
   if (process.env.GITHUB_STEP_SUMMARY)
     appendFileSync(process.env.GITHUB_STEP_SUMMARY,'## 学习小屋\n\n'+result+'\n\n[正式站健康检查](https://study.jiaweidong.com/__health)\n');
@@ -88,7 +91,7 @@ async function dispatch(mode) {
 
 if (process.argv[1] && realpathSync(process.argv[1])===realpathSync(fileURLToPath(import.meta.url))) {
   try {
-    if (process.env.GITHUB_ACTIONS==='true') runJob();
+    if (process.env.GITHUB_ACTIONS==='true') await runJob();
     else {
       ensure(process.argv.length===3,'请选择 check 或 deploy');
       await dispatch(process.argv[2]);
