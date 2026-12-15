@@ -1,0 +1,7 @@
+{
+  "name": "study-hall-release",
+  "private": true,
+  "dependencies": {
+    "cf": "0.15.0"
+  }
+}

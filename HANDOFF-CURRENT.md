@@ -73,14 +73,14 @@
 
 <a id="dual-sync"></a>
 
-## 4. Mac 与 Windows 双端协作（2026-12-14 起）
+## 4. Mac 与 Windows 双端协作（2026-12-15 更新）
 
 两端共用 `origin/feat/bilingual-video-config`。共享分支保留双方成果，正式站仅发布已经进入该分支且经过验证的提交。不要通过 `main`、历史目录、桌面副本或旧构建包发布。**不固定任何历史提交或版本号。** 下列命令从仓库根目录运行，尖括号表示需填入的实值。
 
 ### 4.1 首次接入
 
 - 先核对当前工作树、未提交内容、其他写入方和 origin 的拉取、推送地址。缺少新版工具的旧副本先保留，另用空目录获取最新分支。干净且可快进的共享分支可用 `git pull --ff-only origin feat/bilingual-video-config` 升级。
-- 使用 Git 和 Node.js 24。仅发布端需要 Cloudflare 授权，当前构建输出为 v0，已验证 `cf@0.15.0`。各自使用获授权的身份，不交换密码、令牌或本机配置。GitHub 写入和生产发布分别确认授权。
+- 使用 Git、Node.js 24 和 GitHub CLI。各自用有仓库写权限的 GitHub 账号登录，`gh auth status` 检查当前登录。默认通过 GitHub Actions 运行 Cloudflare 命令，两台电脑都不需要安装 cf 或接收令牌。GitHub 推送和正式发布分别按当次授权执行。
 - 每台电脑在这个仓库运行一次 `node tools/collab.mjs install`。它只在本地安装共享分支的 `pre-push` 检查，已有自定义钩子时停止，先审查并保留原逻辑。不得以 `--no-verify` 绕过检查。若需撤销，只在核实归属和获得确认后停用本工具创建的钩子。
 
 ### 4.2 每次开工，先同步再改
@@ -93,11 +93,24 @@
 ### 4.3 推送前再核对
 
 1. 检查差异、敏感信息和测试结果。只暂存本任务文件，在任务分支提交。禁止把登录凭据、学习记录、私有材料或构建产物带进公开仓库。
-2. 运行 `node tools/collab.mjs check-push`。核对输出的候选提交与实际测试版本。涉及产品时按影响范围运行原有 npm、Worker、浏览器测试与界面检查。协作工具用 `node --test tools/collab.test.mjs`。本机全量测试、打包沿用 `j heavy -- <命令>`。
+2. 运行 `node tools/collab.mjs check-push`。核对输出的候选提交与实际测试版本。涉及产品时按影响范围运行原有 npm、Worker、浏览器测试与界面检查。协作工具用 `node --test tools/collab.test.mjs tools/cloud-release.test.mjs`。本机全量测试、打包沿用 `j heavy -- <命令>`。
 3. 在已获本轮推送授权后运行 `node tools/collab.mjs push <已验证的40位提交号>`。脚本再次获取远端、检查祖先关系和工作区，将指定提交普通快进推送到共享分支并回读确认。拒绝非快进或远端再次变化时，回到 4.2 合并复测，禁止强推或沿用旧测试结果。
 4. 推送后若要回到共享分支，先确认干净，运行 `git switch feat/bilingual-video-config` 和 `git merge --ff-only origin/feat/bilingual-video-config`。保留任务分支。下一次工作仍需重新同步。
 
-### 4.4 正式发布前第三次核对
+### 4.4 从两台电脑发起检查或发布
+
+[学习小屋 · 正式站](https://github.com/zhz050403-rgb/liora-study-hall-collab/actions/workflows/study-hall.yml) 只接受手动请求。推送、合并和拉取请求均不会触发部署。推荐在已同步的仓库根目录执行下面的命令，工具会核对工作区、自动填入准确的提交号并等待结果。
+
+- **检查**用 `node tools/cloud-release.mjs check`。执行测试、正式站版本及绑定核对、隔离打包和试构建，不会发布。文档、工具改动到此为止。
+- **发布**仅在获准上线并完成推送后用 `node tools/cloud-release.mjs deploy`。产品版本号需递增。云端在独立环境重新测试，记录当前部署编号，检查 Git 祖先关系、域名、登录绑定、存储及定时任务，发布前再次检查远端和线上版本，发布后回读正式站。
+- 无 GitHub CLI 时，可在上面的 Actions 页选择共享分支并点 Run workflow。默认 `check`。选择 `deploy` 将发布触发时的共享分支版本，可在 commit 里指定已验证的完整提交号。云端仅允许原仓库的两位指定协作者发起。使用同一队列，正在发布的任务不会被新请求中断。
+- 发生冲突、超时、取消或报错时查看原运行记录和实际线上版本。不要点击 Re-run、重复请求或自动切换到本机部署。先同步并复核变化。上线后再走受影响的实际学习流程。
+- 仓库的 Actions secret `STUDY_HALL_WORKER_TOKEN` 只用于学习小屋单个 Worker。请勿向个人设备分发令牌、上传交接包或输出凭据。仓库写入者可通过修改工作流使用仓库机密。新增协作者或更改工作流、依赖、发布脚本前需重新审查访问范围。人员退出或凭据泄露时需分别撤销 GitHub 权限、Cloudflare 成员权限和对应的账户令牌，核查 Actions 机密。
+- 测试和准备依赖不接收令牌。测试与发布运行在不同的标准 Linux 执行器上。只给最后一步提供专用机密。通过 `tools/ci/package-lock.json` 固定 cf 和依赖，通过提交号固定 GitHub 官方操作。
+
+### 4.5 已有本机发布能力的维护者应急核对
+
+仅限另行指定本机发布，先确认没有云端发布在运行。日常按 4.4 操作。
 
 **先推送，再部署。两端可同时开发，同一时间只由一端发布。** GitHub 与 Cloudflare 的操作并非同一事务。发现并发发布，先等对方完成再重新核对。检查脚本不会给其他机器加全局锁。
 

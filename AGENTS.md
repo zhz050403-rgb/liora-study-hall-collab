@@ -2,13 +2,13 @@
 
 **请优先阅读仓库根目录的 [`HANDOFF-CURRENT.md`](./HANDOFF-CURRENT.md)。**
 
-## 双端协作必读（2026-12-14）
+## 双端协作必读（2026-12-15）
 
 完整流程见 [当前交接指南第 4 节](./HANDOFF-CURRENT.md#dual-sync)。命令均从仓库根目录运行。以下约定适用于 Mac、Windows 和后续接手的开发助手，覆盖下方历史指令。
 
 - **开工前**先查工作区、当前分支和其他写入方。首次运行 `node tools/collab.mjs install`。每次改动前运行 `node tools/collab.mjs start mac/任务名` 或 `start win/任务名`（任务名换成英文短名）。先同步最新 `origin/feat/bilingual-video-config`，从最新提交独立开发。
 - **推送前**提交并验证本任务，在任务分支运行 `node tools/collab.mjs check-push`。有明确授权后用 `node tools/collab.mjs push <已测完整提交号>`。远端前进时先合并、复核双方修改并重测。保留未提交成果，禁止强推、强制重置、清理或盲选一方覆盖。
-- **部署前**必须先确认 GitHub 推送成功。仅一端发布，先运行 `node tools/collab.mjs check-deploy <已测完整提交号>`，获授权后用 `node tools/collab.mjs deploy <同一提交号> <预检部署编号>`。本地、远端和线上基线任何一项变化都要重新检查。禁止直接重用旧包。发布后核对版本与实际功能。
+- **上线走 GitHub Actions**。先验证并推送共享分支。只读核对用 `node tools/cloud-release.mjs check`，明确获准发布后用 `node tools/cloud-release.mjs deploy`。两端使用各自的 GitHub 登录，不需要本地 Cloudflare 令牌。等待工作流结束，核对线上版本和功能。发现其他提交或发布先复查，失败或超时先查原运行，不要重复提交、重跑旧任务或自动改走本机部署。
 - 仅改规则、测试或文档无需上线。推送和上线各按当前用户授权执行，旧文中的自动发布授权不沿用。始终保护账号、学习数据、密钥、每日简报与长文存档。
 
 - 本站已于 2026-11 月底全面迁移至 **Cloudflare Workers**（正式主域名 `https://study.jiaweidong.com`，KV `STUDY_KV`，定时任务 `0 23 * * *`），并支持 **Mac + Windows 双端 Antigravity 协作开发**。

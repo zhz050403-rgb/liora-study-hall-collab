@@ -1,0 +1,87 @@
+name: 学习小屋 · 正式站
+run-name: ${{ inputs.operation == 'deploy' && '发布学习小屋' || '只读核对学习小屋' }} · ${{ github.actor }}
+
+on:
+  workflow_dispatch:
+    inputs:
+      operation:
+        description: check 只检查。deploy 将通过测试的共享分支版本发布到正式站。
+        required: true
+        type: choice
+        default: check
+        options: [check, deploy]
+      commit:
+        description: 命令行自动填入提交号。网页留空时使用点击运行时的版本。
+        type: string
+        required: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: study-hall-production
+  cancel-in-progress: false
+
+jobs:
+  test:
+    name: 核对发起人和提交，运行离线测试
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - name: 只允许原仓库两位协作者在共享分支手动发起
+        env:
+          MODE: ${{ inputs.operation }}
+          PIN: ${{ inputs.commit }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          [[ "$GITHUB_EVENT_NAME" == workflow_dispatch && "$GITHUB_RUN_ATTEMPT" == 1 ]]
+          [[ "$GITHUB_REPOSITORY_ID" == 1450905994 && "$GITHUB_REPOSITORY_OWNER_ID" == 255896455 ]]
+          [[ "$GITHUB_REPOSITORY" == zhz050403-rgb/liora-study-hall-collab ]]
+          [[ "$GITHUB_ACTOR_ID" == 255896455 || "$GITHUB_ACTOR_ID" == 191439069 ]]
+          [[ "$GITHUB_ACTOR" == "$GITHUB_TRIGGERING_ACTOR" ]]
+          [[ "$GITHUB_REF" == refs/heads/feat/bilingual-video-config ]]
+          [[ "$MODE" == check || "$MODE" == deploy ]]
+          [[ -z "$PIN" || "$PIN" == "$GITHUB_SHA" ]]
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6.5.0
+        with:
+          node-version: '24.15.0'
+          package-manager-cache: false
+      - name: 验证协作保护、学习进度、笔记、账号及长文
+        run: |
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          node --test tools/*.test.mjs 线上版/checks/worker-*.mjs
+          npm --prefix 线上版 test
+
+  production:
+    name: ${{ inputs.operation == 'deploy' && '构建、发布、回读正式站' || '构建并只读核对正式站' }}
+    needs: test
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6.5.0
+        with:
+          node-version: '24.15.0'
+          package-manager-cache: false
+      - name: 在工作树外安装锁定版本的 Cloudflare CLI
+        run: |
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          cli="$(mktemp -d "$RUNNER_TEMP/cli.XXXXXXXX")"
+          cp tools/ci/package*.json "$cli/"
+          cd "$cli"
+          npm ci --ignore-scripts --no-audit --no-fund
+          ./node_modules/.bin/cf --version
+          echo "$cli/node_modules/.bin" >> "$GITHUB_PATH"
+      - name: 核对远端提交、线上版本、绑定及发布结果
+        env:
+          STUDY_OPERATION: ${{ inputs.operation }}
+          STUDY_COMMIT: ${{ inputs.commit }}
+          STUDY_HALL_WORKER_TOKEN: ${{ secrets.STUDY_HALL_WORKER_TOKEN }}
+        run: node tools/cloud-release.mjs

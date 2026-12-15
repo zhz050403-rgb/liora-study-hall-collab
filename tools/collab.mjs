@@ -5,7 +5,7 @@ import { tmpdir } from 'node:os';
 import { join, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const repo = 'zhz050403-rgb/liora-study-hall-collab';
+export const repo = 'zhz050403-rgb/liora-study-hall-collab';
 export const branch = 'feat/bilingual-video-config';
 const ref = 'refs/heads/' + branch;
 const tracking = 'refs/remotes/origin/' + branch;
@@ -156,8 +156,9 @@ function deploymentSettings(cwd) {
   return {account,kv};
 }
 
-function cloud(cwd, args, account) {
+function cloud(cwd, args, account, token) {
   const env = {...process.env, CLOUDFLARE_ACCOUNT_ID:account};
+  if (token) env.CLOUDFLARE_API_TOKEN=token;
   // Windows installs cf as cf.cmd. Pass only program-defined words and validated IDs.
   ensure(args.every(a=>/^[a-zA-Z0-9-]+$/.test(a)),'无效的 Cloudflare 参数');
   const windows = process.platform==='win32';
@@ -176,10 +177,10 @@ export function releaseInfo(deployment,message,health) {
     '正式站健康版本与部署记录无法互证，请人工核对，未授权覆盖');
   return {id,version,release:match[1],short:match[2]};
 }
-export function production(cwd) {
+export function production(cwd, token) {
   const {account,kv} = deploymentSettings(cwd);
   function live() {
-    const api = (...args)=>json(cloud(cwd,args,account));
+    const api = (...args)=>json(cloud(cwd,args,account,token));
     const history = api('workers','deployments','list','--worker',worker,'--per-page','2');
     const current = (history.deployments || history)[0];
     const version = current?.versions?.[0]?.version_id;
@@ -212,9 +213,9 @@ export function production(cwd) {
       ['AUTH_USER','AUTH_PASS_HASH','SESSION_SECRET'].every(k=>config.env[k]?.type==='secret') &&
       config.triggers?.length===1 && config.triggers[0].schedule==='0 23 * * *' &&
       read(join(out,'bundle/index.js')).includes("release: '"+release+"'"),'部署包与正式站配置不符');
-    cloud(site,['deploy','--prebuilt','--dry-run'],account);
+    cloud(site,['deploy','--prebuilt','--dry-run'],account,token);
     return () => {
-      const result = cloud(site,['deploy','--prebuilt','--message','Study-Hall-'+release+'-'+target],account);
+      const result = cloud(site,['deploy','--prebuilt','--message','Study-Hall-'+release+'-'+target],account,token);
       ensure(result.includes(kv) && result.includes(domain) && result.includes('0 23 * * *'),
         '部署请求已发出，回执未确认存储、域名与定时任务，请先核实，不可直接重发');
       console.log('部署回执已核对 STUDY_KV、'+domain+' 和每日简报 0 23 * * *');
@@ -231,12 +232,10 @@ export function checkLive(tree, service, target) {
   return {...active,deployed};
 }
 
-export function release(tree, service, target, expected) {
-  const before = checkLive(tree,service,target);
-  ensure(!expected || expected===before.id,'正式站已变化，请重新确认并复测');
+function checkedBuild(tree, service, target, before, inspectOnly, complete) {
   const code = read(join(tree.cwd,'线上版/cloudflare/worker.js'));
   const label = code.match(/release: '(\d{8}-v\d+)'/)?.[1];
-  ensure(label && Number(label.split('-v')[1])>Number(before.release.split('-v')[1]),
+  ensure(label && (inspectOnly || Number(label.split('-v')[1])>Number(before.release.split('-v')[1])),
     '缺少递增的发布版本。协作文档和工具变更无需部署');
   const tmp = mkdtempSync(join(tmpdir(),'study-release-'));
   try {
@@ -245,13 +244,26 @@ export function release(tree, service, target, expected) {
     ensure(active.id===before.id && active.version===before.version && active.short===before.short,
       '构建期间正式站已变化，停止发布');
     tree.verify(target,tree.tip(),true);
+    if (inspectOnly) return '正式站 '+before.release+' · 候选 '+label+' 构建和只读检查通过，未部署';
+    return complete(publish,label);
+  } finally { rmSync(tmp,{recursive:true,force:true}); }
+}
+
+export function inspectBuild(tree, service, target) {
+  return checkedBuild(tree,service,target,checkLive(tree,service,target),true);
+}
+
+export function release(tree, service, target, expected) {
+  const before = checkLive(tree,service,target);
+  ensure(!expected || expected===before.id,'正式站已变化，请重新确认并复测');
+  return checkedBuild(tree,service,target,before,false,(publish,label)=>{
     if (!expected) return '预检通过，正式部署前须再核对 '+before.id;
     publish();
     const after = service.live();
     ensure(after.release===label && after.short===target && tree.tip()===target,
       '上线后版本有变化，请核实线上流量，禁止自动回滚或重发');
     return '已核实正式站 '+label+' '+target+' '+after.id;
-  } finally { rmSync(tmp,{recursive:true,force:true}); }
+  });
 }
 
 function main([action,arg,expected,...more]) {
