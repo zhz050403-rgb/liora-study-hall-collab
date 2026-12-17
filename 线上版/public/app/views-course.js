@@ -760,7 +760,7 @@
     const names={accounting:'会计',economics:'经济学',computing:'计算机',english:'英语',mathematics:'数学',extracurricular:'课外拓展'};
     const label=esc(names[courseId]||'课程')+(/^\d+$/.test(weekNum)?' · '+(courseId==='extracurricular'?'M':'W')+weekNum:'');
     const options=new URLSearchParams(startHash.split('?')[1]);
-    const suffix=options.get('mode')==='prep'?'?mode=prep':options.get('view')==='classic'?'?view=classic':'';
+    const suffix=options.get('mode')==='homework'?'?mode=homework':options.get('mode')==='prep'?'?mode=prep':options.get('view')==='classic'?'?view=classic':'';
     const preview=weekBar(window.LioraStore.courseOutline(courseId),termId,weekNum,suffix);
     app.innerHTML='<div class="course-opening">'+preview+'<div class="ed-container"><div class="ed-card" role="status">正在打开'+label+
       '… <a href="'+(courseId==='extracurricular'?'#/extra':'#/courses')+'">返回目录</a></div></div></div>';
@@ -811,6 +811,26 @@
       app.insertAdjacentHTML('afterbegin',weekBar(course,term.id,week.num));
       bindWeekBar(app);
       desktopWeeks(app);
+    }
+    if (options.get('mode')==='homework') {
+      const body=week.tutorialAnswers?window.LioraAnswers.tutorial(week):'<p>本周暂无独立作业。</p>';
+      app.innerHTML=weekBar(course,term.id,week.num,suffix)+
+        '<article id="subject-room" class="homework-page" data-course="'+esc(course.id)+'">'+
+        '<a href="'+esc(route)+'">← 返回本周课程</a><h1>'+esc(course.nameCn)+' · '+esc(window.LioraOrder.termText(term))+' · W'+week.num+' 作业与中英答案</h1>'+
+        '<div id="edTutBody" class="ed-prose r-homework">'+body+'</div></article>';
+      bindWeekBar(app);
+      const content=app.querySelector('.r-homework');
+      content.querySelectorAll('table').forEach(table=>{
+        const wrap=document.createElement('div');
+        wrap.className='homework-table';
+        wrap.tabIndex=0;
+        table.before(wrap);
+        wrap.append(table);
+      });
+      window.LioraCourseRoom.typeset(content);
+      wireVisuals(app);
+      window.scrollTo(0,0);
+      return;
     }
     if (isSample && options.get('mode') !== 'prep' && options.get('view') !== 'classic' && window.LioraWeekOne) {
       try {

@@ -432,7 +432,6 @@
     function modalBody(kind) {
       if(kind==='concepts')return `<p class="r-eyebrow">${esc(unit)}　·　按讲义顺序</p>`+
         concepts.map((p,i)=>button(p.id,pad(i+1)+'　'+p.title+(checked(p)?'　✓':''),'r-row')).join('');
-      if(kind==='homework')return '<div class="ed-prose r-homework">'+window.LioraAnswers.tutorial(w)+'</div>';
       if(kind==='supplement')return outlinePractice();
       if(kind==='map')return guide();
       if(kind==='directory')return '<div class="r-dir-tools">'+weekSelect.replace('id="r-week"','data-mobile-week')+'<strong class="r-dir-topic">'+esc(plainTitle)+'</strong>'+(w.outline?'<button data-menu="map" class="r-row">大纲定位与本周词表 →</button>':'')+'<button data-menu="materials" class="r-row">任务与资料 →</button><input class="r-find"  type="search" placeholder="搜索本周" aria-label="搜索本周"></div><div class="r-mobile-list">'+directory()+'</div>';
@@ -454,9 +453,9 @@
         ${io.live?`<h3>学习工具</h3><a class="r-row" href="${route}?mode=prep">进入预习工作室 ↗</a><a class="r-row" href="${route}?view=classic">原版精读与全部资料 ↗</a>${extra?'':`<a class="r-row" href="#/flashcards?course=${cid}&term=${term.id}&week=${w.num}">复习本周闪卡 ↗</a>`}`:''}`;
     }
     function menu(kind='materials'){
-      $('#r-modal-title').textContent=({concepts:'本周双语重点',homework:'课后作业 · Tutorial',supplement:'第二学期 · 大纲自练',map:'大纲与词表',materials:'任务与资料',directory:'本周目录',review:'复习与随记'})[kind];
+      if(kind==='homework')return window.LioraNav.go(route+'?mode=homework');
+      $('#r-modal-title').textContent=({concepts:'本周双语重点',supplement:'第二学期 · 大纲自练',map:'大纲与词表',materials:'任务与资料',directory:'本周目录',review:'复习与随记'})[kind];
       modal.innerHTML=modalBody(kind);locked();
-      if(kind==='homework'){typeset(modal);zoomTargets(modal);}
       if(!dlg.open)dlg.showModal();
       dlg.scrollTop=0;
       const pane=modal.querySelector('.r-mobile-list');
@@ -761,5 +760,5 @@
     });
     cleanup=dispose;
   }
-  window.LioraCourseRoom={mount,compile,caseModel,load,open,close,supports:id=>Object.prototype.hasOwnProperty.call(tracks,id)};
+  window.LioraCourseRoom={typeset,mount,compile,caseModel,load,open,close,supports:id=>Object.prototype.hasOwnProperty.call(tracks,id)};
 })();

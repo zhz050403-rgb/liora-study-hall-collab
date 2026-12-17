@@ -108,8 +108,8 @@ async function test(){
     await p.locator('#reveal').click();
     await p.locator('#week-one .answer-pair [lang=en] .ans-body').first().waitFor();
     await p.locator('[data-action=homework]').first().click();
-    await p.locator('#sheet .answer-pair [lang=zh-CN] .ans-body').first().waitFor();
-    await p.locator('#dismiss').click();
+    await p.locator('.homework-page .answer-pair [lang=zh-CN] .ans-body').first().waitFor();
+    await p.locator('.homework-page > a').click();
     await h.go(p,'#/c/mathematics/term2/14');
     await p.locator('#r-tabs button:first-child[data-go=prep][aria-pressed=true]').waitFor();
     await p.locator('#r-tabs button:nth-child(2)').click();

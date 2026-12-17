@@ -56,8 +56,12 @@ async function test(){
     await el('#r-modal button[data-go^=bc]').click();
     await el('#roomText .r-en').waitFor();
     await el('.week-quick [data-menu=homework]').click();
-    assert.ok(await p.locator('#r-modal .answer-pair').count()>0);
-    await el('#subject-room [data-close]').click();
+    await el('.homework-page .answer-pair').waitFor();
+    assert.match(p.url(),/mode=homework/);
+    assert.equal(await p.locator('#r-modal').count(),0);
+    await p.reload();
+    await el('.homework-page .answer-pair').waitFor();
+    await el('.homework-page > a').click();
     // A missing pack falls back to the original course, a malformed one retries.
     await p.route('**/weeks/mathematics/term1-2.json*',r=>r.fulfill({status:404,body:'missing'}));
     await jump('#/c/mathematics/term1/2');await el('[data-course=mathematics] .r-opening .katex').waitFor();

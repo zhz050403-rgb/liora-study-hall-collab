@@ -321,7 +321,7 @@
         return `<section class="week-focus"><h3>${esc(c.term)}</h3><p lang="en">${esc(c.en)}</p>
           <p lang="zh-CN">${esc(c.zh||c.cn)}</p><button class="source" data-teach="${p.id}">跟课 · U${p.unit} P${pad(p.page)} →</button></section>`;
       }).join(''));
-      if (d.action==='homework') return sheet('课后作业 · Tutorial','<div class="ed-prose">'+window.LioraAnswers.tutorial(week)+'</div>');
+      if (d.action==='homework') return window.LioraNav.go(route+'?mode=homework');
       if (d.action==='resources') return resources();
       if (d.action==='all') return allExercises();
       switch(b.id) {

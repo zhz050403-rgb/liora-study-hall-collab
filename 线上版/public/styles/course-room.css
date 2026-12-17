@@ -392,6 +392,11 @@
 #subject-room .r-dir-tools :is(input,select) {grid-column:1/-1;width:100%;margin:0}
 #subject-room .r-dir-tools .r-row {padding:6px 0;font-size:14px}
 #subject-room .r-mobile-list {flex:1;overflow-y:auto;overscroll-behavior:contain;padding-block:5px 22px}
+#subject-room.homework-page {box-sizing:border-box;width:100%;max-width:1100px;margin:auto;padding:clamp(16px,4vw,48px)}
+#subject-room.homework-page h1 {font-size:clamp(21px,3vw,30px);line-height:1.4;margin:20px 0}
+#subject-room.homework-page .r-homework {max-width:none}
+#subject-room .homework-table,#subject-room.homework-page .katex-display {max-width:100%;overflow-x:auto}
+#subject-room .homework-table table {min-width:100%;overflow-wrap:normal}
 #subject-room .r-homework {line-height:1.8;overflow-wrap:anywhere}
 #subject-room .r-homework :is(figure,img,svg) {max-width:100%;height:auto;margin-inline:0}
 #subject-room .r-homework > details {padding:12px 0;border-bottom:1px solid var(--line)}
