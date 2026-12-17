@@ -70,6 +70,11 @@ async function test(){
             count('labs');
             validate(key+' lab',window.LioraLabs.render(cid,model,{}, {revealed:true},w.answerPairs?.lab));
           }else if(cid!=='accounting'||w.num!==1)report(key,'missing lesson');
+          if(cid==='economics' && w.answerPairs?.['ex-6']?.en?.startsWith('Monopoly:')){
+            const en=parse(A.tutorial(w)).querySelector('.answer-pair [lang=en] .ans-body');
+            if(en?.querySelectorAll('strong').length!==5 || en.querySelectorAll('br').length!==4)
+              report(key,'Monopoly definitions must start on separate lines');
+          }
           const homework=parse(w.tutorialAnswers||'');
           const list=homework.querySelectorAll(':scope > p.c-blue');
           const size=list.length||homework.querySelectorAll(':scope > ol > li, :scope > details, .tut-guide ol').length;

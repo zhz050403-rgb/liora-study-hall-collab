@@ -11,6 +11,23 @@
   }
   function plain(en,zh,shared=''){return pair(text(en),text(zh),shared);}
   const fragments=html=>{const box=document.createElement('template');box.innerHTML=html;return box.content;};
+  // Mirror labelled bilingual definitions without guessing breaks at punctuation.
+  function englishAnswer(en,nodes){
+    const labels=nodes.flatMap(node=>[...(node.querySelectorAll?.('strong,b')||[])])
+      .filter(el=>/^\s*[:：]/.test(el.nextSibling?.textContent||''))
+      .map(el=>el.textContent.trim()).filter(label=>/^[a-z]/i.test(label));
+    if(labels.length<2)return text(en);
+    const lines=[];
+    let pos=0;
+    for(const label of labels){
+      const i=en.toLowerCase().indexOf(label.toLowerCase()+':',pos);
+      if(i<0 || (!lines.length && en.slice(0,i).trim()) || (i && !/\s/.test(en[i-1])))return text(en);
+      if(lines.length)lines.push(text(en.slice(pos,i).trimEnd()),'<br>');
+      pos=i+label.length;
+      lines.push('<strong>'+esc(en.slice(i,pos))+'</strong>');
+    }
+    return lines.join('')+text(en.slice(pos));
+  }
   function answer(week,id,original){
     const record=week.answerPairs?.[id];
     if(!record?.en)return original;
@@ -21,7 +38,7 @@
     const figures=children.filter(shared).map(html).join('');
     const zh=record.zh?text(record.zh):body;
     const source=record.zh&&record.keep?'<details class="ans-source"><summary>原材料 · Source</summary>'+body+'</details>':'';
-    return pair(text(record.en),zh,figures+source);
+    return pair(englishAnswer(record.en,children.filter(n=>!shared(n))),zh,figures+source);
   }
   function exam(q){
     const points=lang=>(q.points||[]).map((p,i)=>'<p><b>'+(i+1)+'. </b>'+text(p[lang])+'</p>').join('');
