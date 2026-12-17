@@ -327,6 +327,7 @@
     hideBar();
     try { window.getSelection().removeAllRanges(); } catch (e) {}
 
+    if (snap.pageKey !== currentPageKey() || !snap.anchor.isConnected) return;
     var note = '';
     if (askNote) {
       note = window.prompt('给这段高光写一句批注：', '') || '';
@@ -347,7 +348,14 @@
       var res = await apiPostAnnotation(payload);
       var saved = res.item || Object.assign({ id: 'hl_' + Date.now() }, payload);
       annotationsMap[saved.id] = saved;
-      if (currentPageKey() === payload.route) wrapMatch(getContentRoot(), saved);
+      if (currentPageKey() === payload.route) {
+        ++applySeq; // Ignore reads that started before this save completed.
+        const root=getContentRoot();
+        if (!root.querySelector('mark[data-hl-id="'+CSS.escape(saved.id)+'"]') && !wrapMatch(root,saved)) {
+          notify('高光已保存，当前页面未能定位原文');
+          return;
+        }
+      }
       notify(note ? '已画高光并保存批注到云端' : '已保存高光到云端');
     } catch (e) {
       notify(e.message || '保存高光失败');
@@ -381,10 +389,20 @@
 
     var st;
     try { st = await apiFetchStudy(); } catch (e) { return; }
-    if (seq !== applySeq) return;
+    if (seq !== applySeq || pageKey !== currentPageKey() || root !== getContentRoot()) return;
 
     var all = (st && Array.isArray(st.annotations)) ? st.annotations : [];
     var pageList = all.filter(function (a) { return a && a.route === pageKey && a.quote && a.quote.length >= 2; });
+    // Rebuilding marks splits text nodes and can collapse an active selection.
+    const selection=window.getSelection();
+    if (selection && !selection.isCollapsed && root.contains(selection.anchorNode)) {
+      document.addEventListener('selectionchange',function resume(){
+        if (!selection.isCollapsed && root.contains(selection.anchorNode)) return;
+        document.removeEventListener('selectionchange',resume);
+        if(seq===applySeq && pageKey===currentPageKey()) applyHighlights();
+      });
+      return;
+    }
     clearAllMarks(root);
     annotationsMap = {};
 
@@ -419,28 +437,59 @@
     if (!sel || sel.isCollapsed || !sel.rangeCount) { hideBar(); return; }
     var txt = sel.toString();
     var trimmed = txt.trim();
-    if (trimmed.length < 2 || trimmed.length > 600) { hideBar(); return; }
+    if (trimmed.length < 2) { hideBar(); return; }
 
     var range = sel.getRangeAt(0);
     var root = getContentRoot();
     if (!root || !root.contains(range.commonAncestorContainer)) { hideBar(); return; }
     var ancEl = range.commonAncestorContainer.nodeType === 1 ? range.commonAncestorContainer : range.commonAncestorContainer.parentElement;
     if (isExcludedElement(ancEl)) { hideBar(); return; }
+    if (trimmed.length > 800) {
+      hideBar();
+      if (document.querySelector('.ed-course-shell')) notify('一次最多高亮 800 个字符，请分段选择');
+      return;
+    }
 
     var rect = range.getBoundingClientRect();
     if (!rect || (rect.width === 0 && rect.height === 0)) { hideBar(); return; }
 
     pendingSel = extractSelectionContext(root, range);
+    pendingSel.pageKey = pageKey;
+    pendingSel.anchor = range.startContainer;
     if (!pendingSel.quote || pendingSel.quote.trim().length < 2) { hideBar(); return; }
 
-    var left = Math.max(12, Math.min(window.innerWidth - 220, rect.left + rect.width / 2 - 105));
-    var top = Math.max(12, rect.top - 48);
-    barEl.style.left = left + 'px';
-    barEl.style.top = top + 'px';
     barEl.style.display = 'flex';
+    positionBar(rect);
+  }
+
+  function positionBar(rect) {
+    const gap=8, width=barEl.offsetWidth, height=barEl.offsetHeight;
+    const left=rect.left+(rect.width-width)/2;
+    const top=rect.top>height+gap ? rect.top-height-gap : rect.bottom+gap;
+    barEl.style.left=Math.max(gap,Math.min(innerWidth-width-gap,left))+'px';
+    barEl.style.top=Math.max(gap,Math.min(innerHeight-height-gap,top))+'px';
   }
 
   function wireEvents() {
+    let timer,dragging=false;
+    document.addEventListener('pointerdown',()=>{dragging=true;clearTimeout(timer);});
+    const finish=()=>{dragging=false;};
+    document.addEventListener('pointerup',finish);
+    document.addEventListener('pointercancel',finish);
+    document.addEventListener('selectionchange',()=>{
+      clearTimeout(timer);
+      if(!dragging)timer=setTimeout(handleSelectionCheck,90);
+    });
+    function trackSelection(){
+      if(!pendingSel || barEl.style.display!=='flex')return;
+      const sel=window.getSelection();
+      if(!pendingSel.anchor.isConnected || !sel?.rangeCount || sel.isCollapsed)return hideBar();
+      const rect=sel.getRangeAt(0).getBoundingClientRect();
+      if(rect.bottom<0 || rect.top>innerHeight)return hideBar();
+      positionBar(rect);
+    }
+    window.addEventListener('scroll',trackSelection,true);
+    window.addEventListener('resize',trackSelection);
     document.addEventListener('mouseup', function (e) {
       if (e.target && (e.target.closest('#lh-hl-bar') || e.target.closest('#lh-hl-pop'))) return;
       setTimeout(handleSelectionCheck, 15);

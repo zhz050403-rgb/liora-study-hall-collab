@@ -117,6 +117,19 @@ async function interactions(h,p) {
  await h.go(p,'#/annotations');await click('[data-an-jump]');await p.waitForSelector('#roomText mark.lh-hl');
  assert.match(p.url(),/item=sec-2/);
  await click('#weekMenu');assert.equal(await p.locator('#r-modal input[data-tick]').first().isChecked(),true);await click('[data-close]');
+ // Classic reading must also react to selection changes without a mouseup.
+ await h.go(p,'#/c/economics/term1x/10?view=classic');
+ await p.waitForSelector('#edNoteBody p',{state:'attached'});
+ await p.evaluate(()=>{
+   const el=document.querySelector('#edNoteBody p');
+   for(let d=el.closest('details');d;d=d.parentElement.closest('details'))d.open=true;
+   el.scrollIntoView({block:'center',behavior:'instant'});
+   getSelection().selectAllChildren(el);
+ });
+ await click('[data-hl-pick=green]');
+ await p.waitForSelector('#edNoteBody mark.lh-hl-green');
+ await p.reload();
+ await p.waitForSelector('#edNoteBody mark.lh-hl-green',{state:'attached'});
  await go('mathematics/term1/7');
  for(const [v,ok] of [['0/0',false],['3',false],['8/2',true]]){
    await p.fill('[data-sim=result]',v);await click('[data-validate]');
