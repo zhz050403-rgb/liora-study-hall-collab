@@ -14,7 +14,7 @@
     computing: '计算机应用',
     english: '学术英语',
     management: '管理学',
-    'commercial-law': '商法',
+    'commercial-law': '商业环境',
     general: '综合'
   };
 
@@ -140,7 +140,7 @@
       app.innerHTML = '<div class="lh-wrap">' +
         '<div class="lh-page-hero">' +
           '<h1>📚 全科学习方法与考前速查手册（Term 1 &amp; Term 2）</h1>' +
-          '<p>100% 核对 UNSW College 2026 官方 Course Outline 原件：完整展示每科第一、第二学期全部考核权重、截止周次、AI 3Cs 合规边界、公式/函数/Rubric 速查卡与考场避坑清单（含 Term 2 新开管理学与商法占位）。</p>' +
+          '<p>依据各科官方课程大纲整理考核权重、截止周次与作答要求。具体考核安排以课程通知为准。</p>' +
         '</div>' +
         '<div class="lh-tabs">' + tabs +
           '<button class="lh-btn" style="margin-left:auto" onclick="window.print()">🖨️ 打印 / 存 PDF</button>' +

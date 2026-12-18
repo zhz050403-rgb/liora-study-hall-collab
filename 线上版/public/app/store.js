@@ -11,7 +11,7 @@
     try { return JSON.parse(raw || 'null'); } catch { return null; }
   }
   function visitCourse(hash) {
-    return typeof hash==='string' && hash.match(/^#\/c\/(accounting|mathematics|computing|economics|english|extracurricular)\/(?:term1x?|term2|modules)\/\d+(?:\?|$)/)?.[1];
+    return typeof hash==='string' && hash.match(/^#\/c\/(accounting|mathematics|computing|economics|english|management|commercial-law|extracurricular)\/(?:term1x?|term2|modules)\/\d+(?:\?|$)/)?.[1];
   }
   function overlay(base,patch) {
     const copy = Object.assign({lastVisit:null},base,patch);
@@ -110,6 +110,7 @@
   const title=w=>String(w.title||'').replace(/^(?:Week|模块)\s*\d+\s*[·\-—:：]?\s*/i,'');
   const termText=t=>({term1:'Term 1',term1x:'Term 1 补充',term2:'Term 2',modules:'专题'})[t.id]||t.name||t.id;
   function weekLabel(t,w) {
+    if (w.displayLabel) return w.displayLabel;
     const id=(t.id==='modules'?'M':'W')+w.num;
     const pos=w.outline?.label;
     return id+(pos&&pos!=='大纲第 '+w.num+' 周'?' · '+pos:'');
@@ -154,7 +155,7 @@
   }
   async function loadIndex() {
     if (chunks.index) return chunks.index;
-    const idx=await readJSON('/data-chunks/index.json?v=20261213-v35',x=>Array.isArray(x?.courses));
+    const idx=await readJSON('/data-chunks/index.json?v=20261217-v40',x=>Array.isArray(x?.courses));
     idx.courses.forEach(orderCourse);
     chunks.index=idx;
     return idx;
@@ -165,7 +166,7 @@
     const key=id+'/'+term+'-'+Number(num);
     if (recentWeeks.has(key)) return recentWeeks.get(key);
     try {
-      const pack=await readJSON('/data-chunks/weeks/'+key+'.json?v=20261213-v35',data=>
+      const pack=await readJSON('/data-chunks/weeks/'+key+'.json?v=20261217-v40',data=>
         data?.course?.id===id && data.term===term && data.week?.num===Number(num) &&
         data.course.terms?.find(t=>t.id===term)?.weeks?.some(w=>w.num===Number(num)) &&
         (key==='accounting/term1-1'?data.lessons?.length===35:!!data.model?.en),2,signal);
@@ -188,7 +189,7 @@
 
   async function loadCourse(courseId,attempts=2,signal) {
     if (Object.prototype.hasOwnProperty.call(chunks.courses,courseId)) return chunks.courses[courseId];
-    const data=await readJSON('/data-chunks/courses/' + encodeURIComponent(courseId) + '.json?v=20261213-v35',
+    const data=await readJSON('/data-chunks/courses/' + encodeURIComponent(courseId) + '.json?v=20261217-v40',
       x=>x?.id===courseId && Array.isArray(x.terms),attempts,signal);
     const course=orderCourse(data);
     // Pre-class and the new reader use the very same excerpts and task IDs.
@@ -217,7 +218,7 @@
   async function loadSearchIndex() {
     if (searchIdxCache) return searchIdxCache;
     try {
-      var r = await fetch('/data-chunks/search-index.json?v=20261213-v35', { credentials: 'same-origin' });
+      var r = await fetch('/data-chunks/search-index.json?v=20261217-v40', { credentials: 'same-origin' });
       if (r.ok) searchIdxCache = await r.json();
     } catch (e) {}
     return searchIdxCache;

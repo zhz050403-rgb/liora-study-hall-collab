@@ -22,7 +22,7 @@
   let cleanup=null,session=0;
   function load(cid) {
     if(!Object.prototype.hasOwnProperty.call(tracks,cid)||cid==='extracurricular')throw Error('未知课程');
-    if(!cache.has(cid))cache.set(cid,window.LioraStore.readJSON('/data-chunks/rooms/'+cid+'.json?v=20261213-v35',x=>!!x&&typeof x==='object')
+    if(!cache.has(cid))cache.set(cid,window.LioraStore.readJSON('/data-chunks/rooms/'+cid+'.json?v=20261217-v40',x=>!!x&&typeof x==='object')
       .catch(e=>{cache.delete(cid);throw e;}));
     return cache.get(cid);
   }
@@ -254,7 +254,10 @@
       const obj=JSON.parse(draft.items['room-sim']?.answer||'{}');
       if(obj&&typeof obj==='object'&&!Array.isArray(obj))sim=obj;
     }catch { /* No saved simulation. */ }
-    const refs=[...(m.refs||[]),...(w.onlineSources||[]).filter(r=>!m.refs?.some(a=>a.path===r.path))];
+    const localRefs = m.refs || [];
+    const moodle = course.moodleUrl ? [{path:course.moodleUrl,name:'Moodle 课程 · 含原始视频'}] : [];
+    const weekRefs = [...(w.onlineSources||[]),...(w.linkedSources||[]),...(w.courseSources||[]),...moodle];
+    const refs = [...new Map([...localRefs,...weekRefs].map(r=>[r.path,r])).values()];
     const tick=(k,t)=>`<label class="r-tick"><input type="checkbox" data-tick="${esc(k)}" ${io.done(slot+':'+k)?'checked':''}>${esc(t)}</label>`;
     const weekSelect=weekRows.length>1?`<select id="r-week" title="${esc(plainTitle)}" aria-label="选择周次">${weekRows.map(x=>`<option value="${esc(x.hash)}" ${x.hash===route?'selected':''}>${esc(x.hash===route?order.termText(term)+' · '+unit:x.name)}</option>`).join('')}</select>`:'';
     host.innerHTML=`<div id="subject-room" data-course="${cid}">
@@ -587,7 +590,7 @@
       root.dataset.part=item.part;
       $('#roomText').innerHTML=`<div class="r-meta"><div class="r-eyebrow">${name}　/　${extra?'M':'W'}${pad(w.num)}</div><i></i><span>${count}</span>
         ${w.outline?'<button data-menu="map" class="r-link">'+esc(w.outline.label)+' · 词表 ↗</button>':''}
-        ${labMode?'<button data-menu="materials" class="r-link">'+(refs.length||slidePages.length?'本周原件 ↗':'本周清单 ↗')+'</button>':''}</div>${body}`;
+        ${(labMode||course.moodleUrl)?'<button data-menu="materials" class="r-link">'+(refs.length||slidePages.length?'本周原件 ↗':'本周清单 ↗')+'</button>':''}</div>${body}`;
       if(lecture)typesetInputs($('#roomText'));
       if(!labMode)typeset($('#roomText .r-prose'));
       if(!labMode)typeset($('#roomText .r-answer.r-prose'));
