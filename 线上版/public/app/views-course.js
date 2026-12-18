@@ -721,8 +721,10 @@
       '<a class="week-step" href="'+esc(href(item.termId,item.num))+'" aria-label="'+direction+' · '+esc(order.title(item))+'">'+text+'</a>':
       '<span class="week-step" aria-disabled="true">'+text+'</span>';
     const short=({accounting:'会计',mathematics:'数学',economics:'经济学',computing:'计算机',english:'英语'})[course.id]||'专题';
-    const label=course.extra?'M'+num:(tid==='term1x'?'补充':tid==='term2'?'T2':'T1')+' · W'+num;
-    const options=course.terms.map(t=>'<optgroup label="'+esc(order.termText(t))+'">'+t.weeks.map(w=>
+    const econ=course.id==='economics';
+    const currentUnit=econ&&order.economicsCatalog(course).find(group=>group.term===term)?.rows.find(row=>row.num===Number(num)&&row.unit!==0);
+    const label=currentUnit?order.termText(term)+' · '+(currentUnit.unit===null?currentUnit.label:'U'+currentUnit.unit):course.extra?'M'+num:(tid==='term1x'?'补充':tid==='term2'?'T2':'T1')+' · W'+num;
+    const options=econ?order.economicsOptions(course,tid,num,suffix):course.terms.map(t=>'<optgroup label="'+esc(order.termText(t))+'">'+t.weeks.map(w=>
       '<option value="'+esc(href(t.id,w.num))+'"'+(t===term&&w.num===Number(num)?' selected':'')+'>'+
       esc(order.weekLabel(t,w)+'　'+order.title(w))+'</option>').join('')+'</optgroup>').join('');
     return '<nav class="course-weekbar" aria-label="切换课程和周次">'+
@@ -871,7 +873,7 @@
       var biConcepts = week.bilingualConcepts || [];
       var qaList = week.examQA || [];
 
-      var termPills = terms.length > 1 ? (
+      var termPills = course.id!=='economics' && terms.length > 1 ? (
         '<div class="ed-term-pills">' + terms.map(function (t) {
           var firstW = (t.weeks && t.weeks[0]) ? t.weeks[0].num : 1;
           var qSuffix = prepMode ? '?mode=prep' : hasReader ? '?view=classic' : '';
@@ -879,7 +881,15 @@
         }).join('') + '</div>'
       ) : '';
 
-      var weekListHtml = weeks.map(function (w) {
+      var weekListHtml = course.id==='economics' ? order.economicsCatalog(course).map(({term:group,rows})=>
+        '<section class="econ-unit-group" aria-label="'+esc(order.termText(group))+'"><h4>'+esc(order.termText(group))+'</h4>'+rows.map(row=>{
+          const current=group===term&&row.num===Number(week.num)&&row.unit!==0;
+          const done=window.LioraStore.isWeekDone(course.id,group.id,row.num);
+          const suffix=prepMode?'?mode=prep':hasReader?'?view=classic':'';
+          return '<button class="ed-week-btn'+(current?' active':'')+(done?' done':'')+
+            '" data-goto="#/c/economics/'+group.id+'/'+row.num+suffix+'"><span class="ed-week-name">'+
+            (done?'<b>✓ </b>':'')+'- '+esc(row.label)+'</span></button>';
+        }).join('')+'</section>').join('') : weeks.map(function (w) {
         var isCur = Number(w.num) === Number(week.num);
         var isDone = window.LioraStore.isWeekDone(course.id, term.id, w.num);
         var dCnt = Number(w.diagramCount) || 0;

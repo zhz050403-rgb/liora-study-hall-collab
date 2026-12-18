@@ -63,8 +63,8 @@
     }
     const a = split(english), b = split(chinese);
     if (a.length !== words.length || b.length !== words.length) return '';
-    return words.map((word,i)=>'<div class="definition-line"><div lang="en">'+termButton(word)+
-      ': '+esc(a[i])+'</div><div lang="zh-CN" class="r-zh">'+esc(b[i])+'</div></div>').join('');
+    return words.map((word,i)=>'<div class="definition-line"><div class="definition-heading">'+termButton(word)+
+      '</div><div lang="en">'+esc(a[i])+'</div><div lang="zh-CN" class="r-zh">'+esc(b[i])+'</div></div>').join('');
   }
   function pair(en,zh,shared=''){
     if(!en||!zh)return zh||en||shared;

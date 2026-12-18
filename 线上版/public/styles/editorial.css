@@ -3482,3 +3482,14 @@ body.ed-focus .ed-main-col { max-width: 820px; margin: 0 auto; width: 100%; }
   .ed-home-prep-item {gap:6px;padding:10px 11px}
 }
 @media(max-width:1000px){.ed-course-actions .ed-btn {width:100%;justify-content:center}}
+
+/* Definition titles retain the existing highlight control on a separate line. */
+#app .definition-line {margin-block:0 1rem;padding:.2rem .25rem;min-width:0;overflow:visible}
+#app .definition-heading {margin-bottom:.25rem}
+#app .definition-heading .definition-term {white-space:normal;max-width:100%;overflow-wrap:anywhere}
+#app .answer-pair > .definition-line:last-child {margin-bottom:0;padding-bottom:.5rem}
+#app .answer-pair .ans-version {grid-column:1;grid-row:auto;width:auto;margin-inline:0;padding-inline:0}
+#app .answer-pair .ans-version + .ans-version {border-left:0;border-top:1px solid #cbdad7}
+
+.ed-week-list .econ-unit-group .ed-week-btn {grid-template-columns:minmax(0,1fr)}
+.ed-week-list .econ-unit-group .ed-week-name {overflow-wrap:normal;word-break:normal}
