@@ -2299,7 +2299,7 @@ export default {
     const isHttps = url.protocol === 'https:';
 
     if (p === '/__health') {
-      return jsonRes({ ok: true, runtime: 'cloudflare-workers', multiUser: true, release: '20261217-v40', weeklyReads: 'append-v1', ts: Date.now() });
+      return jsonRes({ ok: true, runtime: 'cloudflare-workers', multiUser: true, release: '20261218-v41', weeklyReads: 'append-v1', ts: Date.now() });
     }
 
     if (p === WEEKLY_API + '/publish') {
