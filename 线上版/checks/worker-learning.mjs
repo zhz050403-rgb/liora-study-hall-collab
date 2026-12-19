@@ -110,6 +110,18 @@ test('malformed stored records fail closed rather than resetting personal data',
   assert.equal(store.get(k),raw);
 });
 
+test('Term 2 subjects can sync queued visits with other progress', async()=>{
+  const {call}=await fixture();
+  const courseVisits={};
+  for(const id of ['management','commercial-law']){
+    courseVisits[id]={hash:'#/c/'+id+'/term2/1?view=classic',at:75,title:id};
+  }
+  await call(save,{patch:{courseVisits,lastVisit:courseVisits.management}});
+  const state=JSON.parse((await call(save)).data['xinnan-portal-state-v1']);
+  assert.deepEqual(state.courseVisits,courseVisits);
+  await call(save,{patch:{courseVisits:{management:courseVisits['commercial-law']}}},400);
+});
+
 test('course visits survive a subject change, older writes, account switches and legacy clients',async()=>{
   const {call,user}=await fixture();
   const a={hash:'#/c/accounting/term1/2?part=read&item=sec-1',at:50,title:'A'};
