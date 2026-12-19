@@ -72,11 +72,10 @@
     host.innerHTML = '<div id="week-one">'+shell+'</div>';
     const root = host.querySelector('#week-one');
     const $ = id => root.querySelector('#'+id);
-    if(io.weeks?.length){
+    if(io.weekOptions){
       const picker=document.createElement('select');
       picker.setAttribute('aria-label','选择周次');picker.className='acc-week';
-      io.weeks.forEach(row=>picker.add(new Option(row.href===route?row.name.split('　')[0]:row.name,row.href)));
-      picker.value=route;
+      picker.innerHTML=io.weekOptions;
       picker.onchange=()=>window.LioraNav.go(picker.value);
       $('unitTitle').before(picker);
     }
@@ -380,7 +379,7 @@
     const active=resume ? pages.find(p=>p.unit===+resume.get('unit') && p.page===+resume.get('page')) : null;
     cleanup=mount(host,{pages,week,exercises:items,draft,unavailable:!!st.unavailable},{
       live:true,
-      weeks:term.weeks.map(w=>({name:window.LioraOrder.weekLabel(term,w)+'　'+window.LioraOrder.title(w),href:'#/c/accounting/'+term.id+'/'+w.num})),
+      weekOptions:window.LioraOrder.catalogueOptions(course,term.id,1),
       last:active?.id,resume:href===route&&active?last:href,
       image:p=>'/data-chunks/accounting-week1/u'+p.unit+'-'+pad(p.page)+'.jpg?v=20261211-v30',
       save(patch,current) {

@@ -151,22 +151,63 @@
       [null,13,'Unit 11 Tutorial 与期末复习']
     ]
   };
-  function economicsCatalog(course) {
-    return course.terms.filter(term=>economicsUnits[term.id]).map(term=>({
-      term, rows:economicsUnits[term.id]
-        .filter(([,num])=>term.weeks.some(week=>week.num===num))
-        .map(([unit,num,name])=>({num,unit,label:unit===null?name:'U'+unit+' '+name}))
-    }));
+  const accountingUnits = [
+    [1,1,'Introduction to Accounting 会计导论'],
+    [2,1,'Accounting Conventions 会计惯例'],
+    [3,2,'Double-entry Bookkeeping and Transaction Analysis 复式记账与交易分析'],
+    [4,3,'General Journal 日记账分录'],
+    [5,4,'Adjusting Entries 调整分录'],
+    [6,5,'Ledger and T-accounts 分类账与 T 型账户'],
+    [7,6,'Columnar Accounts and Trial Balance 多栏式账户与试算平衡表'],
+    [null,7,'期中复习与巩固'],
+    [8,8,'Income Statement and Excel 利润表与 Excel 入门'],
+    [9,9,'Balance Sheet 资产负债表'],
+    [10,10,'Financial Statement Analysis 财务报表分析'],
+    [10,11,'Cash Flow Statement 现金流量表'],
+    [null,12,'总复习与考试结构'],
+    [null,13,'模拟考试']
+  ];
+  const reviewTitle=/^(?:复习与巩固|期中复盘周|考前冲刺周|考前综合复习|Exam Revision|挑战周|考试说明与复习|考试答疑|期末考信息)/i;
+  function catalogueTitle(w) {
+    const name=title(w).replace(/^Unit\s*\d+\s*[·:\-]?\s*/i,'');
+    const [lead,...rest]=name.split(' - ');
+    const tail=rest.join(' - ');
+    return /^[\u3400-\u9fff]/.test(lead)&&/^[A-Za-z]/.test(tail)
+      ? tail+' '+lead : name.replace(/\s+·\s+(?=[\u3400-\u9fff])/,' ');
   }
-  function economicsOptions(course, termId, weekNum, suffix='') {
-    return economicsCatalog(course).map(({term,rows})=>
-      '<optgroup label="'+termText(term)+'">'+rows.map(row=>{
-        const selected=term.id===termId&&row.num===Number(weekNum)&&row.unit!==0;
-        return '<option value="#/c/economics/'+term.id+'/'+row.num+suffix+'"'+(selected?' selected':'')+'>- '+row.label+'</option>';
+  function catalogue(course) {
+    return (course.terms||[]).map(term=>{
+      const fixed=course.id==='economics'?economicsUnits[term.id]
+        :course.id==='accounting'&&term.id==='term1'?accountingUnits:null;
+      const byNumber=new Map(term.weeks.map(w=>[Number(w.num),w]));
+      const numbers=[...byNumber.keys()].sort((a,b)=>a-b);
+      const mapped=new Set(fixed?.map(([,num])=>num));
+      const entries=[...(fixed||[]),...numbers.filter(num=>!mapped.has(num)).map(num=>{
+        const week=byNumber.get(num);
+        const name=catalogueTitle(week);
+        const actual=title(week).match(/^Unit\s*(\d+)\b/i);
+        return [actual?Number(actual[1]):reviewTitle.test(title(week))?null:num,num,name];
+      })].filter(([,num])=>byNumber.has(num));
+      const primary=new Map(entries.filter(([,num])=>byNumber.has(num)).map(([,num],i)=>[num,i]));
+      const rows=entries.map(([unit,num,name],i)=>({
+        unit,num,label:unit===null?name:(term.id==='modules'?'M':'U')+unit+' '+name,
+        primary:primary.get(num)===i
+      }));
+      return {term,rows};
+    });
+  }
+  const routeForRow=(course,term,row,suffix='')=>'#/c/'+course.id+'/'+term.id+'/'+row.num+suffix;
+  const escapeCatalogue=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  function catalogueOptions(course, termId, weekNum, suffix='') {
+    return catalogue(course).map(({term,rows})=>
+      '<optgroup label="'+escapeCatalogue(termText(term))+'">'+rows.map(row=>{
+        const selected=term.id===termId&&row.num===Number(weekNum)&&row.primary;
+        return '<option value="'+escapeCatalogue(routeForRow(course,term,row,suffix))+'"'+
+          (selected?' selected':'')+'>- '+escapeCatalogue(row.label)+'</option>';
       }).join('')+'</optgroup>'
     ).join('');
   }
-  window.LioraOrder={economicsCatalog,economicsOptions,title,termText,weekLabel,pathFor,orderCourse,outlineWeeks};
+  window.LioraOrder={catalogue,catalogueOptions,routeForRow,title,termText,weekLabel,pathFor,orderCourse,outlineWeeks};
 
   // No persistent course cache across account changes. Only share concurrent requests.
   const inflight = new Map(), recentWeeks = new Map();
