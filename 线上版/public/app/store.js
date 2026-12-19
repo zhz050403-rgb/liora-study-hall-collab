@@ -236,7 +236,7 @@
 
   async function loadCourse(courseId,attempts=2,signal) {
     if (Object.prototype.hasOwnProperty.call(chunks.courses,courseId)) return chunks.courses[courseId];
-    const data=await readJSON('/data-chunks/courses/' + encodeURIComponent(courseId) + '.json?v=20261217-v40',
+    const data=await readJSON('/data-chunks/courses/' + encodeURIComponent(courseId) + '.json?v=' + (courseId==='economics'?'20261218-v42':'20261217-v40'),
       x=>x?.id===courseId && Array.isArray(x.terms),attempts,signal);
     const course=orderCourse(data);
     // Pre-class and the new reader use the very same excerpts and task IDs.
