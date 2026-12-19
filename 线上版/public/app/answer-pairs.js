@@ -4,8 +4,72 @@
   const esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const text=s=>esc(s).replace(/\n/g,'<br>');
   const part=(language,label,html)=>'<section class="ans-version" lang="'+language+'"><b class="ans-title">'+label+'</b><div class="ans-body">'+html+'</div></section>';
+
+  function termKey(name) {
+    return 'liora-definition:' + (window.__CLOUD_BOOT__?.uid || 'local') + ':' + name.toLowerCase();
+  }
+  function termButton(name) {
+    const key = termKey(name);
+    let active = true;
+    try { active = localStorage.getItem(key) !== 'off'; } catch {}
+    return '<button type="button" class="definition-term" aria-pressed="'+active+
+      '" title="点击切换术语高亮和加粗">'+esc(name)+'</button>';
+  }
+  function syncTerms(root) {
+    for (const el of root.querySelectorAll('.definition-term')) {
+      try { el.setAttribute('aria-pressed',String(localStorage.getItem(termKey(el.textContent)) !== 'off')); } catch {}
+    }
+  }
+  const app = document.getElementById('app');
+  if (app) new MutationObserver(records => {
+    for (const record of records) for (const node of record.addedNodes) {
+      if (node.nodeType === 1) syncTerms(node);
+    }
+  }).observe(app,{childList:true,subtree:true});
+
+  document.addEventListener('click', event => {
+    const button = event.target.closest?.('.definition-term');
+    if (!button) return;
+    const key = termKey(button.textContent);
+    const active = button.getAttribute('aria-pressed') !== 'true';
+    document.querySelectorAll('.definition-term').forEach(other => {
+      if (termKey(other.textContent) === key) other.setAttribute('aria-pressed', String(active));
+    });
+    try { localStorage.setItem(key, active ? 'on' : 'off'); } catch {}
+  });
+
+  // Pair only definitions whose labels occur in the same order in both languages.
+  function definitions(en, zh) {
+    const english = fragments(en);
+    const chinese = fragments(zh);
+    if (english.querySelector('img,svg,table,details,a') || chinese.querySelector('img,svg,table,details,a')) return '';
+    const words = [...chinese.querySelectorAll('strong,b')].map(el=>el.textContent.trim().replace(/[:：]$/, ''));
+    if (!words.length || words.some(word=>!/^([A-Za-z][A-Za-z &()/’'.,-]{1,70})$/.test(word))) return '';
+    function split(root) {
+      root.querySelectorAll('br').forEach(br=>br.replaceWith(' '));
+      const body = root.textContent.trim();
+      let start = 0;
+      const lines = [];
+      for (const word of words) {
+        const pos = body.indexOf(word, start);
+        if (pos < 0 || (!start && pos !== 0)) return [];
+        const suffix = body.slice(pos + word.length).match(/^\s*[:：]\s*/);
+        if (!suffix) return [];
+        if (start) lines.push(body.slice(start, pos).trim());
+        start = pos + word.length + suffix[0].length;
+      }
+      lines.push(body.slice(start).trim());
+      return lines;
+    }
+    const a = split(english), b = split(chinese);
+    if (a.length !== words.length || b.length !== words.length) return '';
+    return words.map((word,i)=>'<div class="definition-line"><div class="definition-heading">'+termButton(word)+
+      '</div><div lang="en">'+esc(a[i])+'</div><div lang="zh-CN" class="r-zh">'+esc(b[i])+'</div></div>').join('');
+  }
   function pair(en,zh,shared=''){
     if(!en||!zh)return zh||en||shared;
+    const lines = definitions(en,zh);
+    if (lines) return '<div class="answer-pair">'+lines+shared+'</div>';
     return '<div class="answer-pair">'+part('en','English',en)+part('zh-CN','中文',zh)+
       (shared?'<div class="ans-shared">'+shared+'</div>':'')+'</div>';
   }
@@ -112,6 +176,6 @@
     const en=extract('en'),zh=extract('zh-CN');
     return en&&zh?'English\n'+en+'\n中文\n'+zh:root.textContent.trim().slice(0,1900);
   }
-  window.LioraAnswers={answer,exam,lecture,plain,pair,tutorial,forReview};
+  window.LioraAnswers={termButton,answer,exam,lecture,plain,pair,tutorial,forReview};
 })();
 

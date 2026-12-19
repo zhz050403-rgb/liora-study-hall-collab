@@ -288,33 +288,6 @@
     "term": "term1"
   },
   {
-    "id": "eco-eos",
-    "course": "economics",
-    "week": "8",
-    "en": "Economies of Scale",
-    "zh": "规模经济",
-    "def": "长期内扩大生产规模导致长期平均成本（LRAC）下降。",
-    "term": "term1x"
-  },
-  {
-    "id": "eco-pc",
-    "course": "economics",
-    "week": "9",
-    "en": "Perfect Competition",
-    "zh": "完全竞争市场",
-    "def": "大量买卖方、同质产品、自由进出、价格接受者（P = MR = AR），长期经济利润为零。",
-    "term": "term1x"
-  },
-  {
-    "id": "eco-monopoly",
-    "course": "economics",
-    "week": "10",
-    "en": "Monopoly",
-    "zh": "垄断市场",
-    "def": "单一卖家、高进入壁垒、价格制定者（MR < P），利润最大化条件 MC = MR。",
-    "term": "term1x"
-  },
-  {
     "id": "eco-gdp",
     "course": "economics",
     "week": "1",
@@ -781,141 +754,6 @@
     "zh": "分摊固定成本",
     "def": "固定成本不变时，产量越大，每单位分摊的固定成本越低。",
     "term": "term1"
-  },
-  {
-    "id": "economics-auto-94",
-    "course": "economics",
-    "week": "8",
-    "en": "Returns to scale",
-    "zh": "规模报酬",
-    "def": "所有投入同比例变化，比较产出变化比例是更高、相同还是更低。",
-    "term": "term1x"
-  },
-  {
-    "id": "economics-auto-95",
-    "course": "economics",
-    "week": "8",
-    "en": "Economies / Diseconomies of scale",
-    "zh": "规模经济 / 规模不经济",
-    "def": "长期平均成本随产量增加而下降或上升。",
-    "term": "term1x"
-  },
-  {
-    "id": "economics-auto-96",
-    "course": "economics",
-    "week": "8",
-    "en": "Internal economies of scale",
-    "zh": "内部规模经济",
-    "def": "企业自身扩大使单位成本下降，例如分工更细。",
-    "term": "term1x"
-  },
-  {
-    "id": "economics-auto-97",
-    "course": "economics",
-    "week": "8",
-    "en": "External economies of scale",
-    "zh": "外部规模经济",
-    "def": "行业扩张引发配套发展，使企业成本下降。",
-    "term": "term1x"
-  },
-  {
-    "id": "economics-auto-98",
-    "course": "economics",
-    "week": "8",
-    "en": "Internal / External diseconomies of scale",
-    "zh": "内部 / 外部规模不经济",
-    "def": "内部协调负担增加或行业扩张推高要素价格，均可能抬高单位成本。",
-    "term": "term1x"
-  },
-  {
-    "id": "economics-auto-99",
-    "course": "economics",
-    "week": "8",
-    "en": "Merger / Takeover",
-    "zh": "合并 / 收购",
-    "def": "合并指企业结合，收购强调取得控制。",
-    "term": "term1x"
-  },
-  {
-    "id": "economics-auto-100",
-    "course": "economics",
-    "week": "8",
-    "en": "Horizontal / Vertical integration",
-    "zh": "横向 / 纵向一体化",
-    "def": "横向整合连接同一生产环节，纵向整合连接上下游。",
-    "term": "term1x"
-  },
-  {
-    "id": "economics-auto-101",
-    "course": "economics",
-    "week": "8",
-    "en": "Diversification",
-    "zh": "多元化",
-    "def": "把业务拓展到不同产品或市场。",
-    "term": "term1x"
-  },
-  {
-    "id": "economics-auto-102",
-    "course": "economics",
-    "week": "8",
-    "en": "Profit maximisation",
-    "zh": "利润最大化",
-    "def": "比较总收益减总成本。内部解需核验 MR 和 MC 的相对变化，并比较边界。",
-    "term": "term1x"
-  },
-  {
-    "id": "economics-auto-103",
-    "course": "economics",
-    "week": "9",
-    "en": "Market structure",
-    "zh": "市场结构",
-    "def": "按企业数量、产品差异、进入壁垒和定价能力区分市场。",
-    "term": "term1x"
-  },
-  {
-    "id": "economics-auto-104",
-    "course": "economics",
-    "week": "9",
-    "en": "Price taker",
-    "zh": "价格接受者",
-    "def": "单个企业按市场价格交易。",
-    "term": "term1x"
-  },
-  {
-    "id": "economics-auto-105",
-    "course": "economics",
-    "week": "9",
-    "en": "Homogeneous product",
-    "zh": "同质产品",
-    "def": "消费者视为完全相同的产品。",
-    "term": "term1x"
-  },
-  {
-    "id": "economics-auto-106",
-    "course": "economics",
-    "week": "9",
-    "en": "Barriers to entry / exit",
-    "zh": "进入 / 退出壁垒",
-    "def": "进入或离开行业时面对的限制与成本。",
-    "term": "term1x"
-  },
-  {
-    "id": "economics-auto-107",
-    "course": "economics",
-    "week": "9",
-    "en": "Loss minimisation",
-    "zh": "亏损最小化",
-    "def": "短期亏损时，比较继续生产与停产的损失。",
-    "term": "term1x"
-  },
-  {
-    "id": "economics-auto-108",
-    "course": "economics",
-    "week": "9",
-    "en": "Shut down position",
-    "zh": "停产点",
-    "def": "通常成本曲线下，价格低于最低 AVC 时停产，恰好等于时两者均可。",
-    "term": "term1x"
   },
   {
     "id": "mathematics-auto-109",
@@ -2781,159 +2619,6 @@
     "def": "Data interpretation: the skill of reading statistical and graphical information, identifying trends and relationships, and drawing reasoned economic conclusions from the data presented."
   },
   {
-    "id": "week-economics-term1x-5-c3053b259",
-    "course": "economics",
-    "week": "5",
-    "term": "term1x",
-    "en": "Price elasticity of demand (PED)",
-    "zh": "需求价格弹性",
-    "def": "The percentage change in quantity demanded divided by the percentage change in own price, other things equal."
-  },
-  {
-    "id": "week-economics-term1x-5-a510a1173",
-    "course": "economics",
-    "week": "5",
-    "term": "term1x",
-    "en": "Midpoint formula",
-    "zh": "中点公式（弧弹性）",
-    "def": "Use the average of the two values as the denominator of each percentage change."
-  },
-  {
-    "id": "week-economics-term1x-5-741c50876",
-    "course": "economics",
-    "week": "5",
-    "term": "term1x",
-    "en": "Income elasticity of demand (YED)",
-    "zh": "收入弹性",
-    "def": "Divide the percentage change in quantity demanded by the percentage change in income."
-  },
-  {
-    "id": "week-economics-term1x-6-e4cf4dfd4",
-    "course": "economics",
-    "week": "6",
-    "term": "term1x",
-    "en": "Law of Diminishing Returns",
-    "zh": "边际报酬递减规律",
-    "def": "With other inputs fixed, extra units of a variable input eventually add less to output."
-  },
-  {
-    "id": "week-economics-term1x-6-62ca08486",
-    "course": "economics",
-    "week": "6",
-    "term": "term1x",
-    "en": "Marginal Product (MP)",
-    "zh": "边际产量",
-    "def": "The change in total output per additional unit of a variable input, holding other inputs fixed."
-  },
-  {
-    "id": "week-economics-term1x-6-a3a3dd828",
-    "course": "economics",
-    "week": "6",
-    "term": "term1x",
-    "en": "Explicit cost",
-    "zh": "显性成本",
-    "def": "A payment for using a resource, such as wages paid to employees."
-  },
-  {
-    "id": "week-economics-term1x-7-5d559dddb",
-    "course": "economics",
-    "week": "7",
-    "term": "term1x",
-    "en": "Market failure",
-    "zh": "市场失灵",
-    "def": "The market outcome fails to allocate resources efficiently."
-  },
-  {
-    "id": "week-economics-term1x-7-4f699837b",
-    "course": "economics",
-    "week": "7",
-    "term": "term1x",
-    "en": "Externality",
-    "zh": "外部性",
-    "def": "An uncompensated cost or benefit affecting a third party."
-  },
-  {
-    "id": "week-economics-term1x-7-3eb39d9c4",
-    "course": "economics",
-    "week": "7",
-    "term": "term1x",
-    "en": "Negative externality",
-    "zh": "负外部性",
-    "def": "An uncompensated cost imposed on a third party."
-  },
-  {
-    "id": "week-economics-term1x-10-7274f4e77",
-    "course": "economics",
-    "week": "10",
-    "term": "term1x",
-    "en": "Barriers to entry",
-    "zh": "进入壁垒",
-    "def": "Factors making it difficult for new suppliers to enter a market, such as high fixed costs."
-  },
-  {
-    "id": "week-economics-term1x-10-57c0d52e7",
-    "course": "economics",
-    "week": "10",
-    "term": "term1x",
-    "en": "Natural monopoly",
-    "zh": "自然垄断",
-    "def": "One supplier can serve relevant market demand at lower total cost than multiple suppliers."
-  },
-  {
-    "id": "week-economics-term1x-11-3b232fd5b",
-    "course": "economics",
-    "week": "11",
-    "term": "term1x",
-    "en": "Monopolistic competition",
-    "zh": "垄断竞争",
-    "def": "Many sellers offer differentiated products and entry is relatively easy."
-  },
-  {
-    "id": "week-economics-term1x-11-5f3a86888",
-    "course": "economics",
-    "week": "11",
-    "term": "term1x",
-    "en": "Product differentiation",
-    "zh": "产品差异化",
-    "def": "Real or perceived differences that make close substitutes less than identical."
-  },
-  {
-    "id": "week-economics-term1x-11-b4502765e",
-    "course": "economics",
-    "week": "11",
-    "term": "term1x",
-    "en": "Oligopoly",
-    "zh": "寡头",
-    "def": "A few important firms make decisions that depend on the responses of rivals."
-  },
-  {
-    "id": "week-economics-term1x-12-f80c47c74",
-    "course": "economics",
-    "week": "12",
-    "term": "term1x",
-    "en": "Production Possibilities Curve",
-    "zh": "生产可能性曲线",
-    "def": "The boundary of attainable combinations of two outputs at given technology and resources."
-  },
-  {
-    "id": "week-economics-term1x-12-8b5c0853a",
-    "course": "economics",
-    "week": "12",
-    "term": "term1x",
-    "en": "Elasticity",
-    "zh": "弹性",
-    "def": "The percentage response of one variable to a one-percent change in another, holding other influences constant."
-  },
-  {
-    "id": "week-economics-term1x-12-7b82a1889",
-    "course": "economics",
-    "week": "12",
-    "term": "term1x",
-    "en": "Perfect competition",
-    "zh": "完全竞争",
-    "def": "Many price takers sell an identical product with free entry and exit."
-  },
-  {
     "id": "week-mathematics-term1-1-d0966cf4b",
     "course": "mathematics",
     "week": "1",
@@ -3454,5 +3139,59 @@
     "en": "Binomial mean",
     "zh": "二项分布均值",
     "def": "np。"
+  },
+  {
+    "course": "economics",
+    "term": "term1",
+    "week": "7",
+    "en": "Price taker",
+    "zh": "价格接受者",
+    "def": "个别厂商无法影响市场价格，按既定市场价格销售。",
+    "id": "eco-26-price-taker"
+  },
+  {
+    "course": "economics",
+    "term": "term1",
+    "week": "7",
+    "en": "Shutdown point",
+    "zh": "停产点",
+    "def": "短期价格等于最低平均可变成本时，厂商在停产和继续生产之间无差异。",
+    "id": "eco-26-shutdown-point"
+  },
+  {
+    "course": "economics",
+    "term": "term1",
+    "week": "8",
+    "en": "Barriers to entry",
+    "zh": "进入壁垒",
+    "def": "阻止或限制新厂商进入市场的因素，例如专利或特许经营权。",
+    "id": "eco-26-barriers-to-entry"
+  },
+  {
+    "course": "economics",
+    "term": "term1",
+    "week": "8",
+    "en": "Deadweight loss",
+    "zh": "无谓损失",
+    "def": "垄断减产使一部分原可实现的交易消失，由此损失的总剩余。",
+    "id": "eco-26-deadweight-loss"
+  },
+  {
+    "course": "economics",
+    "term": "term1",
+    "week": "9",
+    "en": "Product differentiation",
+    "zh": "产品差异化",
+    "def": "通过产品特征、品牌或服务形成与其他厂商不同的产品。",
+    "id": "eco-26-product-differentiation"
+  },
+  {
+    "course": "economics",
+    "term": "term1",
+    "week": "9",
+    "en": "Strategic interdependence",
+    "zh": "策略相互依赖",
+    "def": "寡头厂商的最优决策取决于竞争者可能采取的行动。",
+    "id": "eco-26-strategic-interdependence"
   }
 ]

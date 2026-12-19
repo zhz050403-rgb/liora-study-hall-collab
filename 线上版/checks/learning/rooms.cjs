@@ -118,7 +118,7 @@ async function interactions(h,p) {
  assert.match(p.url(),/item=sec-2/);
  await click('#weekMenu');assert.equal(await p.locator('#r-modal input[data-tick]').first().isChecked(),true);await click('[data-close]');
  // Classic reading must also react to selection changes without a mouseup.
- await h.go(p,'#/c/economics/term1x/10?view=classic');
+ await h.go(p,'#/c/accounting/term1/9?view=classic');
  await p.waitForSelector('#edNoteBody p',{state:'attached'});
  await p.evaluate(()=>{
    const el=document.querySelector('#edNoteBody p');

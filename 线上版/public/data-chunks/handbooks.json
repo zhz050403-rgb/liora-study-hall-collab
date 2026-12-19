@@ -309,15 +309,15 @@
       },
       {
         "title": "手算 CS、PS、税收与无谓损失 DWL（三角形面积法 + 图解）",
-        "term": "term1x",
-        "week": 6,
+        "term": "term1",
+        "week": 4,
         "q": "Deadweight Loss",
         "summary": "考试常给带数字的供需图或方程，让你在征从量税 / 最高限价 / 最低限价后精确算出 CS、PS、政府税收和无谓损失 DWL 的美元金额并涂阴影。记住三角形面积公式 1/2 × 底 × 高即可秒杀！",
         "hasDiagram": true
       },
       {
         "title": "中点弹性公式防除错分母 & 总收益 TR 联动 2 秒速判",
-        "term": "term1x",
+        "term": "term1",
         "week": 5,
         "q": "Midpoint Elasticity",
         "summary": "普通百分比法从 $10 涨到 $12 和从 $12 降到 $10 算出来的弹性竟然不同！两点之间算弹性必须用中点公式（分母取中点平均数），并熟练掌握「价格涨跌如何影响总收益 TR」的 2 秒判断。",
@@ -1117,126 +1117,176 @@
   },
   {
     "id": "management",
-    "title": "管理学 · Term 2 通关方法与速查手册（待导入大纲）",
-    "en": "Management (UNSW FNDN Term 2) · Placeholder — Awaiting 2026 Official Course Outline",
+    "title": "管理学 · Term 2 考核与学习手册",
+    "en": "Management",
     "color": "#0f766e",
-    "term2Placeholder": true,
-    "assessmentOverview": "📌 本科为 Term 2 新开课程。目前尚未拿到 2026 Term 2 官方 Course Outline，此处保留占位不臆造考核比例；收到官方 PDF 后第一时间补齐精确权重、截止周次与 AI 3Cs 边界。",
+    "assessmentOverview": "权重与周次依据管理学课程大纲第 14 页。各次考核具体说明见考核指南及 Moodle。",
     "assessmentTerms": [
       {
-        "term": "Term 2 · 管理学考核结构（待导入 2026 官方大纲）",
-        "weightNote": "暂未公布 · 拿到 Course Outline 后 100% 原样录入",
+        "term": "Term 2 · 考核结构",
+        "weightNote": "合计 100%",
         "items": [
           {
-            "name": "待导入 2026 Term 2 官方考核明细",
-            "weight": "待公布",
-            "due": "Term 2 开课后更新",
-            "rule": "待核对官方 AI 3Cs 分类",
-            "tip": "请把官方 Course Outline PDF 直接发给我，即可一键填入精准权重、截止日期、Rubric 与全学期每周精讲笔记。"
+            "name": "A1a 反思报告 1",
+            "weight": "10%",
+            "due": "第 4 周",
+            "rule": "个人 · 课堂完成",
+            "tip": "根据课堂案例，应用管理理论分析自己的学习与行动。"
+          },
+          {
+            "name": "A1b 反思报告 2",
+            "weight": "10%",
+            "due": "第 8 周",
+            "rule": "个人 · 课堂完成",
+            "tip": "完成第二次反思，日期及具体要求以 Moodle 通知为准。"
+          },
+          {
+            "name": "A2 小组展示",
+            "weight": "10%",
+            "due": "第 9–12 周，按组排期",
+            "rule": "小组 · 课堂展示",
+            "tip": "使用指定案例与相应管理概念完成小组分析。"
+          },
+          {
+            "name": "A3 课堂参与档案",
+            "weight": "20%",
+            "due": "持续评估",
+            "rule": "个人与小组",
+            "tip": "准备习题课，用可见的参与、沟通与小组协作体现学习。"
+          },
+          {
+            "name": "A4 期末考试",
+            "weight": "50%",
+            "due": "考试周",
+            "rule": "个人 · 监考",
+            "tip": "选择题、简答题和案例分析。大纲载明含 10 分钟读题在内共 2 小时 10 分钟。"
           }
         ]
       }
     ],
     "assessments": [
       {
-        "name": "Term 2 官方考核结构待导入",
-        "weight": "待公布",
-        "rule": "Term 2 新开课程占位",
-        "tip": "收到 2026 Term 2 官方 Course Outline PDF 后立即更新精确权重与截止周次"
+        "name": "A1a 反思报告 1",
+        "weight": "10%",
+        "due": "第 4 周",
+        "rule": "个人 · 课堂完成",
+        "tip": "根据课堂案例，应用管理理论分析自己的学习与行动。"
+      },
+      {
+        "name": "A1b 反思报告 2",
+        "weight": "10%",
+        "due": "第 8 周",
+        "rule": "个人 · 课堂完成",
+        "tip": "完成第二次反思，日期及具体要求以 Moodle 通知为准。"
+      },
+      {
+        "name": "A2 小组展示",
+        "weight": "10%",
+        "due": "第 9–12 周，按组排期",
+        "rule": "小组 · 课堂展示",
+        "tip": "使用指定案例与相应管理概念完成小组分析。"
+      },
+      {
+        "name": "A3 课堂参与档案",
+        "weight": "20%",
+        "due": "持续评估",
+        "rule": "个人与小组",
+        "tip": "准备习题课，用可见的参与、沟通与小组协作体现学习。"
+      },
+      {
+        "name": "A4 期末考试",
+        "weight": "50%",
+        "due": "考试周",
+        "rule": "个人 · 监考",
+        "tip": "选择题、简答题和案例分析。大纲载明含 10 分钟读题在内共 2 小时 10 分钟。"
       }
     ],
     "weeklyMethod": [
-      "理论先抓框架（POLC 四大职能：Planning / Organising / Leading / Controlling），再用真实企业案例把抽象概念落地。",
-      "简答与案例分析坚持三段式：Theory Definition（精准英文术语）→ Case Application（紧扣案例证据）→ Evaluation（利弊与适用边界）。",
-      "同步复用 Term 1 学术英语的 Harvard 引用、Synthesis 综合改写与正式语域规范，写商业报告不丢格式分。"
+      "在课程页打开对应讲义和习题课原件。",
+      "先完成原题，再按课程大纲中的考核要求复核。"
     ],
-    "cheatSheets": [
-      {
-        "title": "开课前预热 · 管理学通用分析框架速览",
-        "rows": [
-          [
-            "POLC 管理职能",
-            "Planning（计划与目标）、Organising（组织结构与分工）、Leading（领导与激励）、Controlling（绩效监控与纠偏）"
-          ],
-          [
-            "SWOT 环境扫描",
-            "内部：Strengths（优势）/ Weaknesses（劣势）；外部：Opportunities（机会）/ Threats（威胁）"
-          ],
-          [
-            "PESTLE 宏观分析",
-            "Political / Economic / Social / Technological / Legal / Environmental 六维外部环境扫描"
-          ]
-        ]
-      }
-    ],
-    "pitfalls": [
-      "只背理论定义却不结合题目案例事实（Case Evidence）作答，很难拿到高分段。",
-      "把 SWOT 的内部因素（企业可控的 S/W）与外部环境（行业/宏观的 O/T）写混。"
-    ],
+    "cheatSheets": [],
+    "pitfalls": [],
     "mustKnowToolkit": []
   },
   {
     "id": "commercial-law",
-    "title": "商法 · Term 2 通关方法与速查手册（待导入大纲）",
-    "en": "Commercial Law (UNSW FNDN Term 2) · Placeholder — Awaiting 2026 Official Course Outline",
+    "title": "商业环境 · Term 2 考核与学习手册",
+    "en": "Business Environments",
     "color": "#7c2d12",
-    "term2Placeholder": true,
-    "assessmentOverview": "📌 本科为 Term 2 新开课程。目前尚未拿到 2026 Term 2 官方 Course Outline，此处保留占位不臆造考核比例；收到官方 PDF 后第一时间补齐精确权重、截止周次与 AI 3Cs 边界。",
+    "assessmentOverview": "权重与范围依据 Business Environments 2026 O1 大纲第 16–26 页。",
     "assessmentTerms": [
       {
-        "term": "Term 2 · 商法考核结构（待导入 2026 官方大纲）",
-        "weightNote": "暂未公布 · 拿到 Course Outline 后 100% 原样录入",
+        "term": "Term 2 · 考核结构",
+        "weightNote": "合计 100%",
         "items": [
           {
-            "name": "待导入 2026 Term 2 官方考核明细",
-            "weight": "待公布",
-            "due": "Term 2 开课后更新",
-            "rule": "待核对官方 AI 3Cs 分类",
-            "tip": "请把官方 Course Outline PDF 直接发给我，即可一键填入精准权重、截止日期、经典判例表与全学期每周精讲笔记。"
+            "name": "A1 课堂参与档案",
+            "weight": "15%",
+            "due": "持续评估",
+            "rule": "个人 · C2",
+            "tip": "完成阅读和准备，从第 2 到第 13 周的习题课记录参与。"
+          },
+          {
+            "name": "A2 合同法案例分析",
+            "weight": "25%",
+            "due": "第 6 周习题课",
+            "rule": "个人 · 监考 · C1",
+            "tip": "范围 Unit 3–4。读题 5 分钟、手写作答 60 分钟，按 IPAC 组织答案。"
+          },
+          {
+            "name": "A3 挑战周活动",
+            "weight": "10%",
+            "due": "第 7 周",
+            "rule": "小组 · C1",
+            "tip": "范围 Unit 1–5，具体要求和评分表见 Moodle。"
+          },
+          {
+            "name": "A4 期末考试",
+            "weight": "50%",
+            "due": "考试周",
+            "rule": "个人 · 监考 · C1",
+            "tip": "范围 Unit 1、2、5–10。读题 10 分钟、手写作答 120 分钟，含选择、简答和长答。"
           }
         ]
       }
     ],
     "assessments": [
       {
-        "name": "Term 2 官方考核结构待导入",
-        "weight": "待公布",
-        "rule": "Term 2 新开课程占位",
-        "tip": "收到 2026 Term 2 官方 Course Outline PDF 后立即更新精确权重与截止周次"
+        "name": "A1 课堂参与档案",
+        "weight": "15%",
+        "due": "持续评估",
+        "rule": "个人 · C2",
+        "tip": "完成阅读和准备，从第 2 到第 13 周的习题课记录参与。"
+      },
+      {
+        "name": "A2 合同法案例分析",
+        "weight": "25%",
+        "due": "第 6 周习题课",
+        "rule": "个人 · 监考 · C1",
+        "tip": "范围 Unit 3–4。读题 5 分钟、手写作答 60 分钟，按 IPAC 组织答案。"
+      },
+      {
+        "name": "A3 挑战周活动",
+        "weight": "10%",
+        "due": "第 7 周",
+        "rule": "小组 · C1",
+        "tip": "范围 Unit 1–5，具体要求和评分表见 Moodle。"
+      },
+      {
+        "name": "A4 期末考试",
+        "weight": "50%",
+        "due": "考试周",
+        "rule": "个人 · 监考 · C1",
+        "tip": "范围 Unit 1、2、5–10。读题 10 分钟、手写作答 120 分钟，含选择、简答和长答。"
       }
     ],
     "weeklyMethod": [
-      "所有案例分析题铁律使用 IRAC 四步法：Issue（争议点）→ Rule（法条与判例）→ Application（案情逐条套用）→ Conclusion（明确结论）。",
-      "每周单独维护一张「判例速记表」：Case Name + 一句话案情 + Legal Principle（裁判规则），考前闭眼能默出核心判例。",
-      "区分成文法（Statute / Legislation，如 ACL）与普通法判例（Common Law / Case Precedent），引用时写全法律名称与关键要件。"
+      "在课程页打开对应讲义和习题课原件。",
+      "先完成原题，再按课程大纲中的考核要求复核。"
     ],
-    "cheatSheets": [
-      {
-        "title": "开课前预热 · 澳洲商法核心答题模板（IRAC）",
-        "rows": [
-          [
-            "I · Issue（争议点）",
-            "精准界定要解决的法律问题（例：Whether a valid contract was formed between A and B...）"
-          ],
-          [
-            "R · Rule（规则与判例）",
-            "列明适用的法律构成要件（Elements）、成文法条款与经典判例（Case Precedents）"
-          ],
-          [
-            "A · Application（事实套用）",
-            "逐一将题目中的具体事实与法律要件对应分析，并讨论双方可能的抗辩（Defences）——占分最高！"
-          ],
-          [
-            "C · Conclusion（结论）",
-            "给出清晰法律结论与救济方式（Remedies，如 Damages / Rescission / Injunction）"
-          ]
-        ]
-      }
-    ],
-    "pitfalls": [
-      "跳过 Application 直接从 Rule 跳到 Conclusion（空背法条不结合案情事实会丢掉绝大部分步骤分）。",
-      "混淆 Invitation to Treat（要约邀请，如货架标价/广告）与 Offer（正式要约），是合同法首考头号陷阱。"
-    ],
+    "cheatSheets": [],
+    "pitfalls": [],
     "mustKnowToolkit": []
   }
 ]

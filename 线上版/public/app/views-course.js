@@ -721,8 +721,10 @@
       '<a class="week-step" href="'+esc(href(item.termId,item.num))+'" aria-label="'+direction+' · '+esc(order.title(item))+'">'+text+'</a>':
       '<span class="week-step" aria-disabled="true">'+text+'</span>';
     const short=({accounting:'会计',mathematics:'数学',economics:'经济学',computing:'计算机',english:'英语'})[course.id]||'专题';
-    const label=course.extra?'M'+num:(tid==='term1x'?'补充':tid==='term2'?'T2':'T1')+' · W'+num;
-    const options=course.terms.map(t=>'<optgroup label="'+esc(order.termText(t))+'">'+t.weeks.map(w=>
+    const econ=course.id==='economics';
+    const currentUnit=econ&&order.economicsCatalog(course).find(group=>group.term===term)?.rows.find(row=>row.num===Number(num)&&row.unit!==0);
+    const label=currentUnit?order.termText(term)+' · '+(currentUnit.unit===null?currentUnit.label:'U'+currentUnit.unit):course.extra?'M'+num:(tid==='term1x'?'补充':tid==='term2'?'T2':'T1')+' · W'+num;
+    const options=econ?order.economicsOptions(course,tid,num,suffix):course.terms.map(t=>'<optgroup label="'+esc(order.termText(t))+'">'+t.weeks.map(w=>
       '<option value="'+esc(href(t.id,w.num))+'"'+(t===term&&w.num===Number(num)?' selected':'')+'>'+
       esc(order.weekLabel(t,w)+'　'+order.title(w))+'</option>').join('')+'</optgroup>').join('');
     return '<nav class="course-weekbar" aria-label="切换课程和周次">'+
@@ -757,7 +759,7 @@
 
   async function renderCourse(app, courseId, termId, weekNum, page) {
     const startHash=page.hash;
-    const names={accounting:'会计',economics:'经济学',computing:'计算机',english:'英语',mathematics:'数学',extracurricular:'课外拓展'};
+    const names={accounting:'会计',economics:'经济学',computing:'计算机',english:'英语',mathematics:'数学',management:'管理学','commercial-law':'商业环境',extracurricular:'课外拓展'};
     const label=esc(names[courseId]||'课程')+(/^\d+$/.test(weekNum)?' · '+(courseId==='extracurricular'?'M':'W')+weekNum:'');
     const options=new URLSearchParams(startHash.split('?')[1]);
     const suffix=options.get('mode')==='homework'?'?mode=homework':options.get('mode')==='prep'?'?mode=prep':options.get('view')==='classic'?'?view=classic':'';
@@ -891,7 +893,7 @@
       var biConcepts = week.bilingualConcepts || [];
       var qaList = week.examQA || [];
 
-      var termPills = terms.length > 1 ? (
+      var termPills = course.id!=='economics' && terms.length > 1 ? (
         '<div class="ed-term-pills">' + terms.map(function (t) {
           var firstW = (t.weeks && t.weeks[0]) ? t.weeks[0].num : 1;
           var qSuffix = prepMode ? '?mode=prep' : hasReader ? '?view=classic' : '';
@@ -899,7 +901,15 @@
         }).join('') + '</div>'
       ) : '';
 
-      var weekListHtml = weeks.map(function (w) {
+      var weekListHtml = course.id==='economics' ? order.economicsCatalog(course).map(({term:group,rows})=>
+        '<section class="econ-unit-group" aria-label="'+esc(order.termText(group))+'"><h4>'+esc(order.termText(group))+'</h4>'+rows.map(row=>{
+          const current=group===term&&row.num===Number(week.num)&&row.unit!==0;
+          const done=window.LioraStore.isWeekDone(course.id,group.id,row.num);
+          const suffix=prepMode?'?mode=prep':hasReader?'?view=classic':'';
+          return '<button class="ed-week-btn'+(current?' active':'')+(done?' done':'')+
+            '" data-goto="#/c/economics/'+group.id+'/'+row.num+suffix+'"><span class="ed-week-name">'+
+            (done?'<b>✓ </b>':'')+'- '+esc(row.label)+'</span></button>';
+        }).join('')+'</section>').join('') : weeks.map(function (w) {
         var isCur = Number(w.num) === Number(week.num);
         var isDone = window.LioraStore.isWeekDone(course.id, term.id, w.num);
         var dCnt = Number(w.diagramCount) || 0;
@@ -999,7 +1009,8 @@
         ? window.LioraAnswers.tutorial(week)
         : '<p style="color:var(--muted);margin:0">本周暂无独立课后答案，可先刷上方「本单元必考大题」或前往「多科闭卷刷题」。</p>';
 
-      var onlinePdfs = week.onlineSources || [];
+      var onlinePdfs = [...(week.onlineSources || []),...(week.linkedSources || [])];
+      var courseSources = week.courseSources || [];
       var gloss = week.glossary || [];
       var offlineFiles = week.files || [];
 
@@ -1124,18 +1135,23 @@
             '</div>' +
             '<div class="ed-card" style="margin-bottom:14px"><div class="ed-prose" id="edTutBody">' + tutHtml + '</div></div>' +
 
+            (course.moodleUrl ?
+              '<details class="ed-card"><summary>课程大纲、考核与通用资料</summary><ul>' +
+              courseSources.map(f=>'<li><a href="'+esc(f.path)+'" target="_blank" rel="noopener noreferrer">'+esc(f.name)+'</a></li>').join('') +
+              '</ul><p>原件使用 Google Drive 的现有权限。可在 <a target="_blank" rel="noopener noreferrer" href="'+
+              esc(course.moodleUrl)+'">Moodle 课程</a> 查看完整资料与视频。</p></details>' : '') +
             /* 第 3 站：站内原件 PDF 与核心中英术语 */
             '<div id="sec-resources" class="ed-stage-head">' +
               '<h2>📄 课件原件与核心中英术语</h2>' +
               '<span class="sub">随学随查原件、背考场术语</span>' +
             '</div>' +
             '<div class="ed-card" style="margin-bottom:14px">' +
-              '<h3 style="margin:0 0 10px;font-family:var(--serif);font-size:15.5px;color:var(--navy-900)">📄 本周可在线直达原件（站内已核验 PDF）</h3>' +
+              '<h3 style="margin:0 0 10px;font-family:var(--serif);font-size:15.5px;color:var(--navy-900)">📄 本周课件原件</h3>' +
               (onlinePdfs.length
                 ? '<div style="display:flex;flex-wrap:wrap;gap:8px">' + onlinePdfs.map(function (f) {
                     return '<a class="ed-btn ed-btn-sm ed-btn-primary" target="_blank" rel="noopener" href="' + esc(f.path) + '">📎 ' + esc(f.name) + ' ↗</a>';
                   }).join('') + '</div>'
-                : '<p style="font-size:13.5px;color:var(--muted);margin:0">本周核心双语概念、必考大题与例题已完整整理在上方正文中。</p>') +
+                : '<p style="font-size:13.5px;color:var(--muted);margin:0">本周没有单独列出的课件，请查看课程通用资料。</p>') +
             '</div>' +
             '<div class="ed-card" style="margin-bottom:14px">' +
               '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;gap:8px;flex-wrap:wrap">' +

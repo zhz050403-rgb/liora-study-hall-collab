@@ -11,7 +11,7 @@
     try { return JSON.parse(raw || 'null'); } catch { return null; }
   }
   function visitCourse(hash) {
-    return typeof hash==='string' && hash.match(/^#\/c\/(accounting|mathematics|computing|economics|english|extracurricular)\/(?:term1x?|term2|modules)\/\d+(?:\?|$)/)?.[1];
+    return typeof hash==='string' && hash.match(/^#\/c\/(accounting|mathematics|computing|economics|english|management|commercial-law|extracurricular)\/(?:term1x?|term2|modules)\/\d+(?:\?|$)/)?.[1];
   }
   function overlay(base,patch) {
     const copy = Object.assign({lastVisit:null},base,patch);
@@ -110,6 +110,7 @@
   const title=w=>String(w.title||'').replace(/^(?:Week|模块)\s*\d+\s*[·\-—:：]?\s*/i,'');
   const termText=t=>({term1:'Term 1',term1x:'Term 1 补充',term2:'Term 2',modules:'专题'})[t.id]||t.name||t.id;
   function weekLabel(t,w) {
+    if (w.displayLabel) return w.displayLabel;
     const id=(t.id==='modules'?'M':'W')+w.num;
     const pos=w.outline?.label;
     return id+(pos&&pos!=='大纲第 '+w.num+' 周'?' · '+pos:'');
@@ -118,7 +119,54 @@
   function pathFor(terms,current) {
     return terms.filter(t=>(t.id==='term1x')===(current.id==='term1x'));
   }
-  window.LioraOrder={title,termText,weekLabel,pathFor,orderCourse,outlineWeeks};
+
+  // A unit can share its reader with another topic. Only the visible catalogue is flattened.
+  const economicsUnits = {
+    term1: [
+      [0,1,'经济学导航'],
+      [1,1,'Introduction to Economics 经济学导论'],
+      [2,2,'Production and Technology 生产与技术'],
+      [3,3,'Demand and Supply 需求与供给'],
+      [4,4,'Market Successes and Failures 市场成效与失灵'],
+      [5,5,'Pricing and Income of the Firm and Its Customers 企业定价与收入'],
+      [6,6,'Equilibria in Production 生产均衡'],
+      [7,7,'Perfect Competition 完全竞争'],
+      [8,8,'Monopoly 垄断'],
+      [9,9,'Monopolistic Competition and Oligopoly 垄断竞争与寡头垄断']
+    ],
+    term2: [
+      [0,1,'The Circular Flow Model 循环流量模型'],
+      [1,1,'Economic Growth and GDP 经济增长与 GDP'],
+      [2,2,'Inflation 通货膨胀'],
+      [3,3,'Unemployment 失业'],
+      [4,4,'Aggregate Demand and Supply 总需求与总供给'],
+      [5,5,'Trade and Protection 贸易与保护'],
+      [6,6,'Exchange Rates 汇率'],
+      [null,7,'复习与巩固'],
+      [7,8,'The Financial Sector 金融部门'],
+      [8,9,'Monetary Policy 货币政策'],
+      [9,10,'The Government Budget and Fiscal Policy 政府预算与财政政策'],
+      [10,11,'Interpretation of Economic Statistics 经济统计解读'],
+      [11,12,'Using Economic Policy 经济政策应用'],
+      [null,13,'Unit 11 Tutorial 与期末复习']
+    ]
+  };
+  function economicsCatalog(course) {
+    return course.terms.filter(term=>economicsUnits[term.id]).map(term=>({
+      term, rows:economicsUnits[term.id]
+        .filter(([,num])=>term.weeks.some(week=>week.num===num))
+        .map(([unit,num,name])=>({num,unit,label:unit===null?name:'U'+unit+' '+name}))
+    }));
+  }
+  function economicsOptions(course, termId, weekNum, suffix='') {
+    return economicsCatalog(course).map(({term,rows})=>
+      '<optgroup label="'+termText(term)+'">'+rows.map(row=>{
+        const selected=term.id===termId&&row.num===Number(weekNum)&&row.unit!==0;
+        return '<option value="#/c/economics/'+term.id+'/'+row.num+suffix+'"'+(selected?' selected':'')+'>- '+row.label+'</option>';
+      }).join('')+'</optgroup>'
+    ).join('');
+  }
+  window.LioraOrder={economicsCatalog,economicsOptions,title,termText,weekLabel,pathFor,orderCourse,outlineWeeks};
 
   // No persistent course cache across account changes. Only share concurrent requests.
   const inflight = new Map(), recentWeeks = new Map();
@@ -154,7 +202,7 @@
   }
   async function loadIndex() {
     if (chunks.index) return chunks.index;
-    const idx=await readJSON('/data-chunks/index.json?v=20261213-v35',x=>Array.isArray(x?.courses));
+    const idx=await readJSON('/data-chunks/index.json?v=20261217-v40',x=>Array.isArray(x?.courses));
     idx.courses.forEach(orderCourse);
     chunks.index=idx;
     return idx;
@@ -165,7 +213,7 @@
     const key=id+'/'+term+'-'+Number(num);
     if (recentWeeks.has(key)) return recentWeeks.get(key);
     try {
-      const pack=await readJSON('/data-chunks/weeks/'+key+'.json?v=20261213-v35',data=>
+      const pack=await readJSON('/data-chunks/weeks/'+key+'.json?v=20261217-v40',data=>
         data?.course?.id===id && data.term===term && data.week?.num===Number(num) &&
         data.course.terms?.find(t=>t.id===term)?.weeks?.some(w=>w.num===Number(num)) &&
         (key==='accounting/term1-1'?data.lessons?.length===35:!!data.model?.en),2,signal);
@@ -188,7 +236,7 @@
 
   async function loadCourse(courseId,attempts=2,signal) {
     if (Object.prototype.hasOwnProperty.call(chunks.courses,courseId)) return chunks.courses[courseId];
-    const data=await readJSON('/data-chunks/courses/' + encodeURIComponent(courseId) + '.json?v=20261213-v35',
+    const data=await readJSON('/data-chunks/courses/' + encodeURIComponent(courseId) + '.json?v=20261217-v40',
       x=>x?.id===courseId && Array.isArray(x.terms),attempts,signal);
     const course=orderCourse(data);
     // Pre-class and the new reader use the very same excerpts and task IDs.
@@ -217,7 +265,7 @@
   async function loadSearchIndex() {
     if (searchIdxCache) return searchIdxCache;
     try {
-      var r = await fetch('/data-chunks/search-index.json?v=20261213-v35', { credentials: 'same-origin' });
+      var r = await fetch('/data-chunks/search-index.json?v=20261217-v40', { credentials: 'same-origin' });
       if (r.ok) searchIdxCache = await r.json();
     } catch (e) {}
     return searchIdxCache;
