@@ -85,18 +85,15 @@
     var focusMins = (st.focusSessions || []).filter(function (f) { return f.day === today; }).reduce(function (a, b) { return a + (Number(b.minutes) || 0); }, 0);
     var last = window.LioraStore.getLastVisit();
 
-    var curWeek = 0;
+    const period = window.stdO2Period?.();
+    const curWeek = period?.week;
     var exams = (window.STUDY_PLAN && Array.isArray(window.STUDY_PLAN.exams)) ? window.STUDY_PLAN.exams : [];
-    if (window.STUDY_PLAN && window.STUDY_PLAN.anchor && window.STUDY_PLAN.anchor.term1Start) {
-      var ds = diffDays(window.STUDY_PLAN.anchor.term1Start, today);
-      if (ds >= 0) curWeek = Math.floor(ds / 7) + 1;
-    }
     var upcoming = exams
       .filter(function (e) { return !e.done && e.date && diffDays(today, e.date) >= -6; })
       .sort(function (a, b) { return a.date.localeCompare(b.date); })
       .slice(0, 4);
 
-    if (curWeek > 14) curWeek = 0;
+
     var mainCourses = (idx.courses || []).filter(function (c) { return !c.extra; });
     var prepCourses = mainCourses.filter(function (c) { return !c.placeholder; });
     if (last?.hash?.startsWith('#/c/') && !idx.courses.some(c=>last.hash.startsWith('#/c/'+c.id+'/'))) last=null;
@@ -116,10 +113,10 @@
           short:window.LioraOrder.termText(t).replace('Term ','T')+' · '+window.LioraOrder.weekLabel(t,w).replace(/ /g,'')});
       }
       if (selectedPrepWeek[c.id]) return;
-      var t0 = (c.terms && c.terms[0]) ? c.terms[0] : null;
+      var t0 = c.terms.find(t=>t.id===period?.term) || c.terms[0];
       var ws = (t0 && t0.weeks) ? t0.weeks : [];
       var defW = ws.length ? ws[0].num : 1;
-      if (curWeek > 0) {
+      if (curWeek && t0?.id===period.term) {
         const aligned=ws.find(w=>{
           const [start,end]=window.LioraOrder.outlineWeeks(w);
           return start<=curWeek&&curWeek<=end;
@@ -205,7 +202,7 @@
           '<div>' +
             '<div class="ed-hero-kicker">UNSW FOUNDATION 2026 · PRIVATE STUDY HALL</div>' +
             '<h1>欢迎回到 Liora 的学习小屋</h1>' +
-            '<p>' + (curWeek ? '当前推算 <b>Term 1 · Week ' + curWeek + '</b> · ' : '') +
+            '<p>' + (period ? '当前教学安排 <b>' + period.label + '</b> · ' : '') +
               (st.unavailable ? '暂时无法统计专注时间' : '今日已专注 <b>' + focusMins + ' 分钟</b>') +
               (st.unavailable ? ' · 学习记录暂未读取' : dueMistakes ? ' · 今日待复习错题 <b>' + dueMistakes + ' 题</b>' : ' · 今日暂无待复习错题') +
               '。选好今天最重要的一件事，直接开始。</p>' +

@@ -314,3 +314,25 @@ function renderStudyPlanInline(){
   var todayStr=spTodayStr(); var curWeek=spCurWeek();
   return spStyle()+'<div class="sp-inline">'+spSections(curWeek,todayStr)+'</div>';
 }
+
+// 2026 STD O2. Inclusive Mondays, exclusive end of the final exam week.
+window.stdO2Period = (now = new Date()) => {
+  const day = new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Shanghai',year:'numeric',month:'2-digit',day:'2-digit'}).format(now);
+  if(day<'2026-10-12'||day>='2027-06-14')return null;
+  const term=day<'2027-02-22'?1:2;
+  const periods=term===1?{
+    '2026-10-12':1,'2026-10-19':2,'2026-10-26':3,'2026-11-02':4,'2026-11-09':5,
+    '2026-11-16':6,'2026-11-23':'CW','2026-11-30':'Break','2026-12-07':8,
+    '2026-12-14':9,'2026-12-21':10,'2026-12-28':11,'2027-01-04':12,
+    '2027-01-11':13,'2027-01-18':14,'2027-01-25':'Exam','2027-02-01':'Break',
+    '2027-02-08':'Break','2027-02-15':'Break'
+  }:{
+    '2027-02-22':1,'2027-03-01':2,'2027-03-08':3,'2027-03-15':4,'2027-03-22':5,
+    '2027-03-29':6,'2027-04-05':'CW','2027-04-12':8,'2027-04-19':9,'2027-04-26':10,
+    '2027-05-03':'Break','2027-05-10':11,'2027-05-17':12,'2027-05-24':13,
+    '2027-05-31':14,'2027-06-07':'Exam'
+  };
+  const value=periods[Object.keys(periods).reverse().find(key=>key<=day)];
+  const week=Number.isInteger(value)?value:null;
+  return {term:'term'+term,week,label:'Term '+term+' · '+(week?'Week '+week:value)};
+};
