@@ -609,7 +609,11 @@
     const legacyEconomics = /^#\/c\/economics\/term1x(?:\/(\d+))?(?:\?.*)?$/.exec(hash);
     if (legacyEconomics) {
       const week = {5:5,6:6,7:7,8:6,9:7,10:8,11:9,12:9}[legacyEconomics[1]];
-      window.LioraNav.go('#/c/economics/term1' + (week ? '/'+week : ''));
+      const options = new URLSearchParams(hash.split('?')[1]);
+      // Only carry reading modes. Exercise IDs are specific to the old course.
+      const mode = options.get('view')==='classic' ? '?view=classic' :
+        options.get('mode')==='prep' ? '?mode=prep' : '';
+      window.LioraNav.go('#/c/economics/term1' + (week ? '/'+week+mode : ''));
       return;
     }
     if (hash === '#' || hash === '') hash = '#/';

@@ -72,11 +72,8 @@
       .sort(function (a, b) { return a.date.localeCompare(b.date); })
       .slice(0, 4);
 
-    var curWeek = 0;
-    if (window.STUDY_PLAN && window.STUDY_PLAN.anchor && window.STUDY_PLAN.anchor.term1Start) {
-      var ds = diffDays(window.STUDY_PLAN.anchor.term1Start, today);
-      if (ds >= 0) curWeek = Math.floor(ds / 7) + 1;
-    }
+    const period = window.stdO2Period?.();
+    const curWeek = period?.week;
 
     var root = document.createElement('section');
     root.id = 'lh-cockpit-root';
@@ -119,7 +116,7 @@
           '<div class="lh-panel">' +
             '<div class="lh-panel-head">' +
               '<h2 class="lh-panel-title">📅 实时考期倒计时</h2>' +
-              (curWeek ? '<span class="lh-badge lh-badge-gold">当前推算 Term 1 · Week ' + curWeek + '</span>' : '') +
+              (period ? '<span class="lh-badge lh-badge-gold">当前教学安排 ' + period.label + '</span>' : '') +
             '</div>' +
             examHtml +
             '<div style="margin-top:14px;display:flex;gap:8px;flex-wrap:wrap">' +

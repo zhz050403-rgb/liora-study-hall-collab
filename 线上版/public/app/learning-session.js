@@ -287,7 +287,8 @@
       }
       const detail=recoverable && !volatile.size ? '本机已保留，'+(n<3?'正在自动重试':'请点击重试') : e.message;
       status(slot,e.status === 401 ? '登录已失效' : volatile.size ? '尚未保存' :
-        e.status===400 ? '请检查待传内容' : '未上传',true,detail);
+        e.status===400 ? (state ? '学习进度' : isNote(slot) ? '高亮或批注' :
+          slot==='daily' ? '每日任务' : '预习草稿')+'未同步' : '未上传',true,detail);
       if (interactive) throw new Error('批注未确认。'+detail);
       if (!recoverable) window.LioraStudyApi?.toast(e.message);
     }

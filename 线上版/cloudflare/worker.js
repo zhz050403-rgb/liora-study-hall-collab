@@ -541,7 +541,7 @@ function validVisit(visit) {
     typeof visit.title === 'string' && visit.title.length <= 240 && Number.isFinite(visit.at);
 }
 function visitCourse(visit) {
-  return typeof visit?.hash==='string' && visit.hash.match(/^#\/c\/(accounting|mathematics|computing|economics|english|extracurricular)\/(?:term1x?|term2|modules)\/\d+(?:\?|$)/)?.[1];
+  return typeof visit?.hash==='string' && visit.hash.match(/^#\/c\/(accounting|mathematics|computing|economics|english|management|commercial-law|extracurricular)\/(?:term1x?|term2|modules)\/\d+(?:\?|$)/)?.[1];
 }
 function rememberVisits(progress,items) {
   for (const item of items) {
@@ -2299,7 +2299,7 @@ export default {
     const isHttps = url.protocol === 'https:';
 
     if (p === '/__health') {
-      return jsonRes({ ok: true, runtime: 'cloudflare-workers', multiUser: true, release: '20261219-v45', weeklyReads: 'append-v1', ts: Date.now() });
+      return jsonRes({ ok: true, runtime: 'cloudflare-workers', multiUser: true, release: '20261220-v56', weeklyReads: 'append-v1', ts: Date.now() });
     }
 
     if (p === WEEKLY_API + '/publish') {

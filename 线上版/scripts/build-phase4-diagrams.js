@@ -352,9 +352,9 @@ function diagramAccountingW8() {
 
     `<line x1="24" y1="258" x2="664" y2="258" stroke="${C.navy}" stroke-width="1.5"/>` +
     `<rect x="18" y="274" width="644" height="42" rx="8" fill="${C.goldBg}" stroke="${C.goldBd}"/>` +
-    `<text x="340" y="292" font-size="11.5" font-weight="700" fill="${C.navy}" text-anchor="middle">COGS = Opening Inventory + Net Purchases − Closing Inventory（商贸企业必考公式）</text>` +
-    `<text x="340" y="309" font-size="11" fill="${C.slate}" text-anchor="middle">注意：提款 Drawings 和买设备 Assets 绝不进利润表！</text>`;
-  return frameSvg(id, 680, 328, '多步式利润表（Income Statement）瀑布结构图', 'Unit 8 · From Net Sales to Net Profit (For the period ended ...)', body, '图解：利润表展示一段时期内的盈利路径，最终净利润结转入所有者权益。');
+    `<text x="340" y="292" font-size="11.5" font-weight="700" fill="${C.navy}" text-anchor="middle">COGS = Opening Inventory + Net Purchases + Cartage In (if any) − Closing Inventory</text>` +
+    `<text x="340" y="309" font-size="11" fill="${C.slate}" text-anchor="middle">提款不计费用。自用设备购入时资本化，使用期间的折旧费用计入利润表。</text>`;
+  return frameSvg(id, 680, 328, '多步式利润表（Income Statement）瀑布结构图', 'Unit 8 · From Net Sales to Net Profit (For the period ended ...)', body, '图解：本图假设其他收入为零。若有其他收入，先加到毛利上，再扣除经营费用。');
 }
 
 function diagramAccountingW9() {
