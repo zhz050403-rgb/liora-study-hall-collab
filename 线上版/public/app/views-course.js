@@ -810,6 +810,17 @@
       desktopWeeks(app);
     }
     if (options.get('mode')==='homework') {
+      const header=document.querySelector('#weekHeader span');
+      if(header){
+        const original=header.textContent;
+        const buttons=[...header.parentElement.querySelectorAll('button')].map(b=>[b,b.style.display]);
+        header.textContent=course.nameCn+' / '+window.LioraOrder.termText(term)+' / 第 '+week.num+' 周';
+        buttons.forEach(([b])=>b.style.display='none');
+        page.signal.addEventListener('abort',()=>{
+          header.textContent=original;
+          buttons.forEach(([b,display])=>b.style.display=display);
+        },{once:true});
+      }
       const body=week.tutorialAnswers?window.LioraAnswers.tutorial(week):'<p>本周暂无独立作业。</p>';
       app.innerHTML=weekBar(course,term.id,week.num,suffix)+
         '<article id="subject-room" class="homework-page" data-course="'+esc(course.id)+'">'+
