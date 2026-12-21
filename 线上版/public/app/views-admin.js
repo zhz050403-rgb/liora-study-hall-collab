@@ -311,8 +311,13 @@
             '</div>' +
             '<div style="font-size:12.5px;color:var(--muted);margin-top:4px">' +
               (u.createdBy ? '由 ' + esc(u.createdBy) + ' 创建 · ' : '自助注册 · ') +
-              esc(fmtTime(u.createdAt)) + ' · 最近登录：' + esc(fmtTime(u.lastLoginAt)) +
-              (pr.lastVisit && pr.lastVisit.title ? ' · 最近学到：<b>' + esc(pr.lastVisit.title.slice(0, 28)) + '</b>' : '') +
+              esc(fmtTime(u.createdAt)) +
+              '<div style="display:flex;flex-wrap:wrap;gap:4px 16px;margin:5px 0">' +
+                '<span>最近登录：' + esc(fmtTime(u.lastLoginAt)) + '</span>' +
+                '<span>最近访问课程：' + (pr.lastVisit && Number(pr.lastVisit.at) > 0 ? esc(fmtTime(pr.lastVisit.at)) : '暂无记录') + '</span>' +
+                '<span>学习数据同步：' + (u.lastSyncAt ? esc(fmtTime(u.lastSyncAt)) : '暂无记录') + '</span>' +
+              '</div>' +
+              (pr.lastVisit && pr.lastVisit.title ? '最近学到：<b>' + esc(pr.lastVisit.title.slice(0, 28)) + '</b>' : '') +
             '</div>' +
           '</div>' +
           '<div style="display:flex;gap:6px;flex-wrap:wrap">' +
@@ -450,7 +455,7 @@
         '</div>' +
       '</div>' +
       '<div style="margin-bottom:14px;padding:10px 14px;border-radius:10px;background:#f4f7fb;border:1px solid var(--line);font-size:13px;color:var(--ink-2)">' +
-        '💡 <b>当前权限策略：</b>自助注册（无需邀请码/审核）与后台新建账号默认自动开通<b>全部课程中心 + 读书书架 + 英语工作台 + 高光标注</b>；<b>AI 伴学</b>与<b>课外拓展</b>默认关闭，可随时点击下方「⚙️ 调权限」按人开启（调整后让对方刷新页面立即生效）。' +
+        '时间均为北京时间。最近登录记录登录成功或注册后自动登录的时间。保持登录时再次打开网站不会更新该时间。点击「刷新数据」查看最新记录。<br>💡 <b>当前权限策略：</b>自助注册（无需邀请码/审核）与后台新建账号默认自动开通<b>全部课程中心 + 读书书架 + 英语工作台 + 高光标注</b>；<b>AI 伴学</b>与<b>课外拓展</b>默认关闭，可随时点击下方「⚙️ 调权限」按人开启（调整后让对方刷新页面立即生效）。' +
       '</div>' +
       aiPanelHtml +
       briefPanelHtml +

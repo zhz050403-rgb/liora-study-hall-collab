@@ -185,6 +185,14 @@ function normalizePerms(p) {
   };
 }
 
+const loginKey = uid => 'login-at:' + safeKey(uid);
+async function latestLogin(env, user) {
+  const legacy = Number(user.lastLoginAt) || 0;
+  if (!env.STUDY_KV) return legacy;
+  const stored = await env.STUDY_KV.get(loginKey(user.uid));
+  return Math.max(legacy, Number(stored) || 0);
+}
+
 async function readUsersRegistry(env) {
   if (!env.STUDY_KV) return [];
   const raw = await env.STUDY_KV.get(REGISTRY_KEY, 'json');
@@ -1299,7 +1307,8 @@ async function handleAdminApi(req, url, env, sess) {
         createdBy: u.createdBy || '',
         perms: normalizePerms(u.perms),
         createdAt: u.createdAt || 0,
-        lastLoginAt: u.lastLoginAt || 0,
+        lastLoginAt: await latestLogin(env, u),
+        lastSyncAt: Math.max(st.updatedAt || 0, sd.updatedAt || 0),
         progress: summarizeProgress(st, sd)
       };
     }));
@@ -1400,7 +1409,8 @@ async function handleAdminApi(req, url, env, sess) {
         createdBy: target.createdBy || '',
         perms: normalizePerms(target.perms),
         createdAt: target.createdAt,
-        lastLoginAt: target.lastLoginAt
+        lastLoginAt: await latestLogin(env, target),
+        lastSyncAt: Math.max(st.updatedAt || 0, sd.updatedAt || 0)
       },
       progress: summarizeProgress(st, sd),
       recentFocus: (sd.focusSessions || []).slice(0, 12),
@@ -1419,6 +1429,7 @@ async function handleAdminApi(req, url, env, sess) {
     await writeUsersRegistry(env, users);
     if (env.STUDY_KV) {
       await Promise.all([
+        env.STUDY_KV.delete(loginKey(targetUid)),
         env.STUDY_KV.delete(`state:${safeKey(targetUid)}`),
         env.STUDY_KV.delete(`study:${safeKey(targetUid)}`)
       ]);
@@ -2299,7 +2310,7 @@ export default {
     const isHttps = url.protocol === 'https:';
 
     if (p === '/__health') {
-      return jsonRes({ ok: true, runtime: 'cloudflare-workers', multiUser: true, release: '20261221-v67', weeklyReads: 'append-v1', ts: Date.now() });
+      return jsonRes({ ok: true, runtime: 'cloudflare-workers', multiUser: true, release: '20261221-v68', weeklyReads: 'append-v1', ts: Date.now() });
     }
 
     if (p === WEEKLY_API + '/publish') {
@@ -2448,9 +2459,13 @@ export default {
             ? jsonRes({ ok: false, error: msg }, 403)
             : new Response(renderLoginPage(safeNext, msg), { status: 403, headers: { 'Content-Type': 'text/html; charset=utf-8' } });
         }
-        rec.lastLoginAt = Date.now();
-        ctx.waitUntil(writeUsersRegistry(env, users));
         const tok = await makeSessionToken(env, { uid: rec.uid, user: rec.username, role: 'student', tokenVersion: rec.tokenVersion || 1 });
+        // Never overwrite the shared permissions registry with a stale login snapshot.
+        try {
+          await env.STUDY_KV.put(loginKey(rec.uid), String(Date.now()));
+        } catch {
+          console.warn('Student login timestamp write failed');
+        }
         const hdr = { 'Set-Cookie': cookieHeader(tok, isHttps, false, remember) };
         return ct.includes('application/json') ? jsonRes({ ok: true, user: rec.username, role: 'student', next: safeNext }, 200, hdr) : redirectRes(safeNext, hdr);
       }

@@ -254,7 +254,7 @@
     const key=id+'/'+term+'-'+Number(num);
     if (recentWeeks.has(key)) return recentWeeks.get(key);
     try {
-      const pack=await readJSON('/data-chunks/weeks/'+key+'.json?v=20261221-v67',data=>
+      const pack=await readJSON('/data-chunks/weeks/'+key+'.json?v=20261221-v68',data=>
         data?.course?.id===id && data.term===term && data.week?.num===Number(num) &&
         data.course.terms?.find(t=>t.id===term)?.weeks?.some(w=>w.num===Number(num)) &&
         (key==='accounting/term1-1'?data.lessons?.length===35:!!data.model?.en),2,signal);
@@ -277,7 +277,7 @@
 
   async function loadCourse(courseId,attempts=2,signal) {
     if (Object.prototype.hasOwnProperty.call(chunks.courses,courseId)) return chunks.courses[courseId];
-    const data=await readJSON('/data-chunks/courses/' + encodeURIComponent(courseId) + '.json?v=' + (['economics','accounting','mathematics','computing','management','commercial-law'].includes(courseId)?'20261221-v67':'20261217-v40'),
+    const data=await readJSON('/data-chunks/courses/' + encodeURIComponent(courseId) + '.json?v=' + (['economics','accounting','mathematics','computing','management','commercial-law'].includes(courseId)?'20261221-v68':'20261217-v40'),
       x=>x?.id===courseId && Array.isArray(x.terms),attempts,signal);
     const course=orderCourse(data);
     // Pre-class and the new reader use the very same excerpts and task IDs.
