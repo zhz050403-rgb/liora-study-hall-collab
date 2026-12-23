@@ -142,11 +142,13 @@
       const id=refs[i];
       if(!id||!week.answerPairs?.[id])return;
       const nodes=[];
-      let n=q.nextElementSibling;
+      let anchor=q;
+      while(anchor.nextElementSibling?.matches('[data-question-source]'))anchor=anchor.nextElementSibling;
+      let n=anchor.nextElementSibling;
       while(n&&!n.matches('p.c-blue,h3,h4')){nodes.push(n);n=n.nextElementSibling;}
       const html=answer(week,id,nodes.map(el=>el.outerHTML).join(''));
       nodes.forEach(el=>el.remove());
-      q.insertAdjacentHTML('afterend',html);
+      anchor.insertAdjacentHTML('afterend',html);
     });
     else if(refs.length)root.querySelectorAll(':scope > ol > li').forEach((li,i)=>{
       li.innerHTML=answer(week,refs[i],li.innerHTML);
