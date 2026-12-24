@@ -50,7 +50,7 @@ async function runJob() {
   ensure(token,'缺少学习小屋专用 Actions secret');
   // Only the scoped Cloudflare calls use this credential, never git, tests or build scripts.
   const service=production(root,token);
-  await service.checkSchedule();
+  await service.checkSchedule(task.mode==="deploy");
   const result=execute(checkout(root),service,task);
   if (task.mode==='deploy') await service.checkSchedule();
   console.log(result);

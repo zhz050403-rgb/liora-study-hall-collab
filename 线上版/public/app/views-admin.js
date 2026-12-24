@@ -380,7 +380,7 @@
         '</div>' +
       '</details>';
 
-    var ag = briefCfg.autoGen || { configured: false, enabled: true, model: 'deepseek-flash', keyPreview: '', schedule: '每天北京时间 07:00', lastRun: null };
+    var ag = briefCfg.autoGen || { configured: false, enabled: true, model: 'deepseek-flash', keyPreview: '', schedule: '每天北京时间 09:30', lastRun: null };
     var lastRunHtml = ag.lastRun
       ? ('最近运行：<b>' + esc(fmtTime(ag.lastRun.at)) + '</b>（' + (ag.lastRun.trigger === 'cron' ? '自动定时' : '手动触发') + '）· ' +
          (ag.lastRun.ok

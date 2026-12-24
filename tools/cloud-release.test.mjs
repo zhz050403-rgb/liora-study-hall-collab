@@ -94,7 +94,7 @@ test('Actions configuration confines the token to the final step',()=>{
 
 test('the Worker bundle preserves the existing domain without any zone writes',()=>{
   const config={name:'liora-study-hall',domains:['study.jiaweidong.com'],workersDev:true,previewUrls:false,
-    env:{STUDY_KV:{type:'kv',id:'test'}},triggers:[{type:'scheduled',schedule:'0 23 * * *'}]};
+    env:{STUDY_KV:{type:'kv',id:'test'}},triggers:[{type:'scheduled',schedule:'30 1 * * *'}]};
   const result=workerOnly(config);
   assert.ok(!('domains' in result));
   assert.deepEqual(result.env,config.env);
@@ -109,7 +109,7 @@ test('a missing or changed briefing schedule blocks publication, with no redirec
   const id='f'.repeat(32);
   writeFileSync(join(tree.cwd,'HANDOFF-CURRENT.md'),'Account ID '+id+' Namespace ID '+id);
   const service=production(tree.cwd,'test-only');
-  let response=[{cron:'0 23 * * *'}],calls=0;
+  let response=[{cron:'30 1 * * *'}],calls=0;
   t.mock.method(globalThis,'fetch',async(url,opts)=>{
     calls++;
     assert.equal(url,'https://api.cloudflare.com/client/v4/accounts/'+id+'/workers/scripts/liora-study-hall/schedules');
@@ -119,7 +119,7 @@ test('a missing or changed briefing schedule blocks publication, with no redirec
     return Response.json({success:true,result:{schedules:response}});
   });
   await service.checkSchedule();
-  for(response of [null,[],[{cron:'1 1 * * *'}],[{cron:'0 23 * * *'},{cron:'1 1 * * *'}]])
+  for(response of [null,[],[{cron:'1 1 * * *'}],[{cron:'30 1 * * *'},{cron:'1 1 * * *'}]])
     await assert.rejects(()=>service.checkSchedule(),/定时任务/);
   assert.equal(calls,5);
 });

@@ -16,7 +16,7 @@
 | **正式主域名（推荐直连）** | `https://study.jiaweidong.com`（托管于同账号下 `jiaweidong.com` Zone） |
 | **备用 Workers 子域** | `https://liora-study-hall.liora2026.workers.dev`（国内被 DNS 污染，仅作备用） |
 | **绑定 KV Namespace** | `STUDY_KV`（Namespace ID：`65e3a9a7f93f4a6b8367606804f874da`） |
-| **云端定时任务（Cron）** | `0 23 * * *`（UTC 23:00 = 每天北京时间 07:00 自动生成并上线每日简报） |
+| **云端定时任务（Cron）** | `30 1 * * *`（UTC 01:30 = 每天北京时间 09:30 自动生成并上线每日简报） |
 | **GitHub 仓库** | `https://github.com/zhz050403-rgb/liora-study-hall-collab.git`（**⚠️ 公开仓库 Public**） |
 | **当前主开发分支** | `feat/bilingual-video-config` |
 | **源码主目录** | `线上版/`（服务端：`线上版/cloudflare/worker.js`，前端：`线上版/public/`） |
@@ -35,7 +35,7 @@
    - `daily_brief:items` / `daily_brief:config`：云端每日简报动态存档与 DeepSeek 自动生成配置（模型 `deepseek-flash`，**与全站 AI 伴学完全隔离**）
    - `config:ai`：全站 AI 伴学配置（**当前用户明确要求暂不配置，保持未配置状态**）
 3. **部署前必须确认 `STUDY_KV` 已绑定**：
-   - `线上版/scripts/build-cf-output.mjs` 已内置默认 `kvId = '65e3a9a7f93f4a6b8367606804f874da'`、`customDomain = 'study.jiaweidong.com'` 和 `cronSchedule = '0 23 * * *'`。
+   - `线上版/scripts/build-cf-output.mjs` 已内置默认 `kvId = '65e3a9a7f93f4a6b8367606804f874da'`、`customDomain = 'study.jiaweidong.com'` 和 `cronSchedule = '30 1 * * *'`。
    - 发布工具须逐项核对 Cloudflare 回执中的存储绑定、域名和定时任务。回执缺失时先回读线上状态，不重复发布。
 
 ---
@@ -53,7 +53,7 @@
   - `GET / POST /__api/admin/ai-config`、`POST /__api/admin/ai-test`（全站 AI 伴学可选配置）
   - `GET / POST /__api/admin/daily-brief-config`、`POST /__api/admin/daily-brief/generate`、`DELETE /__api/admin/daily-brief/:id`
 - **每日简报云端引擎（`scheduled()` + HTTP API）**：
-  - 每天北京时间 07:00 自动抓取近 14 天真实公开英文源（The Conversation AU Business/Tech/General + arXiv Econ/Finance/AI），全量去重（含历史 14 篇 URL），调用 DeepSeek `deepseek-flash` 生成 7 段深度结构化简报写入 `STUDY_KV`。
+  - 每天北京时间 09:30 自动抓取近 14 天真实公开英文源（PLOS ONE CC BY 4.0 XML），全量去重（含历史 35 篇 URL），调用 DeepSeek `deepseek-flash` 生成 7 段深度结构化简报写入 `STUDY_KV`。
   - `GET /__api/daily-brief`（前端合并渲染）；`POST /__api/daily-brief/publish`（支持 Bearer Token 或管理员 Cookie 推送）。
 - **权限与 HTML 注入**：
   - 服务端硬拦截未授权的 `extra` / `reading` / `english` / `admin` 静态与 JSON 路径；
@@ -118,5 +118,5 @@
 - 仅检查线上基线时用 `node tools/collab.mjs check-live`。脚本核对最新远端、Cloudflare 的单一生效部署、发布备注对应的 Git 提交以及 [正式站健康检查](https://study.jiaweidong.com/__health)。纯协作规则、测试或文档变更到此结束，无须部署。
 - 需要上线时，运行 `node tools/collab.mjs check-deploy <已验证的40位提交号>`。要求工作区干净、HEAD 与共享分支和已测提交完全一致、包含线上版本、发布号递增。工具从指定 Git 提交隔离构建、核对绑定、执行预检、重新检查两端，返回当前 Cloudflare 部署编号。
 - 获得本轮上线授权后，用 `node tools/collab.mjs deploy <同一提交号> <预检返回的部署编号>`。命令重新核对基线和构建结果，在调用 `cf deploy --prebuilt` 前再次检查，并在发布备注中记录完整提交号。禁止复用磁盘上旧的 `.cloudflare/output`，禁止直接上传未经核对的包。
-- 核实 `STUDY_KV`、登录密钥绑定、`study.jiaweidong.com` 与 `0 23 * * *` 保持不变。发布后核对流量、版本、GitHub 和实际改动路径。只有健康页成功，不能替代登录后的功能验收。禁止修改、回滚或清空学员数据。
+- 核实 `STUDY_KV`、登录密钥绑定、`study.jiaweidong.com` 与 `30 1 * * *` 保持不变。发布后核对流量、版本、GitHub 和实际改动路径。只有健康页成功，不能替代登录后的功能验收。禁止修改、回滚或清空学员数据。
 - 网络、权限、发布记录或校验异常时暂停相应写操作。若命令已经发出，先回读 GitHub 和 Cloudflare 的实际状态，不自动重发或回滚。交接时说明分支、提交、测试、是否推送、是否上线及未完成项。

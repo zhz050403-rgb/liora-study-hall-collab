@@ -167,6 +167,13 @@ async function renderDailyBriefSources(section) {
         }
       }
     }
+    try {
+      const cloud = await fetch('/__api/daily-brief', {cache:'no-store'});
+      if (cloud.ok) for (const item of (await cloud.json()).items.slice().reverse()) {
+        if (item.readingId && !sources.some(([url]) => url === item.url))
+          sources.unshift([item.url, {title:item.title, category:item.category, date:item.edition, readingId:item.readingId}]);
+      }
+    } catch { toast('云端精读暂时无法加载，已显示本地素材', true); }
     briefStudySources = new Map(sources);
     section.innerHTML = sources.map(([url, article]) =>
       '<div class="card"><h3>' + esc(article.title) + '</h3><p class="muted">' +
@@ -182,7 +189,8 @@ async function renderDailyBriefSources(section) {
 async function openBriefStudy(url) {
   if (!briefStudySources.has(url)) { toast('请重新打开素材库后重试', true); return; }
   try {
-    const response = await fetch('data/daily-brief-articles.json', { cache: 'no-cache' });
+    const id = briefStudySources.get(url).readingId;
+    const response = await fetch(id ? '/__api/daily-brief/reading?id=' + encodeURIComponent(id) : 'data/daily-brief-articles.json', { cache: 'no-store' });
     if (!response.ok) throw new Error('原文素材暂时无法读取，请稍后重试');
     const library = await response.json();
     const article = library.articles?.find(a => a.originalUrl === url &&

@@ -37,7 +37,7 @@ async function main() {
   const accountId = args['account-id'] || process.env.CLOUDFLARE_ACCOUNT_ID || undefined;
   const workerName = args.name || 'liora-study-hall';
   const customDomain = args.domain || process.env.CF_CUSTOM_DOMAIN || 'study.jiaweidong.com';
-  const cronSchedule = args.cron || process.env.CF_BRIEF_CRON || '0 23 * * *';
+  const cronSchedule = args.cron || process.env.CF_BRIEF_CRON || '30 1 * * *';
 
   // Clean output directory
   await fsp.rm(OUT_V0, { recursive: true, force: true });

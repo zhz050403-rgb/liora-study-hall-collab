@@ -190,7 +190,7 @@ export function workerOnly(config) {
 
 export function production(cwd, token) {
   const {account,kv} = deploymentSettings(cwd);
-  async function checkSchedule() {
+  async function checkSchedule(migrate=false) {
     ensure(token,'缺少专用凭据');
     const url='https://api.cloudflare.com/client/v4/accounts/'+account+'/workers/scripts/'+worker+'/schedules';
     const result=await fetch(url,{
@@ -198,7 +198,7 @@ export function production(cwd, token) {
     }).then(r=>r.ok ? r.json() : null).catch(()=>null);
     const schedules=result?.result?.schedules;
     ensure(result?.success && Array.isArray(schedules) && schedules.length===1 &&
-      schedules[0].cron==='0 23 * * *','无法确认每日简报定时任务，先核实线上状态');
+      (schedules[0].cron==='30 1 * * *' || (migrate && schedules[0].cron==='0 23 * * *')),'无法确认每日简报定时任务，先核实线上状态');
   }
   function live() {
     const api = (...args)=>json(cloud(cwd,args,account,token));
@@ -228,22 +228,22 @@ export function production(cwd, token) {
     run(cwd,'git',['checkout-index','--prefix='+prefix,'--stdin','-z'],{env,input:paths});
     const site = join(dir,'线上版');
     run(site,process.execPath,['scripts/build-cf-output.mjs'],{
-      env:{...process.env,CLOUDFLARE_ACCOUNT_ID:account,CF_STUDY_KV_ID:kv,CF_CUSTOM_DOMAIN:domain,CF_BRIEF_CRON:'0 23 * * *'}
+      env:{...process.env,CLOUDFLARE_ACCOUNT_ID:account,CF_STUDY_KV_ID:kv,CF_CUSTOM_DOMAIN:domain,CF_BRIEF_CRON:'30 1 * * *'}
     });
     const out = join(site,'.cloudflare/output/v0/workers/default');
     const path = join(out,'worker.config.json');
     const config = workerOnly(json(read(path)));
     ensure(config.env?.STUDY_KV?.id===kv && config.env.STUDY_KV.type==='kv' &&
       ['AUTH_USER','AUTH_PASS_HASH','SESSION_SECRET'].every(k=>config.env[k]?.type==='secret') &&
-      config.triggers?.length===1 && config.triggers[0].schedule==='0 23 * * *' &&
+      config.triggers?.length===1 && config.triggers[0].schedule==='30 1 * * *' &&
       read(join(out,'bundle/index.js')).includes("release: '"+release+"'"),'部署包与正式站配置不符');
     writeFileSync(path,JSON.stringify(config));
     cloud(site,['deploy','--prebuilt','--dry-run'],account,token);
     return () => {
       const result = cloud(site,['deploy','--prebuilt','--message','Study-Hall-'+release+'-'+target],account,token);
-      ensure(result.includes(kv) && result.includes('0 23 * * *'),
+      ensure(result.includes(kv) && result.includes('30 1 * * *'),
         '部署请求已发出，回执未确认存储与定时任务，请先核实，不可直接重发');
-      console.log('部署回执已核对 STUDY_KV 和每日简报 0 23 * * *');
+      console.log('部署回执已核对 STUDY_KV 和每日简报 30 1 * * *');
     };
   }
   return {live,build,checkSchedule};
