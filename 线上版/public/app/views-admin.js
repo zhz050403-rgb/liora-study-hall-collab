@@ -425,7 +425,7 @@
             '<a class="ed-btn ed-btn-sm ed-btn-gold" href="daily-brief.html" target="_blank">📰 打开每日简报</a>' +
             '<span id="edBriefGenMsg" style="font-size:12.5px;color:var(--muted)"></span>' +
           '</div>' +
-          '<div style="display:grid;grid-template-columns:1.4fr 1fr auto;gap:8px;align-items:end;padding:10px 12px;border-radius:9px;background:#fff;border:1px solid var(--line-2);margin-bottom:12px">' +
+          '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,235px),1fr));gap:8px;align-items:end;padding:10px 12px;border-radius:9px;background:#fff;border:1px solid var(--line-2);margin-bottom:12px">' +
             '<div><label style="display:block;font-size:12px;font-weight:700;color:var(--navy-900);margin-bottom:4px">每日简报专用 DeepSeek API Key' + (ag.keyPreview ? '（当前 ' + esc(ag.keyPreview) + '，留空保持不变）' : '') + '</label>' +
               '<input id="edBriefDsKey" type="password" autocomplete="off" class="lh-input" style="width:100%;height:34px" placeholder="sk-..."></div>' +
             '<div><label style="display:block;font-size:12px;font-weight:700;color:var(--navy-900);margin-bottom:4px">模型选择</label>' +
@@ -435,8 +435,9 @@
               '</select></div>' +
             '<div style="display:flex;gap:6px">' +
               '<button type="button" class="ed-btn ed-btn-sm ed-btn-primary" id="edBriefDsSave">💾 保存</button>' +
-              (ag.configured ? '<button type="button" class="ed-btn ed-btn-sm" style="color:var(--red);border-color:#ebb8b2" id="edBriefDsClear">停用</button>' : '') +
-            '</div>' +
+              '<button type="button" class="ed-btn ed-btn-sm" style="color:var(--red);border-color:#ebb8b2;' + (ag.configured ? '' : 'display:none') + '" id="edBriefDsClear">停用</button>' +
+            '<div role="status" id="briefSaveStatus" style="grid-column:1/-1;overflow-wrap:anywhere"></div>' +
+          '</div>' +
           '</div>' +
           '<div style="margin-top:10px;padding-top:10px;border-top:1px dashed var(--line)">' +
             '<div style="font-size:12.5px;font-weight:700;color:var(--navy-900);margin-bottom:4px">已自动生成 / 云端发布的简报（最近 20 篇）</div>' +
@@ -575,20 +576,40 @@
     });
     var bDsSave = document.getElementById('edBriefDsSave');
     if (bDsSave) bDsSave.addEventListener('click', async function () {
-      bDsSave.disabled = true;
+      var key = document.getElementById('edBriefDsKey');
+      var model = document.getElementById('edBriefDsModel');
+      var panel = bDsSave.closest('details');
+      var msg = document.getElementById('briefSaveStatus');
+      var controller = new AbortController();
+      var timer = setTimeout(function () { controller.abort(); }, 15000);
+      bDsSave.disabled = key.disabled = model.disabled = bDsClear.disabled = true;
+      bDsSave.textContent = '保存中…';
+      msg.textContent = '正在保存到云端…';
       try {
-        await adminFetch('/__api/admin/daily-brief-config', {
-          method: 'POST',
-          body: JSON.stringify({
-            action: 'set-deepseek',
-            apiKey: (document.getElementById('edBriefDsKey').value || '').trim(),
-            model: (document.getElementById('edBriefDsModel').value || 'deepseek-flash').trim(),
-            enabled: true
-          })
+        var saved = await adminFetch('/__api/admin/daily-brief-config', {
+          method: 'POST', signal: controller.signal,
+          body: JSON.stringify({ action: 'set-deepseek', apiKey: key.value.trim(), model: model.value, enabled: true })
         });
-        api.toast('每日简报 DeepSeek 配置已保存');
-        renderAdmin(app);
-      } catch (ex) { api.toast(ex.message); bDsSave.disabled = false; }
+        if (!saved.ok || !saved.configured || saved.model !== model.value || !saved.enabled)
+          throw new Error('未收到保存确认，请检查登录状态后重试');
+        key.value = '';
+        panel.querySelector('label').textContent =
+          '每日简报专用 DeepSeek API Key（已配置，留空保持不变）';
+        var badge = panel.querySelector('summary .ed-badge');
+        badge.className = 'ed-badge ed-badge-green';
+        badge.textContent = '已启用 · ' + saved.model;
+        panel.querySelector('code').textContent = saved.model;
+        bDsClear.style.display = '';
+        msg.style.color = 'var(--green)';
+        msg.textContent = '已保存 · ' + saved.model + ' · 自动生成已启用';
+      } catch (ex) {
+        msg.style.color = 'var(--red)';
+        msg.textContent = ex.name === 'AbortError' ? '等待超时，未确认保存结果，请重试' : '保存未确认，请检查登录和网络后重试。' + (ex.message === '请填写 DeepSeek API Key' ? ex.message : '');
+      } finally {
+        clearTimeout(timer);
+        bDsSave.disabled = key.disabled = model.disabled = bDsClear.disabled = false;
+        bDsSave.textContent = '保存';
+      }
     });
     var bDsClear = document.getElementById('edBriefDsClear');
     if (bDsClear) bDsClear.addEventListener('click', async function () {
