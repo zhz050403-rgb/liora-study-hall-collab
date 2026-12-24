@@ -583,7 +583,12 @@
         var changed = false;
         data.items.forEach(function (item) {
           if (!item || !item.edition || !item.title) return;
-          var existing = root.querySelector('.reading-card[data-edition="' + item.edition + '"]');
+          // 同日不同来源保留两篇，云端同一原文只显示一次。
+          var existing = Array.from(root.querySelectorAll('.reading-card')).find(function (node) {
+            return item.url && Array.from(node.querySelectorAll('a[href]')).some(function (a) {
+              return a.getAttribute('href') === item.url;
+            });
+          });
           var card = buildKvCard(item);
           if (existing) {
             if (existing.parentNode) existing.parentNode.replaceChild(card, existing);
