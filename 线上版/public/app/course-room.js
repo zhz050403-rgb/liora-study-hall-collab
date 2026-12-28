@@ -70,6 +70,7 @@
     const topic=title.split('（')[0].trim();
     if(label&&topic&&!used.size)label.append(' · ',button(topic));
   }
+  const quickAnswer=(id,label)=>`<button type="button" class="r-view-key" data-go="${esc(id)}" data-show-key aria-label="直接看答案 · ${esc(label)}">看答案</button>`;
   function compile(course,term,w,model,draft={}) {
     const cid=course.id, comp=cid==='computing';
     if(cid==='english')w.readingLab=model;
@@ -115,7 +116,9 @@
         const id=node.matches('.en-task-card')?'task-'+task++:node.dataset.exercise||'ex-'+ex++;
         const it=bundle.items.find(it=>it.id===id);
         if(it){
-          cur.body+=button(id,(it.kind==='en-task'?it.title.replace(/标准答案/g,''):it.badge)+'　独立作答 →','r-task-link');
+          const taskLink=button(id,(it.kind==='en-task'?it.title.replace(/标准答案/g,''):it.badge)+'　独立作答 →','r-task-link');
+          cur.body+=cid==='mathematics'&&it.answerHtml
+            ? `<div class="r-choice">${taskLink}${quickAnswer(id,it.badge||it.title)}</div>`:taskLink;
           cur.tasks.push(id);continue;
         }
       }
@@ -368,7 +371,9 @@
             const no=x===prep?'序':pad(i+(arr[0]===prep?0:1));
             const name=x===prep?'目标与预习清单':warm.includes(x)?x.it.title:arr===slidePages?x.title.replace(/^P\d+ · /,''):x.title;
             const status=marked(x)?'待复习':checked(x)?'已掌握':'';
-            return `<button data-go="${esc(x.id)}" aria-current="${x===item?'page':'false'}"><span>${no}</span><span class="r-dir-label">${esc(name)}${status?`<i aria-label="${status}">${marked(x)?'●':'✓'}</i>`:''}</span></button>`;
+            const entry=`<button data-go="${esc(x.id)}" aria-current="${x===item?'page':'false'}"><span>${no}</span><span class="r-dir-label">${esc(name)}${status?`<i aria-label="${status}">${marked(x)?'●':'✓'}</i>`:''}</span></button>`;
+            return cid==='mathematics'&&arr===core&&x.it?.answerHtml
+              ? `<div class="r-choice">${entry}${quickAnswer(x.id,name)}</div>`:entry;
           }).join('')+'</section>';
       }).join('')||'<p>本周未找到对应内容。</p>';
     }
@@ -526,8 +531,9 @@
       return (pad?pad():general)+(d.answer&&pad&&cid!=='accounting'?general:'')+
         `<details class="r-tip" ${d.stuckNote?'open':''}><summary>记下卡住的地方</summary>${field('stuckNote','想问老师的问题',500,2)}</details>`;
     }
+    let previewKey=null;
     function exercisePage(){
-      const d=current(),it=item.it,activity=it.kind==='computing-act';
+      const d=previewKey===item?{...current(),revealed:true}:current(),it=item.it,activity=it.kind==='computing-act';
       const header=item.section?button(item.section.id,(positions.has(item.section.id)?'← 回到刚才的位置 · ':'← ')+item.section.title,'r-link'):'';
       const caption=it.kind==='prep-q'?(w.prepAnswers?.[+it.id.split('-')[1]]?'参考解析':'复习要点'):it.guided?'课内参考材料':activity?'复核方法':'参考解答';
       const prompt=activity&&item.section?item.section.body:it.promptHtml;
@@ -723,11 +729,16 @@
           const resume=next.read&&(item.part==='practice'||item===intro||next===lastReading);
           rememberRead();
           if(core.includes(item))lastQuestion=item;
-          if(marked(next)&&saved(next).revealed&&!unavailable&&(dlg.open||next!==item))update(next.id,{revealed:false});
+          previewKey='showKey' in a && next.it?.answerHtml ? next : null;
+          if(!previewKey&&marked(next)&&saved(next).revealed&&!unavailable&&(dlg.open||next!==item))update(next.id,{revealed:false});
           dlg.close();blind=false;item=next;
           if(query){$('.r-side .r-find').value='';query='';}
           paint();
-          if(resume)returnToPage(next);
+          if(previewKey){
+            const trigger=$('[data-reveal]');
+            trigger?.focus({preventScroll:true});
+            trigger?.scrollIntoView({block:'start'});
+          }else if(resume)returnToPage(next);
         }else if(a.menu)menu(a.menu);
         else if('close' in a)dlg.close();
         else if('weekDone' in a){io.toggleWeek();menu();}
@@ -743,7 +754,10 @@
         }else if('validate' in a){
           $('#r-feedback').textContent=window.LioraLabs.validate(m,sim);
         }else if('reveal' in a){
-          update(item.id,{revealed:!current().revealed});paint(false);
+          const visible=previewKey===item||current().revealed;
+          previewKey=null;
+          if(!!current().revealed===!!visible)update(item.id,{revealed:!visible});
+          paint(false);
           const trigger=$('[data-reveal]');
           trigger?.focus({preventScroll:true});
           if(current().revealed&&trigger&&trigger.getBoundingClientRect().bottom>window.innerHeight*.62)
