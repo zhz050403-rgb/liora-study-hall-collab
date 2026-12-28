@@ -34,6 +34,42 @@
     ]});
   }
   // Walk only top-level nodes. An answer has exactly one target, using its original prep key.
+  // Keep the original prose and math intact. Mark the first occurrence per language.
+  function markMathConcepts(node,title,week) {
+    const words = ('definite integral|indefinite integral|antiderivative|integration constant|net change|rate of change|area under a curve|area|upper function|lower function|intersection|square units|chain rule|product rule|quotient rule|derivative|exponential function|natural logarithm|absolute value|domain|range|inverse function|turning point|stationary point|gradient|numerator|denominator|normal distribution|expected value|variance|probability|standard deviation|定积分|不定积分|原函数|积分常数|上下限|上限|下限|变化率|总变化量|面积|交点|分段积分|上方曲线|下方曲线|平方单位|微积分基本定理|指数函数|指数函数求导|指数函数积分|链式法则|乘积法则|商法则|内层函数|内层导数|导函数|导数|自然对数|对数函数|对数求导|对数积分|分子|分母|绝对值|定义域|值域|反函数|一一函数|对数换底|配方|渐近线|切线|法线|相关变化率|最优化|驻点|拐点|二阶导数|极大值|极小值|标准差|期望|方差|概率|正态分布').split('|');
+    for(const item of week.glossary||[])for(const word of [item.term,item.zh]){
+      if(typeof word==='string' && word.length>=2 && word.length<=45 && /^[a-zA-Z\u4e00-\u9fff -]+$/.test(word))words.push(word);
+    }
+    const terms=[...new Set(words)].sort((a,b)=>b.length-a.length);
+    const pattern=new RegExp(terms.map(t=>/^[a-z]/i.test(t)?'\\b'+t+'\\b':t).join('|'),'gi');
+    const button=name=>{
+      const template=document.createElement('template');
+      template.innerHTML=window.LioraAnswers.termButton(name);
+      return template.content.firstElementChild;
+    };
+    const used=new Set();
+    for(const line of node.querySelectorAll('.concept-line [lang]')){
+      const walker=document.createTreeWalker(line,NodeFilter.SHOW_TEXT);
+      const texts=[];
+      while(walker.nextNode())texts.push(walker.currentNode);
+      for(const t of texts){
+        if(t.parentElement.closest('button,a,svg,math,sup,sub,.frac,.katex,code,mark'))continue;
+        const s=t.data,frag=document.createDocumentFragment();
+        let pos=0;
+        for(const m of s.matchAll(pattern)){
+          const key=m[0].toLowerCase();
+          if(used.has(key)||s.lastIndexOf('\\(',m.index)>s.lastIndexOf('\\)',m.index))continue;
+          used.add(key);
+          frag.append(s.slice(pos,m.index),button(m[0]));
+          pos=m.index+m[0].length;
+        }
+        if(pos){frag.append(s.slice(pos));t.replaceWith(frag);}
+      }
+    }
+    const label=node.querySelector('.concept-label');
+    const topic=title.split('（')[0].trim();
+    if(label&&topic&&!used.size)label.append(' · ',button(topic));
+  }
   function compile(course,term,w,model,draft={}) {
     const cid=course.id, comp=cid==='computing';
     if(cid==='english')w.readingLab=model;
@@ -85,6 +121,7 @@
       }
       if(node.matches('.lesson-concept')){
         // Preserve the source and slide links, but lead with the actual explanation.
+        if(cid==='mathematics')markMathConcepts(node,cur.title,w);
         cur.definition=(cur.definition||'')+node.outerHTML;
         continue;
       }
