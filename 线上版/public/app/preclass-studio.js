@@ -945,10 +945,13 @@
       var navRows = filtered.length ? filtered.map(function (x) {
         var d = draft.items[x.it.id] || {};
         var dot = d.status === 'solved' ? '✅' : (d.status === 'cleared' ? '🎉' : (d.status === 'unsure' ? '🟡' : (d.status === 'stuck' ? '🔴' : (hasUserInput(d) ? '✏️' : '○'))));
-        return '<button type="button" class="prep-q-nav-btn' + (x.idx === activeItemIdx ? ' active' : '') + '" data-qidx="' + x.it.sourceIndex + '" data-question-id="'+esc(x.it.id)+'">' +
+        var row = '<button type="button" class="prep-q-nav-btn' + (x.idx === activeItemIdx ? ' active' : '') + '" data-qidx="' + x.it.sourceIndex + '" data-question-id="'+esc(x.it.id)+'">' +
           '<span class="dot">' + dot + '</span>' +
           '<span class="txt"><b>' + esc(x.it.badge) + '</b><small>' + esc(x.it.title) + '</small></span>' +
         '</button>';
+        if(cid!=='mathematics'||x.it.kind!=='example'||!x.it.answerHtml)return row;
+        return '<div style="display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center">'+row+
+          '<button type="button" class="ed-btn ed-btn-sm" data-quick-key="'+esc(x.it.id)+'" aria-label="直接看答案 · '+esc(x.it.badge)+'">看答案</button></div>';
       }).join('') : '<div style="padding:14px;font-size:12.5px;color:var(--muted);text-align:center">当前筛选下暂无题目</div>';
 
       stage.innerHTML =
@@ -980,6 +983,8 @@
 
               '<div class="prep-prompt-box ed-prose" id="prepPromptBox">' + promptRendered + '</div>' +
 
+              (cid==='mathematics'&&curItem.kind==='example'&&curItem.answerHtml?
+                '<button type="button" class="ed-btn ed-btn-sm" data-quick-key="'+esc(curItem.id)+'">直接看答案 ↓</button>':'')+
               renderSubjectPad(curItem, curDraft) +
 
               '<div class="prep-eval-bar">' +
@@ -1019,6 +1024,17 @@
         if(pane)pane.innerHTML='<p class="ed-card">当前筛选没有题目。切回「全部」继续学习。</p>';
       }
       /* 绑定左侧切题与筛选 */
+      stage.querySelectorAll('[data-quick-key]').forEach(b=>b.addEventListener('click',()=>{
+        const i=bundle.items.findIndex(it=>it.id===b.dataset.quickKey);
+        if(i<0)return;
+        activeItemIdx=i;
+        if(curItem.id!==b.dataset.quickKey)renderStep3(stage);
+        const toggle=stage.querySelector('#prepToggleAns');
+        if(!stage.querySelector('#prepAnsBox.open'))toggle?.click();
+        const target=stage.querySelector('#prepToggleAns');
+        target?.focus({preventScroll:true});
+        target?.scrollIntoView({block:'center'});
+      }));
       stage.querySelectorAll('[data-qidx]').forEach(function (b) {
         b.addEventListener('click', function () {
           activeItemIdx = bundle.items.findIndex(it=>it.id===b.dataset.questionId);
