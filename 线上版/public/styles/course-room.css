@@ -444,3 +444,19 @@
 #subject-room .r-prose .r-choice .r-task-link {margin:0}
 #subject-room :is(#r-list,.r-mobile-list,.r-prose) .r-choice button.r-view-key {display:block;width:auto;min-height:38px;padding:5px 8px;white-space:nowrap;border:1px solid currentColor;border-radius:8px;font-size:13px;font-weight:600;color:var(--accent);background:var(--tint)}
 #subject-room [data-reveal] {scroll-margin-top:110px}
+
+.ml-page{max-width:880px;margin:auto;padding:20px clamp(14px,4vw,48px) 80px;background:#fffefa;color:#17334c;line-height:1.75;overflow-wrap:anywhere}
+.ml-page nav{display:flex;gap:6px;flex-wrap:wrap;margin:20px 0}
+.ml-page nav a,.ml-page summary{padding:8px 12px;background:#e5f3f0;color:#075950;border-radius:7px;font-weight:650;cursor:pointer}
+.ml-page nav [aria-current]{background:#105957;color:white}
+.ml-page h2{border-bottom:2px solid #226662;padding-bottom:8px;margin-top:36px;font-size:1.3rem}
+.ml-page p{margin:6px 0}
+.ml-page [lang=en]{color:#42596c;margin-bottom:16px}
+.ml-page article{border-bottom:1px solid #d9e3e1;padding:10px 0 24px}
+.ml-page summary{width:fit-content;margin:14px 0}
+.ml-page details[open]>summary span:first-child,.ml-page details:not([open])>summary span+span{display:none}
+.ml-page aside{background:#fff4dc;padding:12px;border-left:3px solid #b67a22;margin-top:18px}
+.ml-page img,.ml-page svg{max-width:100%;height:auto;display:block;margin:16px auto}
+.ml-page figure{margin:0}
+.ml-step{overflow-x:auto;padding:4px 0}
+.ml-step .katex-display{width:max-content;margin:6px auto;font-size:1em}

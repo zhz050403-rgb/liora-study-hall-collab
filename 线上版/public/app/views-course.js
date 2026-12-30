@@ -809,6 +809,14 @@
       bindWeekBar(app);
       desktopWeeks(app);
     }
+    if (course.id==='mathematics' && term.id==='term1' && [10,11,12].includes(Number(week.num))
+        && !options.has('legacy') && options.get('view')!=='classic' && !options.has('item') && window.MathLectures) {
+      window.MathLectures.render(app,week,options);
+      readerBar();
+      wireVisuals(app);
+      window.LioraHighlighter?.refresh?.();
+      return;
+    }
     if (options.get('mode')==='homework') {
       const header=document.querySelector('#weekHeader span');
       if(header){

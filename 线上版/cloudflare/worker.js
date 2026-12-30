@@ -2343,7 +2343,7 @@ export default {
     const isHttps = url.protocol === 'https:';
 
     if (p === '/__health') {
-      return jsonRes({ ok: true, runtime: 'cloudflare-workers', multiUser: true, release: '20261228-v79', weeklyReads: 'append-v1', ts: Date.now() });
+      return jsonRes({ ok: true, runtime: 'cloudflare-workers', multiUser: true, release: '20261229-v80', weeklyReads: 'append-v1', ts: Date.now() });
     }
 
     if (p === WEEKLY_API + '/publish') {
