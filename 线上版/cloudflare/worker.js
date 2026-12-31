@@ -2121,7 +2121,7 @@ ${candidate.excerpt}`;
   };
 
   let lastErr = '';
-  for (let attempt = 0; attempt < 2; attempt++) {
+  for (let attempt = 0; attempt < 3; attempt++) {
     const res = await fetch('https://api.deepseek.com/chat/completions', {
       method: 'POST',
       headers: {
@@ -2142,23 +2142,40 @@ ${candidate.excerpt}`;
     const cleaned = content.replace(/^```json\s*/i, '').replace(/^```\s*/i, '').replace(/\s*```$/i, '').trim();
     let parsed;
     try { parsed = JSON.parse(cleaned); } catch { lastErr = '模型内容 JSON 解析失败'; continue; }
-    const parts = BRIEF_SECTION_KEYS.map(k=>parsed?.sections?.[k]);
-    const count = (parts.flat().join('').match(/[一-鿿]/g)||[]).length;
-    if (!parts.every(a=>Array.isArray(a)&&a.length&&a.every(t=>typeof t==="string"&&t.trim())) || count<600 || count>1000 || !parsed.category || /[·,，、/]/.test(parsed.category)) {
-      lastErr = '未通过七段、分类或600–1000字检查';
-      payload.messages[1].content += '\n请严格输出七组非空字符串数组，正文约800汉字，单主题。';
-      continue;
+    const problems = [];
+    const missing = BRIEF_SECTION_KEYS.filter(key => {
+      const section = parsed?.sections?.[key];
+      return !Array.isArray(section) || !section.length ||
+        !section.every(text => typeof text === 'string' && text.trim());
+    });
+    const count = BRIEF_SECTION_KEYS.reduce((total, key) => {
+      const section = parsed?.sections?.[key];
+      const text = Array.isArray(section) ? section.join('') : '';
+      return total + (text.match(/\p{Script=Han}/gu) || []).length;
+    }, 0);
+    if (missing.length) problems.push('修正栏目 ' + missing.join(', ') + ' 为非空字符串数组');
+    if (count < 600 || count > 1000) problems.push('正文实际含 ' + count + ' 个汉字，目标约 800 个汉字，数字和标点不计入');
+    if (typeof parsed?.category !== 'string' || !parsed.category.trim() || /[·,，、/]/.test(parsed.category)) {
+      problems.push('分类只能填一个主题');
     }
-    const application = parsed.sections.application.join(' ');
-    const practice = parsed.sections.practice.join(' ');
-    const hasFields = (text, labels) => labels.every(label =>
-      text.includes(label + '：') && text.split(label + '：')[1].trim().length >= 3
-    );
-    if (!hasFields(application, ['场景', '怎么用', '适用边界']) ||
-        !hasFields(practice, ['用时', '步骤', '交付物', '完成标准']) ||
-        !/用时：\s*(?:1[0-9]|20)\s*分钟/.test(practice)) {
-      lastErr = '应用与练习缺少具体场景、10–20分钟任务或可检查的产出';
-      payload.messages[1].content += '\n应用和练习必须按要求填写全部字段。用时写成“用时：15分钟”，补充微型示例、交付物和检查标准。';
+    const checkFields = (key, fields) => {
+      const section = parsed?.sections?.[key];
+      const text = Array.isArray(section) ? section.join('\n').replace(/[:：]/g, '：') : '';
+      const labels = text.split(new RegExp('(' + fields.join('|') + ')：'));
+      for (const field of fields) {
+        const index = labels.indexOf(field);
+        if (index < 0 || !labels[index + 1]?.trim()) problems.push('补齐' + field);
+      }
+      return text;
+    };
+    checkFields('application', ['场景', '怎么用', '适用边界']);
+    const practice = checkFields('practice', ['用时', '步骤', '交付物', '完成标准']);
+    if (!/用时：\s*(?:1[0-9]|20)\s*分钟/.test(practice)) problems.push('用时写为10至20分钟内的具体分钟数');
+    if (problems.length) {
+      lastErr = problems.join('，');
+      payload.messages.splice(2, 2,
+        {role: 'assistant', content: cleaned},
+        {role: 'user', content: '请修订上一稿并返回完整 JSON。' + lastErr + '。保留证据、局限和可执行练习。'});
       continue;
     }
     const norm = normalizeBriefArticle({
@@ -2343,7 +2360,7 @@ export default {
     const isHttps = url.protocol === 'https:';
 
     if (p === '/__health') {
-      return jsonRes({ ok: true, runtime: 'cloudflare-workers', multiUser: true, release: '20261229-v80', weeklyReads: 'append-v1', ts: Date.now() });
+      return jsonRes({ ok: true, runtime: 'cloudflare-workers', multiUser: true, release: '20261231-v81', weeklyReads: 'append-v1', ts: Date.now() });
     }
 
     if (p === WEEKLY_API + '/publish') {
